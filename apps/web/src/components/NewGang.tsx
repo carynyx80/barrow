@@ -5,6 +5,7 @@ import { useAccount } from "wagmi";
 import { post, type Gang } from "@/lib/api";
 import { useMe, useSiwe } from "@/lib/auth";
 import { audio } from "@/lib/audio";
+import { Lbl } from "./hw";
 
 export function NewGang() {
   const router = useRouter();
@@ -32,27 +33,26 @@ export function NewGang() {
 
   const signedIn = !!me.data;
   return (
-    <form className="panel" style={{ maxWidth: 520, display: "grid", gap: 16 }} onSubmit={submit} noValidate>
-      <label className="field">
-        <span>Gang name</span>
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="night desk" maxLength={40} aria-invalid={!!err} />
-      </label>
-      <div className="setrow" style={{ minHeight: 0, padding: 0, borderBottom: 0 }}>
-        <span><b>Public</b><small>Invite-only rooms come with $SQUAWK tiers later.</small></span>
-        <span className="badge badge-pink">PUBLIC</span>
+    <form className="newg" onSubmit={submit} noValidate>
+      <div className="newg-name">
+        <label htmlFor="gname"><Lbl>Room name</Lbl></label>
+        <input id="gname" className="newg-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="night desk" maxLength={40} aria-invalid={!!err} aria-describedby="gname-n" autoComplete="off" />
+        <div className="newg-meta mono" id="gname-n"><span>{name.trim().length}/40 · 3 minimum</span><span>VISIBILITY · PUBLIC</span></div>
       </div>
-      {err && <div className="note bad" role="alert">{err}</div>}
-      {me.isError ? (
-        <div className="note bad">The API is unreachable, so rooms can&apos;t be created right now.</div>
-      ) : !isConnected ? (
-        <div className="note info">Connect a wallet from the top bar, then sign in to create a room.</div>
-      ) : !signedIn ? (
-        <button type="button" className="cta" onClick={() => void signIn()} disabled={busy}>{busy ? "Check your wallet…" : "Sign in with wallet"}</button>
-      ) : (
-        <button className="cta" disabled={!valid || pending}>{pending ? "Opening the room…" : "Open the room"}</button>
-      )}
-      {siweErr && <div className="note bad">{siweErr}</div>}
-      <p className="muted-sm" style={{ margin: 0 }}>Rooms are moderated. Seed-phrase requests, &quot;send me&quot; pitches and unknown links are filtered server-side. There are no DMs on Squawk.</p>
+      <div className="newg-act">
+        {err && <p className="note bad" role="alert">{err}</p>}
+        {me.isError ? (
+          <p className="note bad">The API is unreachable, so rooms can&apos;t be opened right now.</p>
+        ) : !isConnected ? (
+          <p className="note info">Connect a wallet from the top bar, then sign in to open a room.</p>
+        ) : !signedIn ? (
+          <button type="button" className="key key-pink key-lg" onClick={() => void signIn()} disabled={busy}>{busy ? "Check your wallet…" : "Sign in with wallet"}</button>
+        ) : (
+          <button className="key key-pink key-lg" disabled={!valid || pending}>{pending ? "Opening the room…" : "Open the room"}</button>
+        )}
+        {siweErr && <p className="note bad">{siweErr}</p>}
+        <p className="muted-sm">Invite-only rooms come with $SQUAWK tiers later. Rooms are moderated: seed-phrase requests, &quot;send me&quot; pitches and unknown links are filtered server-side. There are no DMs on Squawk.</p>
+      </div>
     </form>
   );
 }

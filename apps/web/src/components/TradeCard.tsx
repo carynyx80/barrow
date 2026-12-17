@@ -6,8 +6,9 @@ import { params } from "@squawk/config";
 import type { Call } from "@/lib/api";
 import { audio } from "@/lib/audio";
 import { fmtPct, fmtPrice, short } from "@/lib/format";
-import { CountdownRing } from "./Countdown";
 import { usePrefs } from "@/lib/prefs";
+import { CountdownBar } from "./Countdown";
+import { Spec, SpecSheet } from "./hw";
 
 const bucket = (usd?: string) => {
   const n = Number(usd);
@@ -15,7 +16,7 @@ const bucket = (usd?: string) => {
   return n < 100 ? "<$100" : n < 1000 ? "$100–1k" : n < 10000 ? "$1k–10k" : ">$10k";
 };
 
-// Renders only real calls from the API. Copy/Fade stay disabled until the contracts are deployed.
+// A cue card for one real call from the API. COPY / FADE stay locked until the contracts are deployed.
 export function TradeCard({ call, contractsDeployed = false }: { call: Call; contractsDeployed?: boolean }) {
   const [now, setNow] = useState(() => Date.now() / 1000);
   const [sheet, setSheet] = useState<null | "copy" | "fade">(null);
@@ -26,52 +27,56 @@ export function TradeCard({ call, contractsDeployed = false }: { call: Call; con
   const delta = call.indexAtPost && call.indexNow ? ((Number(call.indexNow) - Number(call.indexAtPost)) / Number(call.indexAtPost)) * 100 : null;
   const handle = call.caller?.handle ? `@${call.caller.handle}` : short(call.caller?.address);
   return (
-    <motion.article className={`tcard ${long ? "is-long" : "is-short"} ${open ? "" : "closed"}`}
-      initial={{ opacity: 0, scale: 1.04, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}>
-      <header className="tcard-h">
-        <div className="tcard-who"><span className="avatar">{(call.caller?.handle ?? call.caller?.address ?? "?").slice(0, 2).toUpperCase()}</span><b>{handle}</b><span className="muted">{call.venue === "SPOT" ? "Spot" : "Perp"}</span></div>
-        {call.callerExitedEarly && <span className="badge badge-bad">Caller exited early</span>}
+    <motion.article className={`cue ${long ? "cue-l" : "cue-s"} ${open ? "" : "closed"}`}
+      initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}>
+      <header className="cue-h">
+        <span className="cue-code mono">CUE · {call.venue === "SPOT" ? "SPOT" : "PERP"}</span>
+        <span className="cue-who mono">{handle}</span>
+        {call.callerExitedEarly && <span className="eqtag eqtag-bad">CALLER EXITED EARLY</span>}
       </header>
-      <div className="tcard-body">
-        <div>
-          <div className="tcard-mkt"><span className={`sidetag ${long ? "l" : "s"}`}>{call.side}</span><Link href={`/trade/${call.market}`}>{call.market}</Link>{call.leverage ? <span className="mono muted">{call.leverage}×</span> : null}</div>
-          <dl className="tcard-kv">
-            {bucket(call.sizeUsd) && <div><dt>Size</dt><dd className="mono">{bucket(call.sizeUsd)}</dd></div>}
-            {call.callerFill && <div><dt>Caller fill</dt><dd className="mono">{fmtPrice(call.callerFill)}</dd></div>}
-            {call.indexNow && <div><dt>Index now</dt><dd className="mono">{fmtPrice(call.indexNow)}</dd></div>}
-            {delta !== null && <div><dt>Since call</dt><dd className={`mono ${delta >= 0 ? "up" : "dn"}`}>{fmtPct(delta)}</dd></div>}
-          </dl>
-        </div>
-        <CountdownRing endsAt={call.windowEnds} total={params.copyWindowSec.value} size={70} watch={open && callSounds} />
+      <div className="cue-title">
+        <span className={`cue-side ${long ? "t-ok" : "t-bad"}`}>{call.side}</span>
+        <Link href={`/trade/${call.market}`} className="cue-mkt">{call.market}</Link>
+        {call.leverage ? <span className="cue-lev mono">{call.leverage}×</span> : null}
       </div>
-      <div className="tcard-counts mono"><span>{call.copies ?? 0} copies</span><span>{call.fades ?? 0} fades</span></div>
-      <div className="tcard-btns">
-        <button className="btn-copy" disabled={!open} onClick={() => { audio.play("copy"); setSheet("copy"); }}>COPY</button>
-        <button className="btn-fade" disabled={!open} onClick={() => { audio.play("fade"); setSheet("fade"); }}>FADE</button>
+      <CountdownBar endsAt={call.windowEnds} total={params.copyWindowSec.value} watch={open && callSounds} />
+      <SpecSheet className="cue-specs">
+        {bucket(call.sizeUsd) && <Spec k="Size" v={bucket(call.sizeUsd)} />}
+        {call.callerFill && <Spec k="Caller fill" v={fmtPrice(call.callerFill)} />}
+        {call.indexNow && <Spec k="Index now" v={fmtPrice(call.indexNow)} />}
+        {delta !== null && <Spec k="Since call" v={fmtPct(delta)} tone={delta >= 0 ? "ok" : "bad"} />}
+        <Spec k="Copies / fades" v={`${call.copies ?? 0} / ${call.fades ?? 0}`} />
+      </SpecSheet>
+      <div className="cue-keys">
+        <button className="key key-copy" disabled={!open} onClick={() => { audio.play("copy"); setSheet("copy"); }}>COPY</button>
+        <button className="key key-fade" disabled={!open} onClick={() => { audio.play("fade"); setSheet("fade"); }}>FADE</button>
       </div>
       {sheet && (
-        <div className="tsheet" role="dialog" aria-label={`${sheet} this call`}>
+        <div className="cue-sheet" role="dialog" aria-label={`${sheet} this call`}>
           <p><b>{sheet === "copy" ? "Copy" : "Fade"} at the price now</b>, not the caller&apos;s price. Minimum ${params.minCopyUsd.value}.</p>
-          <p className="warnline">Copying carries the same risk as trading.</p>
-          <button className="cta cta-sm" disabled>{contractsDeployed ? "Review in wallet" : "Contracts not deployed yet"}</button>
-          <button className="mini" onClick={() => setSheet(null)}>Close</button>
+          <p className="t-warn">Copying carries the same risk as trading.</p>
+          <div className="cue-keys">
+            <button className="key key-label" disabled>{contractsDeployed ? "REVIEW IN WALLET" : "CONTRACTS NOT DEPLOYED"}</button>
+            <button className="key key-ghost key-sm" onClick={() => setSheet(null)}>Close</button>
+          </div>
         </div>
       )}
-      <footer className="tcard-f"><span>Not advice</span><Link href={`/calls/${encodeURIComponent(call.id)}`}>Receipt</Link></footer>
+      <footer className="cue-f mono"><span>NOT ADVICE</span><Link href={`/calls/${encodeURIComponent(call.id)}`}>Receipt →</Link></footer>
     </motion.article>
   );
 }
 
-// Empty-state ghost: the card's frame with the real copy-window length, no numbers.
-export function GhostCard({ text = "No calls yet. When a member trades, the call lands here with a 3:00 copy window." }: { text?: string }) {
+// Empty-state cue card: a designed standby with the real window length and no invented numbers.
+export function GhostCard({ text, title = "Nothing on the wire" }: { text?: string; title?: string }) {
   return (
-    <div className="tcard ghost" aria-label="No calls yet">
-      <div className="tcard-body">
-        <div className="ghost-lines"><span /><span /><span /></div>
-        <CountdownRing idle total={params.copyWindowSec.value} size={70} />
-      </div>
-      <p className="ghost-t">{text}</p>
-      <div className="tcard-btns"><button className="btn-copy" disabled>COPY</button><button className="btn-fade" disabled>FADE</button></div>
+    <div className="cue cue-ghost" role="status" aria-label="No calls yet. Listening for calls on chain.">
+      <span className="cue-scan" aria-hidden="true" />
+      <header className="cue-h"><span className="cue-code mono">CUE · STANDING BY</span><span className="cue-listen mono" aria-hidden="true"><i />LISTENING</span></header>
+      <div className="cue-title"><span className="cue-ghost-t">{title}</span></div>
+      <CountdownBar idle total={params.copyWindowSec.value} />
+      <p className="cue-note">{text ?? "When a member trades, the call cuts in here with three minutes on the clock."}</p>
+      <div className="cue-keys" aria-hidden="true"><span className="gkey">COPY</span><span className="gkey">FADE</span></div>
+      <p className="cue-scan-t mono" aria-hidden="true">Listening for calls on chain</p>
     </div>
   );
 }

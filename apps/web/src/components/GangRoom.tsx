@@ -8,16 +8,36 @@ import { useMe, useSiwe } from "@/lib/auth";
 import { useWs, useWsEvent } from "@/lib/ws";
 import { usePrefs } from "@/lib/prefs";
 import { audio } from "@/lib/audio";
-import { fmtTime, short, toMs } from "@/lib/format";
+import { short, toMs } from "@/lib/format";
 import { CallsFeed } from "./CallsFeed";
-import { useGangs } from "./Gangs";
-import { Icon } from "./Icon";
+import { GangList } from "./Gangs";
+import { Lbl, Tally } from "./hw";
 import { Empty, Offline, Skel } from "./ui";
+
+const hms = (t: number | string) => {
+  const ms = toMs(t);
+  if (!Number.isFinite(ms)) return "--:--:--";
+  return new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+};
+
+/** Teleprinter type-on for lines that arrive live. Reduced motion prints the line whole. */
+function TypeOn({ text }: { text: string }) {
+  const { reduced } = usePrefs();
+  const [n, setN] = useState(reduced ? text.length : 0);
+  useEffect(() => {
+    if (reduced) { setN(text.length); return; }
+    let raf = 0; const t0 = performance.now();
+    const per = Math.max(6, Math.min(22, 700 / Math.max(1, text.length)));
+    const step = (now: number) => { const k = Math.min(text.length, Math.floor((now - t0) / per)); setN(k); if (k < text.length) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [text, reduced]);
+  return <>{text.slice(0, n)}{n < text.length && <span className="caret" aria-hidden="true" />}</>;
+}
 
 export function GangRoom({ id }: { id: string }) {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["gang", id], queryFn: () => api<GangDetail>(`/v1/gangs/${encodeURIComponent(id)}`), retry: 1 });
-  const gangs = useGangs();
   const ws = useWs();
   const { chatSounds } = usePrefs();
   const me = useMe();
@@ -28,7 +48,7 @@ export function GangRoom({ id }: { id: string }) {
   const [sending, setSending] = useState(false);
   const [text, setText] = useState("");
   const [err, setErr] = useState<string | null>(null);
-  const [tab, setTab] = useState<"chat" | "floor">("chat");
+  const [tab, setTab] = useState<"log" | "cue">("log");
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => ws.join(id), [ws.join, id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -42,6 +62,7 @@ export function GangRoom({ id }: { id: string }) {
 
   const presence = livePresence ?? q.data?.presence ?? null;
   const base = q.data?.messages ?? [];
+  const liveIds = new Set(live.map((m) => m.id));
   const msgs = [...base, ...live.filter((m) => !base.some((b) => b.id === m.id))].sort((a, b) => toMs(a.createdAt) - toMs(b.createdAt));
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [msgs.length]);
 
@@ -74,77 +95,98 @@ export function GangRoom({ id }: { id: string }) {
 
   if (q.isError) {
     const nf = q.error instanceof ApiError && q.error.status === 404;
-    return nf ? <Empty title="This Gang doesn't exist" action={<Link className="btn" href="/gangs">All Gangs</Link>}>It may have been removed, or the link is wrong.</Empty>
-      : <Offline what="API offline">This room loads from the Squawk API, which is unreachable right now. <button className="mini" onClick={() => void q.refetch()}>Retry</button></Offline>;
+    return (
+      <div className="room-err">
+        {nf ? <Empty title="This Gang doesn't exist" code="NO CARRIER" action={<Link className="key key-ghost key-sm" href="/gangs">All Gangs</Link>}>It may have been removed, or the link is wrong.</Empty>
+          : <Offline what="API offline">This room loads from the Squawk API, which is unreachable right now. <button className="linkbtn" onClick={() => void q.refetch()}>Retry</button></Offline>}
+      </div>
+    );
   }
 
   const g = q.data?.gang;
+  const handleOf = (m: Message) => (m.author.handle ? `@${m.author.handle}` : short(m.author.address) || "unknown");
   return (
-    <>
-      <div className="mobile-tabs seg" role="tablist" aria-label="Room view" style={{ marginBottom: 12 }}>
-        <button role="tab" aria-selected={tab === "chat"} className={tab === "chat" ? "on" : ""} onClick={() => setTab("chat")}>Chat</button>
-        <button role="tab" aria-selected={tab === "floor"} className={tab === "floor" ? "on" : ""} onClick={() => setTab("floor")}>Floor</button>
+    <div className="room" data-tab={tab}>
+      <header className="room-head">
+        <div className="room-id">
+          <div className="phead-k"><span className="phead-ch mono">CH 04</span><span className="lbl">Gang · {g?.visibility?.toLowerCase() ?? "room"}</span></div>
+          <h1>{g ? g.name : <Skel w={260} h={56} />}</h1>
+        </div>
+        <dl className="room-stats">
+          <div><dt><Lbl>Here now</Lbl></dt><dd className="mono">{presence ?? "—"}</dd></div>
+          <div><dt><Lbl>Members</Lbl></dt><dd className="mono">{g ? g.memberCount : "—"}</dd></div>
+          <div><dt><Lbl>Lines</Lbl></dt><dd className="mono">{g ? g.messageCount + live.filter((m) => !base.some((b) => b.id === m.id)).length : "—"}</dd></div>
+        </dl>
+        <div className="room-act">
+          <span title={ws.status === "open" ? "Live updates connected" : "Live updates disconnected; reconnecting"}>
+            <Tally on={ws.status === "open"} label={ws.status === "open" ? "LIVE" : ws.status === "connecting" ? "TUNING" : "OFF AIR"} />
+          </span>
+          {me.data && !isMember && q.data && <button className="key key-pink key-sm" onClick={() => void join()}>Join room</button>}
+        </div>
+      </header>
+
+      <div className="room-tabs" role="tablist" aria-label="Room view">
+        <button role="tab" aria-selected={tab === "log"} className={tab === "log" ? "on" : ""} onClick={() => setTab("log")}>Log</button>
+        <button role="tab" aria-selected={tab === "cue"} className={tab === "cue" ? "on" : ""} onClick={() => setTab("cue")}>Cue &amp; members</button>
       </div>
-      <div className="room" data-tab={tab}>
-        <nav className="room-list" aria-label="Rooms">
-          {(gangs.data?.gangs ?? []).map((x) => (
-            <Link key={x.id} href={`/gangs/${x.id}`} className={x.id === id ? "on" : ""}><span>{x.name}</span><span className="mono muted">{x.memberCount}</span></Link>
-          ))}
-          <Link href="/gangs/new" className="xlink" style={{ border: 0 }}><span>+ Start a Gang</span></Link>
+
+      <div className="room-g">
+        <nav className="room-dial" aria-label="Other rooms">
+          <Lbl as="h2" className="room-dial-h">Dial</Lbl>
+          <GangList activeId={id} dense />
+          <Link href="/gangs/new" className="room-new mono">+ Open a room</Link>
         </nav>
 
-        <section className="chat room-chat" aria-label="Chat">
-          <header className="chat-h">
-            <div>
-              {g ? <b>{g.name}</b> : <Skel w={140} h={18} />}
-              <div className="muted-sm">{g ? `${g.memberCount} members` : ""}{presence !== null ? ` · ${presence} here now` : ""}</div>
-            </div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <span className={`onair ${ws.status === "open" ? "on" : ""}`} title={ws.status === "open" ? "Live updates connected" : "Live updates disconnected; reconnecting"}><i />{ws.status === "open" ? "LIVE" : ws.status === "connecting" ? "CONNECTING" : "OFFLINE"}</span>
-              {me.data && !isMember && q.data && <button className="btn btn-pink" onClick={() => void join()}>Join</button>}
-            </div>
-          </header>
-          <div className="chat-scroll" ref={scroller} aria-live="polite">
-            {q.isLoading ? Array.from({ length: 4 }, (_, i) => <div key={i} className="msg"><Skel w={30} h={30} r={9} /><div style={{ display: "grid", gap: 6 }}><Skel w="30%" h={10} /><Skel w="70%" /></div></div>)
-              : msgs.length === 0 ? <div className="muted-sm" style={{ margin: "auto", textAlign: "center" }}>Quiet room. Say something to open the floor.</div>
-              : msgs.map((m) => m.kind === "system" ? (
-                <div key={m.id} className="msg sys" role="note">{m.body}<span className="sr-only"> (system message, {fmtTime(m.createdAt)})</span></div>
-              ) : (
-                <div key={m.id} className="msg">
-                  <span className="avatar" aria-hidden="true">{(m.author.handle ?? m.author.address?.slice(2) ?? "??").slice(0, 2).toUpperCase()}</span>
-                  <div><div className="msg-h"><b>{m.author.handle ? `@${m.author.handle}` : short(m.author.address) || "unknown"}</b><span>{fmtTime(m.createdAt)}</span></div><p>{m.body}</p></div>
+        <section className="log" aria-label="Room log">
+          <div className="log-h mono" aria-hidden="true"><span>TIME</span><span>HANDLE</span><span>LINE</span></div>
+          <div className="log-scroll" ref={scroller} aria-live="polite">
+            {q.isLoading ? Array.from({ length: 5 }, (_, i) => <div key={i} className="ln"><Skel w={56} h={10} /><Skel w={90} h={10} /><Skel w="70%" h={12} /></div>)
+              : msgs.length === 0 ? <div className="log-empty"><span className="mono">CARRIER ONLY</span><p>Quiet room. Say something to open the floor.</p></div>
+              : [<div key="tape-start" className="tape-start mono" aria-hidden="true"><span>TAPE START</span></div>, ...msgs.map((m) => m.kind === "system" ? (
+                <div key={m.id} className="ln ln-sys" role="note">
+                  <time className="mono">{hms(m.createdAt)}</time><span className="mono">SYS</span>
+                  <p>{liveIds.has(m.id) ? <TypeOn text={m.body} /> : m.body}</p>
                 </div>
-              ))}
+              ) : (
+                <div key={m.id} className={`ln ${m.author.address && me.data?.address && m.author.address.toLowerCase() === me.data.address.toLowerCase() ? "ln-me" : ""}`}>
+                  <time className="mono">{hms(m.createdAt)}</time>
+                  <span className="ln-who mono">{handleOf(m)}</span>
+                  <p>{liveIds.has(m.id) ? <TypeOn text={m.body} /> : m.body}</p>
+                </div>
+              ))]}
+            {!q.isLoading && <div className="ln-tail mono" aria-hidden="true"><span className="caret" />{ws.status === "open" ? "LISTENING" : "RECONNECTING"}</div>}
           </div>
-          <footer className="chat-f">
-            {err && <div className="note bad" role="alert" style={{ margin: 0 }}>{err}</div>}
+          <footer className="log-f">
+            {err && <p className="note bad" role="alert">{err}</p>}
             {!isConnected ? (
-              <div className="note info" style={{ margin: 0 }}>Connect a wallet from the top bar to talk in this room.</div>
+              <p className="log-gate mono"><span className="eqtag">TX LOCKED</span> Connect a wallet from the top bar to talk in this room.</p>
             ) : !me.data ? (
-              <button className="btn btn-pink" onClick={() => void signIn()} disabled={busy || me.isError}>{me.isError ? "Sign-in unavailable: API offline" : busy ? "Check your wallet…" : "Sign in with wallet to chat"}</button>
+              <button className="key key-pink" onClick={() => void signIn()} disabled={busy || me.isError}>{me.isError ? "Sign-in unavailable: API offline" : busy ? "Check your wallet…" : "Sign in with wallet to transmit"}</button>
             ) : (
-              <form className="chat-form" onSubmit={send}>
-                <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Talk to the room" maxLength={500} aria-label="Message" />
-                <button className="sendbtn" disabled={!text.trim() || sending} aria-label="Send"><Icon name="send" size={18} /></button>
+              <form className="tx" onSubmit={send}>
+                <label htmlFor="tx-in" className="tx-p mono"><i className={`tx-led ${text.trim() ? "on" : ""}`} aria-hidden="true" />TX</label>
+                <input id="tx-in" className="tx-in" value={text} onChange={(e) => setText(e.target.value)} placeholder="Talk to the room" maxLength={500} autoComplete="off" />
+                <span className="tx-n mono" aria-hidden="true">{text.length}/500</span>
+                <button className="key key-pink key-sm" disabled={!text.trim() || sending}>{sending ? "Sending" : "Transmit"}</button>
               </form>
             )}
-            <div className="banner-scam">Squawk never DMs you. Nobody here needs your seed phrase.</div>
+            <p className="log-scam mono">Squawk never DMs you. Nobody here needs your seed phrase.</p>
           </footer>
         </section>
 
-        <aside className="room-side" style={{ display: "grid", gap: 20 }}>
-          <div>
-            <div className="sect-h"><h2>Floor</h2><span className="sect-aside">Open calls</span></div>
-            <CallsFeed gangId={id} emptyText="No calls in this Gang yet. Member trades land here with a 3:00 copy window." />
-          </div>
-          <div className="panel-2">
-            <div className="panel-h"><h3>Members</h3><span className="muted-sm">{q.data?.members.length ?? ""}</span></div>
-            {q.isLoading ? <Skel w="60%" /> : (q.data?.members ?? []).length === 0 ? <p className="muted-sm">No members yet.</p> : (
-              <ul className="kv-list">{q.data!.members.slice(0, 30).map((m) => <li key={m.address}><span className="mono">{m.handle ? `@${m.handle}` : short(m.address)}</span><em className={m.role === "OWNER" ? "pink" : ""}>{m.role.toLowerCase()}</em></li>)}</ul>
+        <aside className="room-side">
+          <section aria-labelledby="cue-h">
+            <div className="sect-h"><h2 id="cue-h"><span className="sect-n mono">B</span>Cue</h2><span className="sect-aside mono">Open calls in this room</span></div>
+            <CallsFeed gangId={id} emptyText="When a member of this room trades, the call cuts in here with three minutes on the clock." />
+          </section>
+          <section aria-labelledby="mem-h" className="members">
+            <div className="sect-h"><h2 id="mem-h"><span className="sect-n mono">C</span>Members</h2><span className="sect-aside mono">{q.data?.members.length ?? ""}</span></div>
+            {q.isLoading ? <Skel w="60%" /> : (q.data?.members ?? []).length === 0 ? <p className="t-muted">No members yet.</p> : (
+              <ul className="mem">{q.data!.members.slice(0, 30).map((m) => <li key={m.address}><span className="mono">{m.handle ? `@${m.handle}` : short(m.address)}</span><span className={`mono ${m.role === "OWNER" ? "t-pink" : "t-muted"}`}>{m.role.toLowerCase()}</span></li>)}</ul>
             )}
-          </div>
+          </section>
         </aside>
       </div>
-    </>
+    </div>
   );
 }

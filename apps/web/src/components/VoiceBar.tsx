@@ -53,15 +53,15 @@ function VoiceTicketView({ t, transcript, onDone }: { t: VoiceTicket; transcript
     const qs = new URLSearchParams({ side: t.action, from: "voice" });
     if (t.leverage) qs.set("lev", String(t.leverage));
     if (t.sizeUsd) qs.set("margin", String(t.sizeUsd));
-    next = <Link className="cta cta-sm" href={`/trade/${m.id}?${qs}`} onClick={onDone}>Review on the {m.id} ticket</Link>;
+    next = <Link className="key key-pink key-sm" href={`/trade/${m.id}?${qs}`} onClick={onDone}>Review on the {m.id} ticket</Link>;
   } else if (t.action === "buy" || t.action === "sell") {
-    next = <Link className="cta cta-sm" href="/spot" onClick={onDone}>Review on the spot ticket</Link>;
+    next = <Link className="key key-pink key-sm" href="/spot" onClick={onDone}>Review on the spot ticket</Link>;
   } else if (t.action === "copy" || t.action === "fade") {
     next = <p className="muted-sm" style={{ margin: 0 }}>Copy and fade happen on a live call card inside its 3:00 window. No calls exist until the contracts are deployed.</p>;
   } else if (t.action === "close" || t.action === "reduce") {
     next = <p className="muted-sm" style={{ margin: 0 }}>You have no open positions: perps settle on contracts that aren&apos;t deployed yet.</p>;
   } else if (t.action === "cancel") {
-    next = <button className="btn" onClick={onDone}>Dismiss</button>;
+    next = <button className="key key-ghost key-sm" onClick={onDone}>Dismiss</button>;
   }
   return (
     <>
@@ -156,10 +156,10 @@ export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
   const pop = open && (
     <div className="vpop" role="dialog" aria-label="Voice order ticket">
       <div className="vpop-h">
-        <span className="kicker">Squawk Mic</span>
-        <button className="mini" onClick={() => setSt({ k: "idle" })} aria-label="Close"><Icon name="close" size={14} /></button>
+        <span className="lbl">Squawk Mic</span>
+        <button className="tkey" onClick={() => setSt({ k: "idle" })} aria-label="Close"><Icon name="close" size={14} /></button>
       </div>
-      {st.k === "listening" && <div className="vpop-live" aria-live="polite"><span className="tally-dot" />Listening… <em>{st.interim || "say “long BTC 5x 100 dollars”"}</em></div>}
+      {st.k === "listening" && <div className="vpop-live" aria-live="polite"><span className="rec-dot" />Listening… <em>{st.interim || "say “long BTC 5x 100 dollars”"}</em></div>}
       {st.k === "parsing" && <div className="vpop-live">Parsing <em>“{st.text}”</em></div>}
       {st.k === "err" && <div className="note bad">{st.msg}{st.text && <><br /><span className="mono">“{st.text}”</span></>}</div>}
       {st.k === "done" && (st.res.ok ? (

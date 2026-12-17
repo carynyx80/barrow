@@ -6,12 +6,12 @@ import { feedById, marketById, markets as cfgMarkets, params } from "@squawk/con
 import { post, isOffline, type Market, type PanelResult } from "@/lib/api";
 import { useMarkets } from "@/lib/data";
 import { feeBpsFor, quote, type Side, type TicketQuote } from "@/lib/perps";
-import { fmtAge, fmtPct, fmtPrice, fmtUsd } from "@/lib/format";
+import { fmtPct, fmtPrice, fmtUsd } from "@/lib/format";
 import { audio } from "@/lib/audio";
 import { IndexChart } from "./Chart";
-import { VuMeter } from "./VuMeter";
-import { Icon } from "./Icon";
-import { NotAdvice, Offline, Skel, StageNote, StatePill, Synthetic, Unaudited } from "./ui";
+import { FeedAge, Lbl, Roll, Spec, SpecSheet, StageTag, StateTag, Vu } from "./hw";
+import { splitPx } from "./Markets";
+import { NotAdvice, Offline, Skel, Synthetic, Unaudited } from "./ui";
 
 export function TradeView({ marketId }: { marketId: string }) {
   const cfg = marketById(marketId);
@@ -46,94 +46,160 @@ export function TradeView({ marketId }: { marketId: string }) {
 
   if (!cfg) {
     return (
-      <div className="empty" style={{ marginTop: 40 }}>
-        <b>No market called {marketId}</b>
+      <div className="tv-404">
+        <span className="mono">NO CARRIER</span>
+        <h1>No market called {marketId}</h1>
         <p>Squawk lists markets only when a verified price feed exists.</p>
-        <Link className="btn" href="/trade/BTC-USD">Go to BTC-USD</Link>
+        <Link className="key key-ghost" href="/trade/BTC-USD">Tune to BTC-USD</Link>
       </div>
     );
   }
+  const ch = live?.change24h != null ? Number(live.change24h) : null;
+  const { whole, dec } = splitPx(live?.index);
 
   return (
-    <>
-      <StageNote stage={2} live={false}>Perps are a stage 2 preview. Prices below are live index reads; the ticket computes locally and cannot submit.</StageNote>
-      <nav className="mkt-switch" aria-label="Markets">
-        {cfgMarkets.map((m) => <Link key={m.id} href={`/trade/${m.id}`} className={m.id === cfg.id ? "on" : ""}>{m.base}{m.launch === "gated" && <Icon name="lock" size={12} />}</Link>)}
+    <div className="tv">
+      <nav className="mstrip" aria-label="Markets">
+        {cfgMarkets.map((m, i) => (
+          <Link key={m.id} href={`/trade/${m.id}`} className={m.id === cfg.id ? "on" : ""} aria-current={m.id === cfg.id ? "page" : undefined}>
+            <span className="mono">{String(i + 1).padStart(2, "0")}</span>{m.base}{m.launch === "gated" && <span className="mstrip-g mono" aria-label="gated">⌀</span>}
+          </Link>
+        ))}
       </nav>
-      <div className="trade-head">
-        <div className="trade-title">
-          <h1>{cfg.id}</h1>
-          {isLoading ? <Skel w={160} h={30} /> : live?.index ? <span className="trade-px">{fmtPrice(live.index)}</span> : null}
-          {live?.change24h != null && <span className={`mono ${Number(live.change24h) >= 0 ? "up" : "dn"}`}>{fmtPct(live.change24h)} 24h</span>}
-          {state && <StatePill state={state} reason={live?.stateReason} />}
-        </div>
-        <div className="badges">
-          {kind !== "CRYPTO" && <Synthetic />}
-          <Unaudited />
-        </div>
-      </div>
-      {fromVoice && <div className="note info" role="status" style={{ marginBottom: 16 }}>Filled from your voice order. Check side, margin and leverage below before anything else.</div>}
-      {cfg.note && <p className="muted-sm" style={{ margin: "-8px 0 16px" }}>{cfg.note}</p>}
-      {isError && <div style={{ marginBottom: 16 }}><Offline what="API offline">No live index read, so the ticket cannot price an order. Nothing is estimated from stale or invented numbers.</Offline></div>}
 
-      <div className="trade-grid">
-        <div>
-          <IndexChart marketId={cfg.id} hasFeed={hasFeed} />
-          <p className="muted-sm" style={{ marginTop: 8 }}>
-            {feed ? <>Index: Chainlink {feed.description} feed{live?.ageSec != null ? <> · updated {fmtAge(live.ageSec)} ago</> : null}</> : "No verified feed on this chain."}
-          </p>
+      <header className="tv-head">
+        <div className="tv-id">
+          <div className="phead-k"><span className="phead-ch mono">CH 03</span><span className="lbl">Perps · {kind.toLowerCase()} · {feed ? `Chainlink ${feed.description}` : "no verified feed"}</span></div>
+          <h1 className="tv-sym">{cfg.base}<span>-USD</span><small>{cfg.label}</small></h1>
         </div>
+        <div className="tv-px">
+          {isLoading ? <Skel w={360} h={110} /> : live?.index ? (
+            <span className="bigpx tv-big"><Roll value={whole} className="bigpx-w" />{dec && <Roll value={dec} className="bigpx-d" />}</span>
+          ) : <span className="bigpx bigpx-none tv-big">{isError ? "NO SIGNAL" : hasFeed ? "NO READ" : "GATED"}</span>}
+        </div>
+        <div className="tv-meta">
+          <span className="mon-cell"><Lbl>24h</Lbl><span className={`mono ${ch === null ? "t-muted" : ch >= 0 ? "t-ok" : "t-bad"}`}>{ch === null ? "—" : fmtPct(ch)}</span><Vu pct={ch} segs={12} label={`${cfg.base} 24 hour move`} /></span>
+          <span className="mon-cell"><Lbl>Feed</Lbl><FeedAge age={live?.ageSec} /></span>
+          <span className="mon-cell"><StateTag state={state} reason={live?.stateReason ?? (hasFeed ? null : "No verified feed")} /></span>
+          <span className="tv-tags">{kind !== "CRYPTO" && <Synthetic />}<Unaudited /></span>
+        </div>
+      </header>
+      {(fromVoice || cfg.note || isError) && (
+        <div className="tv-notes">
+          {fromVoice && <p className="note info" role="status">Filled from your voice order. Check side, margin and leverage on the ticket before anything else.</p>}
+          {cfg.note && <p className="note">{cfg.note}</p>}
+          {isError && <Offline what="API offline">No live index read, so the ticket cannot price an order. Nothing is estimated from stale or invented numbers.</Offline>}
+        </div>
+      )}
 
-        <aside className="ticket panel" aria-label="Order ticket">
-          <div className="sidetog" role="group" aria-label="Side">
-            <button className={side === "long" ? "on l" : ""} onClick={() => { setSide("long"); audio.play("copy"); }} aria-pressed={side === "long"}>LONG</button>
-            <button className={side === "short" ? "on s" : ""} onClick={() => { setSide("short"); audio.play("fade"); }} aria-pressed={side === "short"}>SHORT</button>
+      <div className="tv-g">
+        <div className="tv-main">
+          <IndexChart marketId={cfg.id} hasFeed={hasFeed} live={Number.isFinite(index) ? index : null} />
+          <a href="#ticket" className="tk-jump"><span className="mono">{side.toUpperCase()} · {leverage}× · ${margin || "0"}</span><b>Open ticket ↓</b></a>
+          <div className="tv-sub">
+            <RiskColumn q={q} margin={marginN} base={cfg.base} side={side} index={index} />
+            <ConsensusPanel marketId={cfg.id} side={side} leverage={leverage} sizeUsd={q?.notional ?? 0} />
           </div>
-          <label className="tbox">
-            <span className="lbl"><span>Margin</span><span>Isolated</span></span>
-            <span className="row">
-              <input className="big" inputMode="decimal" value={margin} onChange={(e) => setMargin(e.target.value.replace(/[^0-9.]/g, ""))} aria-label="Margin in USDG" placeholder="0" />
-              <span className="tokpill"><span className="coin">$</span>USDG</span>
-            </span>
+          <section className="tv-pos" aria-labelledby="pos-h">
+            <div className="tv-box-h"><h2 id="pos-h"><span className="sect-n mono">F</span>Positions</h2><span className="mono t-muted">{cfg.id} · isolated</span></div>
+            <div className="tbl-wrap" tabIndex={0}>
+              <table className="tbl tv-pos-t">
+                <caption className="sr-only">Open {cfg.id} positions</caption>
+                <thead><tr><th scope="col">Side</th><th scope="col" className="r">Size</th><th scope="col" className="r">Entry</th><th scope="col" className="r">Index</th><th scope="col" className="r">Liq.</th><th scope="col" className="r">PnL</th></tr></thead>
+                <tbody><tr><td colSpan={6} className="tv-pos-none"><span className="mono">FLAT</span> No open positions. Perps open once the contracts are deployed; nothing here is simulated.</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside className="ticket" id="ticket" aria-label="Order ticket">
+          <div className="ticket-h"><Lbl>Order ticket</Lbl><span className="mono">{cfg.id} · ISOLATED</span></div>
+          <div className="keys2" role="group" aria-label="Side">
+            <button className={`key2 key2-l ${side === "long" ? "on" : ""}`} onClick={() => { setSide("long"); audio.play("copy"); }} aria-pressed={side === "long"}>
+              <i className="led" aria-hidden="true" /><b>LONG</b><small>gains if the index rises</small>
+            </button>
+            <button className={`key2 key2-s ${side === "short" ? "on" : ""}`} onClick={() => { setSide("short"); audio.play("fade"); }} aria-pressed={side === "short"}>
+              <i className="led" aria-hidden="true" /><b>SHORT</b><small>gains if the index falls</small>
+            </button>
+          </div>
+
+          <div className="mfield">
+            <label htmlFor="margin" className="mfield-h"><Lbl>Margin</Lbl><span className="mono">USDG · from your account</span></label>
+            <div className="mfield-row">
+              <span className="mfield-cur" aria-hidden="true">$</span>
+              <input id="margin" className="mfield-in" inputMode="decimal" value={margin} onChange={(e) => setMargin(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0" autoComplete="off" />
+            </div>
+            <div className="presets" role="group" aria-label="Margin presets">
+              {["25", "100", "250", "1000"].map((p) => <button key={p} className={margin === p ? "on" : ""} onClick={() => setMargin(p)} aria-pressed={margin === p}>${Number(p).toLocaleString("en-US")}</button>)}
+            </div>
+          </div>
+
+          <div className="fader">
+            <div className="fader-h"><label htmlFor="lev"><Lbl>Leverage</Lbl></label><span className="fader-v mono">{String(leverage).padStart(2, "0")}<small>×</small></span></div>
+            <div className="fader-track">
+              <input id="lev" type="range" min={1} max={lev.base} step={1} value={leverage} onChange={(e) => setLeverage(Number(e.target.value))}
+                style={{ ["--f" as string]: `${((leverage - 1) / Math.max(1, lev.base - 1)) * 100}%` }} aria-valuetext={`${leverage} times`} />
+              <div className="fader-ticks" aria-hidden="true">
+                {Array.from({ length: lev.base }, (_, i) => <i key={i} className={i + 1 <= leverage ? "on" : ""}><span className="mono">{i + 1 === 1 || i + 1 === lev.base || (lev.base > 5 && (i + 1) % 5 === 0) ? `${i + 1}×` : ""}</span></i>)}
+              </div>
+            </div>
+            <p className="fader-lock mono">{lev.base}× cap · up to {lev.tier}× with $SQUAWK tiers, off until legal sign-off</p>
+          </div>
+
+          <SpecSheet className="ticket-specs" label="Ticket preview">
+            <Spec k="Notional" v={q ? fmtUsd(q.notional) : "—"} />
+            <Spec k="Size" v={q ? `${q.size.toPrecision(5)} ${cfg.base}` : "—"} />
+            <Spec k="Est. fill · vAMM, zero skew" v={q ? fmtPrice(q.fill, { max: 4 }) : "—"} />
+            <Spec k="Premium after fill" v={q ? `${q.premiumBps > 0 ? "+" : ""}${q.premiumBps.toFixed(2)} bps` : "—"} tone={q && Math.abs(q.premiumBps) > params.maxPremiumBps.value * 0.7 ? "warn" : undefined} />
+            <Spec k={`Open fee · ${q?.feeBps ?? feeBpsFor(kind)} bps`} v={q ? fmtUsd(q.openFee, 6) : "—"} />
+            <Spec k="Margin after fee" v={q ? fmtUsd(q.marginNet, 6) : "—"} />
+            <Spec k="Funding / borrow" v="after deploy" tone="muted" />
+            <Spec k="Liquidation" v={q ? (q.liqPrice === null ? "none" : fmtPrice(q.liqPrice, { max: 4 })) : "—"} tone="bad" />
+          </SpecSheet>
+
+          <div className="impact">
+            <Lbl>Your impact</Lbl>
+            <Vu pct={q ? Math.abs(q.premiumBps) / 100 : null} segs={12} full={params.maxPremiumBps.value / 100} label="Price impact of this order against the premium bound" />
+            <span className="mono">{q ? `${Math.abs(q.premiumBps).toFixed(2)} / ${params.maxPremiumBps.value} bps` : "—"}</span>
+          </div>
+          <p className="capline mono">PROFIT CAP {params.profitCapMultiple.value}× MARGIN AFTER FEE{q ? (q.capPrice > 0 ? ` · payout up to ${fmtUsd(q.maxPayout)}, reached at ${fmtPrice(q.capPrice, { max: 4 })}` : ` · ${fmtUsd(q.maxGain)}; a short this size can't reach it before ${cfg.base} hits 0`) : ""}</p>
+          {q?.rejected && <p className="note bad" role="alert">{q.rejected}. Lower the size.</p>}
+
+          <label className="toggle">
+            <span><b>Post to Gang</b><small>Turns this trade into a live call</small></span>
+            <span className="sw"><input type="checkbox" disabled /><span aria-hidden="true" /></span>
           </label>
-          <div className="tbox">
-            <div className="lev-row"><span>Leverage</span><b>{leverage}×</b></div>
-            <input className="slider" type="range" min={1} max={lev.base} step={1} value={leverage} onChange={(e) => setLeverage(Number(e.target.value))}
-              style={{ ["--fill" as string]: `${((leverage - 1) / Math.max(1, lev.base - 1)) * 100}%` }} aria-label="Leverage" />
-            <div className="lev-marks"><span>1×</span><span>{lev.base}× max</span></div>
-            <div className="lev-marks" style={{ marginTop: 6 }}><span className="lock" title="Higher tiers stay off until legal sign-off"><Icon name="lock" size={11} /> up to {lev.tier}× with $SQUAWK tiers, off until legal sign-off</span></div>
-          </div>
-
-          <ul className="kv-list">
-            <li><span>Notional</span><em>{q ? fmtUsd(q.notional) : "—"}</em></li>
-            <li><span>Size</span><em>{q ? `${q.size.toPrecision(5)} ${cfg.base}` : "—"}</em></li>
-            <li><span>Est. fill (vAMM, zero skew)</span><em>{q ? fmtPrice(q.fill, { max: 4 }) : "—"}</em></li>
-            <li><span>Premium after fill</span><em className={q && Math.abs(q.premiumBps) > params.maxPremiumBps.value * 0.7 ? "warn" : ""}>{q ? `${q.premiumBps > 0 ? "+" : ""}${q.premiumBps.toFixed(2)} bps` : "—"}</em></li>
-            <li><span>Open fee ({q?.feeBps ?? feeBpsFor(kind)} bps, from margin)</span><em>{q ? fmtUsd(q.openFee, 6) : "—"}</em></li>
-            <li><span>Margin after fee</span><em>{q ? fmtUsd(q.marginNet, 6) : "—"}</em></li>
-            <li><span>Funding / borrow</span><em className="muted">after deploy</em></li>
-            <li><span>Liquidation price</span><em className="bad">{q ? (q.liqPrice === null ? "none" : fmtPrice(q.liqPrice, { max: 4 })) : "—"}</em></li>
-          </ul>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-            <span className="muted-sm">Your impact</span>
-            <VuMeter value={q ? (q.premiumBps / params.maxPremiumBps.value) : 0} unknown={!q} label="Price impact of this order" />
-          </div>
-          <div className="cap-line"><Icon name="spark" size={14} />Profit cap: {params.profitCapMultiple.value}× margin after fee{q ? (q.capPrice > 0 ? ` (payout up to ${fmtUsd(q.maxPayout)}, reached at ${fmtPrice(q.capPrice, { max: 4 })})` : ` (${fmtUsd(q.maxGain)}; a short this size can't reach it before ${cfg.base} hits 0)`) : ""}</div>
-          {q?.rejected && <div className="note bad">{q.rejected}. Lower the size.</div>}
-          <label className="setrow" style={{ minHeight: 0, padding: "4px 0", borderBottom: 0 }}>
-            <span><b style={{ fontSize: 13.5 }}>Post to Gang</b><small>Turns this trade into a live call</small></span>
-            <span className="switch"><input type="checkbox" disabled /><span /></span>
-          </label>
-          <button className="cta" disabled>Contracts not deployed yet</button>
-          <p className="muted-sm" style={{ margin: 0 }}>Positions settle at the index, never the vAMM mark. A position closed within {params.minHoldSec.value}s of opening keeps losses but not gains.</p>
+          <StageTag stage={2}>Perps are a preview. The ticket computes locally with the contract&apos;s math and cannot submit.</StageTag>
+          <button className="key key-label key-block" disabled>CONTRACTS NOT DEPLOYED</button>
+          <p className="ticket-fine">Positions settle at the index, never the vAMM mark. A position closed within {params.minHoldSec.value}s of opening keeps losses but not gains.</p>
         </aside>
       </div>
+    </div>
+  );
+}
 
-      <div className="trade-grid-2">
-        <ConsensusPanel marketId={cfg.id} side={side} leverage={leverage} sizeUsd={q?.notional ?? 0} />
-        <RiskColumn q={q} margin={marginN} base={cfg.base} side={side} index={index} />
+function LiqBar({ q, side, index }: { q: TicketQuote; side: Side; index: number }) {
+  if (q.liqPrice === null || q.liqDistancePct === null || !Number.isFinite(index)) return <p className="t-muted mono">No liquidation price at this size.</p>;
+  const d = q.liqDistancePct;
+  const span = Math.max(d * 1.5, 4);
+  // position along the bar in percent; long liq sits left of the index, short liq right
+  const pos = (p: number) => 50 + (((p - index) / index) * 100 / span) * 50;
+  const liqPos = Math.max(2, Math.min(98, pos(q.liqPrice)));
+  const idxPos = 50;
+  const fillPos = Math.max(0, Math.min(100, pos(q.fill)));
+  const tone = d < 5 ? "bad" : d < 15 ? "warn" : "ok";
+  const left = Math.min(liqPos, idxPos), width = Math.abs(idxPos - liqPos);
+  return (
+    <div className={`liq liq-${tone}`}>
+      <div className="liq-track" aria-hidden="true">
+        <span className="liq-zone" style={side === "long" ? { left: 0, width: `${liqPos}%` } : { left: `${liqPos}%`, right: 0 }} />
+        <span className="liq-run" style={{ left: `${left}%`, width: `${width}%` }} />
+        <span className="liq-mk liq-mk-liq" style={{ left: `${liqPos}%` }}><span className="mono">LIQ {fmtPrice(q.liqPrice, { max: 2 })}</span></span>
+        <span className="liq-mk liq-mk-idx" style={{ left: `${idxPos}%` }}><span className="mono">INDEX {fmtPrice(index)}</span></span>
+        <span className="liq-mk liq-mk-fill" style={{ left: `${fillPos}%` }} />
       </div>
-    </>
+      <p className="sr-only">Liquidation at {fmtPrice(q.liqPrice)}, {d.toFixed(2)}% {side === "long" ? "below" : "above"} the index at {fmtPrice(index)}.</p>
+    </div>
   );
 }
 
@@ -143,29 +209,29 @@ function ConsensusPanel({ marketId, side, leverage, sizeUsd }: { marketId: strin
   const offline = (res && res.status === "offline") || (m.error && isOffline(m.error));
   const counts = res && res.status === "ok" ? res.answers.reduce((a, x) => ({ ...a, [x.stance]: (a[x.stance] ?? 0) + 1 }), {} as Record<string, number>) : null;
   return (
-    <section className="panel-2" aria-label="Consensus panel">
-      <div className="panel-h"><h3>Consensus panel</h3><NotAdvice>Not advice. Models can be wrong.</NotAdvice></div>
-      <p className="muted-sm" style={{ marginTop: 0 }}>Several models answer the same question about this ticket, built only from verified inputs. The panel never places or changes orders.</p>
+    <section className="tv-box" aria-labelledby="cons-h">
+      <div className="tv-box-h"><h2 id="cons-h"><span className="sect-n mono">E</span>Consensus panel</h2><NotAdvice /></div>
+      <p className="tv-box-p">Several models answer the same question about this ticket, built only from verified inputs. The panel never places or changes orders, and models can be wrong.</p>
       {offline ? (
         <Offline what="Panel offline">No model providers are configured{m.error ? ", or the API is unreachable" : ""}. The panel stays dark rather than guess.</Offline>
       ) : m.isError ? (
-        <div className="note bad">{(m.error as Error).message}</div>
+        <p className="note bad">{(m.error as Error).message}</p>
       ) : res && res.status === "ok" ? (
         <>
-          <div className="mono muted-sm" style={{ marginBottom: 10 }}>Agreement: {Object.entries(counts ?? {}).map(([k, v]) => `${v} ${k}`).join(" · ")}</div>
-          <div className="cons-cards">
+          <p className="mono t-muted">Agreement: {Object.entries(counts ?? {}).map(([k, v]) => `${v} ${k}`).join(" · ")}</p>
+          <div className="cons">
             {res.answers.map((a) => (
-              <article key={a.provider + a.model} className="cons-card">
-                <header><b>{a.provider}</b><span className={`stance ${a.stance}`}>{a.stance} · {a.confidence}</span></header>
+              <article key={a.provider + a.model} className="cons-c">
+                <header><b>{a.provider}</b><span className={`mono st-${a.stance}`}>{a.stance.toUpperCase()} · {a.confidence}</span></header>
                 <ul>{a.thesis.map((t, i) => <li key={i}>{t}</li>)}</ul>
-                <small className="muted">Risks: {a.risks.join("; ")}</small><br />
-                <small className="muted">Invalidation: {a.invalidation}</small>
+                <p className="t-muted">Risks: {a.risks.join("; ")}</p>
+                <p className="t-muted">Invalidation: {a.invalidation}</p>
               </article>
             ))}
           </div>
         </>
       ) : (
-        <button className="btn btn-pink" onClick={() => m.mutate()} disabled={m.isPending || sizeUsd <= 0}>{m.isPending ? "Asking the panel…" : "Ask the panel"}</button>
+        <button className="key key-ghost" onClick={() => m.mutate()} disabled={m.isPending || sizeUsd <= 0}>{m.isPending ? "Asking the panel…" : "Ask the panel"}</button>
       )}
     </section>
   );
@@ -173,23 +239,26 @@ function ConsensusPanel({ marketId, side, leverage, sizeUsd }: { marketId: strin
 
 function RiskColumn({ q, margin, base, side, index }: { q: TicketQuote | null; margin: number; base: string; side: Side; index: number }) {
   return (
-    <section className="panel-2" aria-label="Risk">
-      <div className="panel-h"><h3>Risk</h3><span className="muted-sm">Computed in your browser</span></div>
+    <section className="tv-box" aria-labelledby="risk-h">
+      <div className="tv-box-h"><h2 id="risk-h"><span className="sect-n mono">D</span>Risk</h2><span className="mono t-muted">computed in your browser</span></div>
       {!q ? (
-        <p className="muted-sm">Needs a live index price and a margin amount.</p>
+        <p className="tv-box-p">Needs a live index price and a margin amount.</p>
       ) : (
         <>
-          <div className="g2" style={{ gap: 12 }}>
-            <div><small className="muted-sm">Distance to liquidation</small><div className="risk-big" style={{ color: q.liqDistancePct === null ? "var(--text)" : q.liqDistancePct < 5 ? "var(--bad)" : q.liqDistancePct < 15 ? "var(--warn)" : "var(--text)" }}>{q.liqDistancePct === null ? "n/a" : `${q.liqDistancePct.toFixed(2)}%`}</div></div>
-            <div><small className="muted-sm">Max loss</small><div className="risk-big">{fmtUsd(margin)}</div></div>
+          <div className="risk-nums">
+            <div>
+              <Lbl>To liquidation</Lbl>
+              <b className={`risk-big ${q.liqDistancePct === null ? "" : q.liqDistancePct < 5 ? "t-bad" : q.liqDistancePct < 15 ? "t-warn" : ""}`}>{q.liqDistancePct === null ? "n/a" : <>{q.liqDistancePct.toFixed(2)}<small>%</small></>}</b>
+            </div>
+            <div><Lbl>Max loss</Lbl><b className="risk-big">{fmtUsd(margin)}</b></div>
           </div>
-          <ul className="kv-list" style={{ marginTop: 12 }}>
-            {q.liqDistancePct !== null && <li><span>A {q.liqDistancePct.toFixed(2)}% move {side === "long" ? "down" : "up"} in {base}</span><em className="bad">liquidates</em></li>}
-            <li><span>Maintenance margin</span><em>{(q.mmr * 100).toFixed(1)}% of notional</em></li>
-            <li><span>Index now</span><em>{fmtPrice(index)}</em></li>
-            <li><span>Profit cap</span><em className="pink">{fmtUsd(q.maxGain)} max gain</em></li>
-            <li><span>Math</span><em>@squawk/perps-math (bigint, contract rounding)</em></li>
-          </ul>
+          <LiqBar q={q} side={side} index={index} />
+          <SpecSheet>
+            {q.liqDistancePct !== null && <Spec k={`A ${q.liqDistancePct.toFixed(2)}% move ${side === "long" ? "down" : "up"} in ${base}`} v="liquidates" tone="bad" />}
+            <Spec k="Maintenance margin" v={`${(q.mmr * 100).toFixed(1)}% of notional`} />
+            <Spec k="Profit cap" v={`${fmtUsd(q.maxGain)} max gain`} />
+            <Spec k="Math" v="@squawk/perps-math" />
+          </SpecSheet>
         </>
       )}
     </section>

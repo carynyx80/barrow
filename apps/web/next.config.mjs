@@ -10,6 +10,7 @@ const nextConfig = {
   transpilePackages: ["@squawk/config", "@squawk/perps-math"],
   reactStrictMode: true,
   poweredByHeader: false,
+  devIndicators: false,
   eslint: { ignoreDuringBuilds: true },
   webpack: (config) => {
     // Optional peer deps pulled in by wallet SDKs; not used in the browser bundle.

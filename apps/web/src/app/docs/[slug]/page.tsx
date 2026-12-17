@@ -16,8 +16,8 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
     <div className="doc-grid">
       <DocNav active={d.slug} />
       <article className="doc">
-        <PageHead kicker="Docs" title={d.title} sub={d.blurb} />
-        {d.body}
+        <PageHead ch="10" kicker={`Docs · ${d.slug}`} title={d.title} sub={d.blurb} />
+        <div className="doc-body">{d.body}</div>
       </article>
     </div>
   );

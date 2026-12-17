@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { erc20Abi, formatUnits } from "viem";
 import { useAccount, useBalance, useReadContracts } from "wagmi";
-import { tokens } from "@squawk/config";
+import { params, tokens } from "@squawk/config";
 import { api } from "@/lib/api";
 import { explorerAddr, runtime } from "@/lib/runtime";
 import { short } from "@/lib/format";
-import { Grille } from "./Mark";
+import { Lbl, Spec, SpecSheet, Tally } from "./hw";
 import { Empty, NotAdvice, Offline, PageHead, Section, Skel, StageNote, Unaudited } from "./ui";
 
 const balTokens = tokens.filter((t) => t.enabled && (t.role === "collateral" || t.role === "spot"));
@@ -22,24 +22,24 @@ export function PortfolioView() {
   });
   return (
     <>
-      <PageHead kicker="Me" title="Portfolio" sub="Your wallet owns a Squawk account. Only the owner can withdraw from it. Until the account factory is deployed, this page reads your wallet directly from the chain." right={<Unaudited />} />
+      <PageHead ch="ME" kicker="Your desk" title="Portfolio" sub="Your wallet owns a Squawk account. Only the owner can withdraw from it. Until the account factory is deployed, this page reads your wallet directly from the chain." right={<Unaudited />} />
       {!isConnected ? (
-        <Empty title="Connect a wallet" >Balances are read live from Robinhood Chain for the connected address. Nothing is stored.</Empty>
+        <div className="pg-row"><Empty title="Connect a wallet" code="NO WALLET">Balances are read live from Robinhood Chain for the connected address. Nothing is stored.</Empty></div>
       ) : (
         <>
-          <div className="g3">
-            <div className="stat"><small>Owner wallet</small><b style={{ fontSize: 15 }}><a className="xlink mono" href={explorerAddr(address!)} target="_blank" rel="noopener noreferrer">{short(address, 8, 6)}</a></b></div>
-            <div className="stat"><small>Squawk account</small><b className="none">Factory not deployed yet</b></div>
-            <div className="stat"><small>ETH for gas</small>{eth.isLoading ? <Skel w={100} h={22} /> : eth.data ? <b>{Number(formatUnits(eth.data.value, 18)).toLocaleString("en-US", { maximumFractionDigits: 6 })}</b> : <b className="none">Read failed</b>}</div>
+          <div className="readouts">
+            <div className="readout"><Lbl>Owner wallet</Lbl><a className="xlink mono" href={explorerAddr(address!)} target="_blank" rel="noopener noreferrer">{short(address, 8, 6)}</a></div>
+            <div className="readout"><Lbl>Squawk account</Lbl><b className="none">Factory not deployed yet</b></div>
+            <div className="readout"><Lbl>ETH for gas</Lbl>{eth.isLoading ? <Skel w={100} h={36} /> : eth.data ? <b>{Number(formatUnits(eth.data.value, 18)).toLocaleString("en-US", { maximumFractionDigits: 6 })}</b> : <b className="none">Read failed</b>}</div>
           </div>
-          <Section title="Wallet balances" aside={<span>Live reads · allow-listed tokens</span>}>
-            <div className="tbl-wrap"><table className="tbl">
+          <Section n="A" title="Wallet balances" aside={<span className="mono">Live reads · allow-listed tokens</span>}>
+            <div className="tbl-wrap" tabIndex={0}><table className="tbl">
               <thead><tr><th>Token</th><th className="r">Balance</th><th>Address</th></tr></thead>
               <tbody>{balTokens.map((t, i) => {
                 const r = bals.data?.[i];
                 return (
                   <tr key={t.address}>
-                    <td><b style={{ color: "var(--text)" }}>{t.symbol}</b> <span className="muted-sm">{t.name}</span></td>
+                    <td><b>{t.symbol}</b> <span className="t-muted">{t.name}</span></td>
                     <td className="r mono">{bals.isLoading ? <Skel w={80} /> : r?.status === "success" ? Number(formatUnits(r.result as bigint, t.decimals)).toLocaleString("en-US", { maximumFractionDigits: 6 }) : "—"}</td>
                     <td className="addr"><a href={explorerAddr(t.address)} target="_blank" rel="noopener noreferrer">{short(t.address)}</a></td>
                   </tr>
@@ -49,9 +49,9 @@ export function PortfolioView() {
           </Section>
         </>
       )}
-      <div className="g2" style={{ marginTop: 32 }}>
-        <Section title="Positions"><Empty title="No positions">Perp positions appear here, each with its own isolated margin, once stage 2 ships.</Empty></Section>
-        <Section title="Copy history & payouts"><Empty title="Nothing copied yet">Every copy, fade and caller payout will be listed with its transaction link.</Empty></Section>
+      <div className="pg-g">
+        <Section n="B" title="Positions"><Empty title="No positions" code="FLAT">Perp positions appear here, each with its own isolated margin, once stage 2 ships.</Empty></Section>
+        <Section n="C" title="Copies & payouts"><Empty title="Nothing copied yet" code="FLAT">Every copy, fade and caller payout will be listed with its transaction link.</Empty></Section>
       </div>
     </>
   );
@@ -61,23 +61,33 @@ export function VaultView() {
   const q = useQuery({ queryKey: ["vault"], queryFn: () => api<{ contractsDeployed: boolean }>("/v1/vault"), retry: 1 });
   return (
     <>
-      <StageNote stage={2} live={!!q.data?.contractsDeployed} />
-      <PageHead kicker="Liquidity" title="LP vault" sub="One USDG vault takes the other side of every perp. Profit caps are reserved at open, so the vault is solvent by construction. Withdrawals wait 24 hours so LPs can't dodge known trader wins." right={<Unaudited />} />
-      {q.isError && <Offline what="API offline">Vault state comes from the API and the chain.</Offline>}
-      <div className="g3" style={{ marginTop: 16 }}>
+      <PageHead ch="07" kicker="Liquidity" title="LP vault" sub="One USDG vault takes the other side of every perp. Profit caps are reserved at open, so the vault is solvent by construction. Withdrawals wait 24 hours so LPs can't dodge known trader wins."
+        right={<Unaudited />} meta={<StageNote stage={2} live={!!q.data?.contractsDeployed}>Vault contracts are not deployed. Every readout below stays empty until they are.</StageNote>} />
+      {q.isError && <div className="pg-row"><Offline what="API offline">Vault state comes from the API and the chain.</Offline></div>}
+      <div className="readouts">
         {["Net asset value", "Utilisation", "Insurance pot", "Reserved profit", "Open interest", "Bad debt"].map((k) => (
-          <div key={k} className="stat"><small>{k}</small><b className="none">{q.isLoading ? <Skel w={90} h={18} /> : "Not deployed"}</b></div>
+          <div key={k} className="readout"><Lbl>{k}</Lbl>{q.isLoading ? <Skel w={90} h={22} /> : <b className="none">Not deployed</b>}</div>
         ))}
       </div>
-      <Section title="How the vault stays solvent">
-        <ul className="kv-list panel-2">
-          <li><span>Profit cap per position</span><em>9× margin, reserved at open</em></li>
-          <li><span>Max reserved vs assets</span><em>80%</em></li>
-          <li><span>Withdrawal cooldown</span><em>24 h, claimed at NAV</em></li>
-          <li><span>Bad debt order</span><em>insurance first, then vault</em></li>
-          <li><span>Deposit cap at launch</span><em>$500k total</em></li>
-        </ul>
-      </Section>
+      <div className="pg-g g-48">
+        <Section n="A" title="Solvency, by construction">
+          <SpecSheet>
+            <Spec k="Profit cap per position" v={`${params.profitCapMultiple.value}× margin, reserved at open`} />
+            <Spec k="Max reserved vs assets" v="80%" />
+            <Spec k="Withdrawal cooldown" v="24 h, claimed at NAV" />
+            <Spec k="Bad debt order" v="insurance first, then vault" />
+            <Spec k="Deposit cap at launch" v="$500k total" />
+          </SpecSheet>
+        </Section>
+        <Section n="B" title="Deposit">
+          <div className="standby">
+            <span className="standby-code mono">LOCKED</span>
+            <b>Deposits open with stage 2</b>
+            <p>The vault contract, its cooldown and its caps are on the <Link className="xlink" href="/proof">Proof</Link> list as not deployed. Nothing here takes funds today.</p>
+            <button className="key key-label" disabled>VAULT NOT DEPLOYED</button>
+          </div>
+        </Section>
+      </div>
     </>
   );
 }
@@ -116,24 +126,35 @@ function useStreamsProbe() {
 export function LiveView() {
   const probe = useStreamsProbe();
   const p = probe.data;
+  const up = p?.state === "up";
   return (
     <>
-      <StageNote stage={2} live={false}>Live streams are a stage 2 preview and stay off until legal sign-off.</StageNote>
-      <PageHead kicker="On air" title="Live" sub="Traders stream their desk. Every call they post rides on the video as a lower-third you can copy or fade, driven by chain events, so editing the video can't fake one." />
-      <div className="streams-strip" style={{ padding: 32 }}>
-        <span className="onair big">OFF AIR</span>
-        <div><b>Nobody&apos;s on air yet.</b><p>When a stream starts, it shows here with its Gang, its open calls and a persistent disclosure: streamers are paid when you copy.</p></div>
-        <Grille className="grille-bg" cols={18} rows={7} gap={12} />
+      <PageHead ch="05" kicker="On air" title="Live" sub="Traders stream their desk. Every call they post rides on the video as a lower-third you can copy or fade, driven by chain events, so editing the video can't fake one."
+        right={<><NotAdvice>NOT ADVICE · SQUAWK PAYS STREAMERS WHEN YOU COPY</NotAdvice><span className="eqtag">18+</span></>}
+        meta={<StageNote stage={2} live={false}>Live streams stay off until legal sign-off.</StageNote>} />
+      <div className="pg-g g-84">
+        <section className="monitor-off" aria-label="Program monitor">
+          <div className="pgm">
+            <div className="pgm-bar mono"><span>PGM</span><span>{up ? `${(p as { streams: unknown[] }).streams.length} rooms` : "no feed"}</span></div>
+            <div className="pgm-screen">
+              <Tally on={false} size="lg" />
+              <b>Nobody&apos;s on air yet.</b>
+              <p>When a stream starts it shows here with its Gang, its open calls, and a standing disclosure: streamers are paid when you copy.</p>
+            </div>
+            <div className="pgm-third" aria-hidden="true"><span className="mono">LOWER THIRD</span><span>calls ride here, from chain events</span></div>
+          </div>
+        </section>
+        <Section n="A" title="Stream service">
+          <div style={{ paddingTop: 14 }}>
+            {probe.url === null || probe.isLoading ? <Skel w={280} h={44} />
+              : !probe.url || p?.state === "off" ? <Offline what="Stream service not deployed">No stream service is configured for this site, so nobody can go live.</Offline>
+              : p?.state === "down" ? <Offline what="Stream service unreachable">The stream service did not answer. Nothing is shown rather than a fake room. <button className="linkbtn" onClick={() => void probe.refetch()}>Retry</button></Offline>
+              : p?.state === "unconfigured" ? <Offline what="Streams not configured">The stream service is running but has no video credentials yet ({p.message}). Going live stays off until it does.</Offline>
+              : up ? <p className="note info" role="status">Stream service online · {(p as { streams: unknown[] }).streams.length} live {(p as { streams: unknown[] }).streams.length === 1 ? "room" : "rooms"}.</p>
+              : null}
+          </div>
+        </Section>
       </div>
-      <div style={{ marginTop: 16 }}>
-        {probe.url === null || probe.isLoading ? <Skel w={280} h={44} r={14} />
-          : !probe.url || p?.state === "off" ? <Offline what="Stream service not deployed">No stream service is configured for this site, so nobody can go live.</Offline>
-          : p?.state === "down" ? <Offline what="Stream service unreachable">The stream service did not answer. Nothing is shown rather than a fake room. <button className="mini" onClick={() => void probe.refetch()}>Retry</button></Offline>
-          : p?.state === "unconfigured" ? <Offline what="Streams not configured">The stream service is running but has no video credentials yet ({p.message}). Going live stays off until it does.</Offline>
-          : p?.state === "up" ? <div className="note info" role="status" style={{ margin: 0 }}>Stream service online · {p.streams.length} live {p.streams.length === 1 ? "room" : "rooms"}.</div>
-          : null}
-      </div>
-      <div className="badges" style={{ marginTop: 16 }}><NotAdvice>Not advice · Squawk pays streamers when you copy</NotAdvice><span className="badge">18+</span></div>
     </>
   );
 }
@@ -142,15 +163,22 @@ export function LeaderboardView() {
   const q = useQuery({ queryKey: ["leaderboard", "7d"], queryFn: () => api<{ rows: unknown[]; contractsDeployed: boolean; formula: string }>("/v1/leaderboard?window=7d"), retry: 1 });
   return (
     <>
-      <StageNote stage={2} live={!!q.data?.contractsDeployed} />
-      <PageHead kicker="Callers" title="Leaderboard" sub="Ranked only from on-chain fills and closes at index prices, computed by the indexer. No self-reported PnL, no screenshots. Flagged sybil activity is excluded." right={<NotAdvice />} />
-      {q.isError ? <Offline what="API offline">The leaderboard is computed by the API.</Offline>
-        : q.isLoading ? <Skel w="100%" h={120} r={18} />
-        : (q.data?.rows ?? []).length === 0 ? <Empty title="No ranked callers yet">The board fills from real calls once the contracts are live.</Empty> : null}
-      {q.data?.formula && (
-        <Section title="Formula"><pre className="panel-2 mono" style={{ whiteSpace: "pre-wrap", fontSize: 13, color: "var(--text-2)", margin: 0 }}>{q.data.formula}</pre></Section>
-      )}
-      <p className="muted-sm" style={{ marginTop: 16 }}>Full method: <Link className="xlink" href="/docs/leaderboard">how the board is computed</Link>.</p>
+      <PageHead ch="06" kicker="Callers · 7 days" title="Board" sub="Ranked only from on-chain fills and closes at index prices, computed by the indexer. No self-reported PnL, no screenshots. Flagged sybil activity is excluded."
+        right={<NotAdvice />} meta={<StageNote stage={2} live={!!q.data?.contractsDeployed} />} />
+      <div className="pg-g g-84">
+        <Section n="A" title="Standings" aside={<span className="mono">window 7d</span>}>
+          <div className="tbl-wrap" tabIndex={0}><table className="tbl">
+            <thead><tr><th>#</th><th>Caller</th><th className="r">Calls</th><th className="r">Copied volume</th><th className="r">Score</th></tr></thead>
+            <tbody>{q.isLoading ? <tr><td colSpan={5}><Skel w="100%" h={14} /></td></tr> : null}</tbody>
+          </table></div>
+          {q.isError ? <Offline what="API offline">The board is computed by the API.</Offline>
+            : !q.isLoading && (q.data?.rows ?? []).length === 0 ? <Empty title="No ranked callers yet" code="EMPTY BOARD">The board fills from real calls once the contracts are live. No row is ever back-filled.</Empty> : null}
+        </Section>
+        <Section n="B" title="Formula">
+          {q.data?.formula ? <pre className="formula mono">{q.data.formula}</pre> : <p className="t-muted" style={{ paddingTop: 14 }}>{q.isLoading ? "Reading…" : "Formula unavailable while the API is offline."}</p>}
+          <p className="muted-sm" style={{ marginTop: 14 }}>Full method: <Link className="xlink" href="/docs/leaderboard">how the board is computed</Link>.</p>
+        </Section>
+      </div>
     </>
   );
 }
@@ -163,7 +191,7 @@ function CopyField({ value }: { value: string }) {
   return (
     <div className="copyfield">
       <code className="mono">{value}</code>
-      <button className="mini" onClick={() => { void navigator.clipboard?.writeText(value).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }); }} aria-label="Copy endpoint URL">{done ? "Copied" : "Copy"}</button>
+      <button className="key key-ghost key-sm" onClick={() => { void navigator.clipboard?.writeText(value).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }); }} aria-label="Copy endpoint URL">{done ? "Copied" : "Copy"}</button>
     </div>
   );
 }
@@ -173,44 +201,44 @@ export function AgentsView() {
   useEffect(() => setMcp(runtime().mcpUrl), []);
   return (
     <>
-      <StageNote stage={3} live={false}>Agents are a stage 3 preview. Read tools work today; trading tools stay disabled until the contracts and session keys deploy.</StageNote>
-      <PageHead kicker="Agent port" title="Agents" sub="Give an agent a key that can trade but can never withdraw. Every limit lives on-chain, and you can revoke it in the next block." right={<Unaudited />} />
-      <div className="g2">
-        <section className="panel-2" aria-labelledby="mcp-h">
-          <div className="panel-h"><h3 id="mcp-h">Connect an MCP client</h3>{mcp ? <span className="badge">read-only</span> : null}</div>
-          {mcp === null ? <Skel w="100%" h={40} r={12} /> : !mcp ? (
-            <Offline what="Agent port not deployed">No MCP endpoint is configured for this site yet. When it is, its URL appears here.</Offline>
-          ) : (
-            <>
-              <p className="muted-sm" style={{ marginTop: 0 }}>One endpoint, Streamable HTTP transport.</p>
-              <CopyField value={mcp} />
-              <ol className="steps">
-                <li>Use an MCP client that supports the <b>Streamable HTTP</b> transport.</li>
-                <li>Add a remote MCP server with the URL above. No key is needed for read tools.</li>
-                <li>Ask it for a market or a quote, e.g. “quote a 5× long on BTC-USD with $100”.</li>
-              </ol>
-              <p className="muted-sm">Exact menu names differ between clients; check your client&apos;s documentation for where remote servers are added.</p>
-            </>
-          )}
-          <div className="tools">
-            <div><small className="muted-sm">Read tools · live</small><ul>{READ_TOOLS.map((t) => <li key={t} className="mono">{t}</li>)}</ul></div>
-            <div><small className="muted-sm">Write tools · disabled until contracts deploy</small><ul>{WRITE_TOOLS.map((t) => <li key={t} className="mono off">{t}</li>)}</ul></div>
+      <PageHead ch="08" kicker="Agent port" title="Agents" sub="Give an agent a key that can trade but can never withdraw. Every limit lives on-chain, and you can revoke it in the next block."
+        right={<Unaudited />} meta={<StageNote stage={3} live={false}>Read tools work today; trading tools stay off until the contracts and session keys deploy.</StageNote>} />
+      <div className="pg-g">
+        <Section n="A" title="Connect an MCP client" aside={mcp ? <span className="eqtag">READ-ONLY</span> : undefined}>
+          <div style={{ display: "grid", gap: 14, paddingTop: 14 }}>
+            {mcp === null ? <Skel w="100%" h={40} /> : !mcp ? (
+              <Offline what="Agent port not deployed">No MCP endpoint is configured for this site yet. When it is, its URL appears here.</Offline>
+            ) : (
+              <>
+                <p className="muted-sm">One endpoint, Streamable HTTP transport.</p>
+                <CopyField value={mcp} />
+                <ol className="steps">
+                  <li>Use an MCP client that supports the <b>Streamable HTTP</b> transport.</li>
+                  <li>Add a remote MCP server with the URL above. No key is needed for read tools.</li>
+                  <li>Ask it for a market or a quote, e.g. “quote a 5× long on BTC-USD with $100”.</li>
+                </ol>
+                <p className="muted-sm">Exact menu names differ between clients; check your client&apos;s documentation for where remote servers are added.</p>
+              </>
+            )}
+            <div className="ports">
+              <div><Lbl>Read tools · live</Lbl><ul>{READ_TOOLS.map((t) => <li key={t} className="mono">{t}</li>)}</ul></div>
+              <div><Lbl>Write tools · off until deploy</Lbl><ul>{WRITE_TOOLS.map((t) => <li key={t} className="mono off">{t}</li>)}</ul></div>
+            </div>
           </div>
-        </section>
-        <section className="panel-2">
-          <div className="panel-h"><h3>Grant a session key</h3><span className="badge badge-warn">not live</span></div>
-          <ul className="kv-list">
-            <li><span>Markets</span><em>allow-list you choose</em></li>
-            <li><span>Max order</span><em>tier cap, $500 at tier 0</em></li>
-            <li><span>Max leverage</span><em>≤ your own max</em></li>
-            <li><span>Max daily loss</span><em>$200 at tier 0</em></li>
-            <li><span>Max slippage</span><em>you set it</em></li>
-            <li><span>Expiry</span><em>≤ 30 days</em></li>
-            <li><span>Withdraw rights</span><em className="pink">none, by construction</em></li>
-          </ul>
-          <button className="cta" disabled style={{ marginTop: 16 }}>Session manager not deployed yet</button>
-          <Empty title="No keys yet" grille={false}>Your keys and their audit log will appear here.</Empty>
-        </section>
+        </Section>
+        <Section n="B" title="Grant a session key" aside={<span className="eqtag eqtag-warn">NOT LIVE</span>}>
+          <SpecSheet>
+            <Spec k="Markets" v="allow-list you choose" />
+            <Spec k="Max order" v="tier cap, $500 at tier 0" />
+            <Spec k="Max leverage" v="≤ your own max" />
+            <Spec k="Max daily loss" v="$200 at tier 0" />
+            <Spec k="Max slippage" v="you set it" />
+            <Spec k="Expiry" v="≤ 30 days" />
+            <Spec k="Withdraw rights" v="none, by construction" />
+          </SpecSheet>
+          <button className="key key-label key-block" disabled style={{ marginTop: 18 }}>SESSION MANAGER NOT DEPLOYED</button>
+          <Empty title="No keys yet" code="NO KEYS">Your keys and their audit log will appear here.</Empty>
+        </Section>
       </div>
     </>
   );

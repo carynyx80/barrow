@@ -15,14 +15,16 @@ export function useCalls(gangId?: string) {
 
 export function CallsFeed({ gangId, emptyText }: { gangId?: string; emptyText?: string }) {
   const { data, isLoading, isError } = useCalls(gangId);
-  if (isLoading) return <div className="calls-list"><div className="tcard ghost"><Skel w="50%" h={18} /><Skel w="80%" /><Skel w="100%" h={52} r={20} /></div></div>;
-  if (isError) return <div className="calls-list"><Offline what="Call feed offline">Calls are built from on-chain events by the Squawk API, which is unreachable. Nothing is shown rather than something made up.</Offline><GhostCard /></div>;
+  if (isLoading) return <div className="cues"><div className="cue cue-ghost"><Skel w="40%" h={12} /><Skel w="70%" h={28} /><Skel w="100%" h={8} /></div></div>;
+  if (isError) return <div className="cues"><Offline what="Call wire offline">Calls are built from on-chain events by the Squawk API, which is unreachable. Nothing is shown rather than something made up.</Offline></div>;
   const calls = data?.calls ?? [];
   if (!calls.length)
     return (
-      <div className="calls-list">
-        <GhostCard text={emptyText ?? (data?.contractsDeployed ? "No calls yet. When a member trades, the call lands here with a 3:00 copy window." : "No calls yet. Calls start when the Squawk contracts are deployed; each one is an on-chain event with a 3:00 copy window.")} />
+      <div className="cues">
+        <GhostCard text={emptyText ?? (data?.contractsDeployed
+          ? "When a member trades, the call cuts in here with three minutes on the clock."
+          : "The wire is quiet because the Squawk contracts aren't deployed. Each call will be an on-chain event with three minutes on the clock.")} />
       </div>
     );
-  return <div className="calls-list">{calls.map((c) => <TradeCard key={c.id} call={c} contractsDeployed={data?.contractsDeployed} />)}</div>;
+  return <div className="cues">{calls.map((c) => <TradeCard key={c.id} call={c} contractsDeployed={data?.contractsDeployed} />)}</div>;
 }

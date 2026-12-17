@@ -1,66 +1,74 @@
 import Link from "next/link";
-import { brand } from "@squawk/config";
+import { params } from "@squawk/config";
 import { Intro } from "@/components/Intro";
-import { MarketGrid } from "@/components/Markets";
+import { Monitor, Rundown } from "@/components/Markets";
 import { GangList } from "@/components/Gangs";
 import { CallsFeed } from "@/components/CallsFeed";
-import { Reveal } from "@/components/Reveal";
 import { Grille } from "@/components/Mark";
 import { Section } from "@/components/ui";
+
+const W = params.copyWindowSec.value;
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+function RunOfShow() {
+  const ticks = Array.from({ length: W / 15 + 1 }, (_, i) => i * 15);
+  const cues = [
+    { at: 0, code: "T+0:00", h: "Someone trades", p: "A member swaps or opens a position from their own account." },
+    { at: 0, code: "T+0:00", h: "The call posts", p: "The same transaction emits the call. Chat can never fake one." },
+    { at: W / 2, code: `0:00–${mmss(W)}`, h: "Copy or fade", p: `You act at the price now, at your size, from $${params.minCopyUsd.value} up.` },
+    { at: W, code: `T+${mmss(W)}`, h: "Window shuts", p: "The caller earns a share of each copy fee, paid by the contract." },
+  ];
+  return (
+    <section className="ros" aria-labelledby="ros-h">
+      <div className="ros-head">
+        <h2 id="ros-h" className="ros-title">Run of show<span>One call, {mmss(W)} on the clock.</span></h2>
+        <p className="stageln"><span className="stageln-tag">S1</span><span>Contracts are not deployed, so no trade can execute today.</span><Link className="xlink" href="/proof">See what is verified</Link></p>
+      </div>
+      <div className="ros-ruler" aria-hidden="true">
+        {ticks.map((t) => <i key={t} className={t % 60 === 0 ? "maj" : ""} style={{ left: `${(t / W) * 100}%` }}>{t % 60 === 0 ? <span className="mono">{mmss(t)}</span> : null}</i>)}
+        <span className="ros-window" />
+      </div>
+      <ol className="ros-cues">
+        {cues.map((c, i) => (
+          <li key={i}>
+            <span className="mono ros-code">{c.code}</span>
+            <b>{c.h}</b>
+            <p>{c.p}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 export default function FloorPage() {
   return (
     <>
       <Intro />
-      <section className="hero">
-        <div>
-          <span className="kicker"><span className="tally-dot" />The floor</span>
-          <h1>{"Hear the call.\nMake the trade."}</h1>
-          <p className="sub">Gangs are rooms where every member trade becomes a live call. Copy it or fade it inside three minutes, from an account only you control, on Robinhood Chain.</p>
-          <div className="chips-row">
-            <span className="chip"><i />Self-custodial account</span>
-            <span className="chip"><i />3:00 copy window, enforced on-chain</span>
-            <span className="chip"><i />Index prices from on-chain feeds</span>
-          </div>
-        </div>
-        <div className="hero-r" aria-hidden="true">
-          <Grille className="hero-grille" cols={24} rows={8} gap={15} r={2.1} lit={[58, 59, 83, 106, 107, 108, 131, 154]} />
-        </div>
-      </section>
-
-      <div className="floor-grid">
-        <Section title="Live calls" aside={<span>All public Gangs</span>}>
-          <CallsFeed />
+      <Monitor />
+      <div className="floor-g">
+        <Section n="A" title="Rundown" aside={<span className="mono">All markets · index prices read on-chain</span>} className="fl-rundown">
+          <Rundown />
         </Section>
-        <Section title="Gangs" aside={<Link className="xlink" href="/gangs/new">Start one</Link>}>
-          <GangList limit={6} />
-        </Section>
+        <div className="fl-side">
+          <Section n="B" title="Cue" aside={<span className="mono">All public Gangs</span>}>
+            <CallsFeed />
+          </Section>
+          <Section n="C" title="Channels" aside={<Link className="xlink" href="/gangs/new">Open a room</Link>}>
+            <GangList limit={6} />
+          </Section>
+          <section className="liveslot" aria-label="Live streams">
+            <Grille className="liveslot-g" cols={30} rows={9} gap={9} r={1.3} />
+            <div className="liveslot-in">
+              <span className="lbl">D · Live</span>
+              <b>Nobody&apos;s on air yet.</b>
+              <p>Streams arrive in stage 2. A streamer&apos;s calls ride the video as lower-thirds, driven by chain events, not the picture.</p>
+              <Link className="xlink" href="/live">Channel 05</Link>
+            </div>
+          </section>
+        </div>
       </div>
-
-      <Section title="Markets" aside={<span>Index prices · read live on-chain</span>}>
-        <MarketGrid />
-      </Section>
-
-      <Section title="On air">
-        <div className="streams-strip">
-          <span className="onair big">OFF AIR</span>
-          <div>
-            <b>Nobody&apos;s on air yet.</b>
-            <p>Live trading streams arrive in stage 2. Every call a streamer posts will ride on the video as a lower-third you can copy or fade, driven by chain events rather than the video feed.</p>
-          </div>
-          <Grille className="grille-bg" cols={16} rows={6} gap={12} />
-        </div>
-      </Section>
-
-      <Reveal text={"The call, the trade and the receipt\nlive on the same chain."} pink={["same", "chain"]} />
-
-      <ol className="how" aria-label="How a call works">
-        <li><b>Someone trades</b><small>A member swaps or opens a position from their own account.</small></li>
-        <li><b>The call posts</b><small>The same transaction emits the call. Chat can never fake one.</small></li>
-        <li><b>Copy or fade</b><small>You act at the price now, at your size, from $10 up, inside 3:00.</small></li>
-        <li><b>The caller earns</b><small>A share of the copy fee is paid by the contract, on-chain.</small></li>
-      </ol>
-      <p className="muted-sm" style={{ marginTop: 24 }}>{brand.taglineAlts[1]} Contracts are not deployed yet, so no trade can execute today. <Link className="xlink" href="/proof">See what is verified</Link>.</p>
+      <RunOfShow />
     </>
   );
 }

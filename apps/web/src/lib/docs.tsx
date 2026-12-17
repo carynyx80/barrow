@@ -39,7 +39,7 @@ export const docs: Doc[] = [
     slug: "trust", title: "Trust model", blurb: "Who controls what, what can go wrong, and what Squawk does about it.",
     body: <>
       <p>Self-custody is the line Squawk never crosses. No Squawk contract, server, agent or session key can move your funds anywhere except back to you.</p>
-      <div className="tbl-wrap" style={{ marginTop: 20 }}>
+      <div className="tbl-wrap" tabIndex={0} style={{ marginTop: 20 }}>
         <table className="tbl">
           <thead><tr><th>Thing</th><th>Who controls it</th><th>What can go wrong</th><th>What Squawk does</th></tr></thead>
           <tbody>{trustRows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} style={i === 0 ? { color: "var(--text)" } : undefined}>{c}</td>)}</tr>)}</tbody>

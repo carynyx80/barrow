@@ -7,9 +7,15 @@ export const metadata: Metadata = { title: "Docs" };
 export default function DocsIndex() {
   return (
     <>
-      <PageHead kicker="Manual" title="Docs" sub="How Squawk works, what it trusts, and what can go wrong. Plain language, no promises." />
-      <div className="doc-cards">
-        {docs.map((d) => <Link key={d.slug} href={`/docs/${d.slug}`} className="doc-card"><b>{d.title}</b><small>{d.blurb}</small></Link>)}
+      <PageHead ch="10" kicker="Manual" title="Docs" sub="How Squawk works, what it trusts, and what can go wrong. Plain language, no promises." />
+      <div className="doc-index">
+        {docs.map((d, i) => (
+          <Link key={d.slug} href={`/docs/${d.slug}`} className="doc-row">
+            <span className="mono">{String(i + 1).padStart(2, "0")}</span>
+            <span><b>{d.title}</b><small>{d.blurb}</small></span>
+            <span className="arr" aria-hidden="true">→</span>
+          </Link>
+        ))}
       </div>
     </>
   );

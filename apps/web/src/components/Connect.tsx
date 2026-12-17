@@ -47,7 +47,7 @@ export function ConnectPill() {
 
   return (
     <div className="dd-wrap" ref={ref}>
-      <button className={`connect ${isConnected ? "on" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu">
+      <button className={`connect ${isConnected ? "on" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label={isConnected ? undefined : "Connect wallet"}>
         {isConnected ? <span className="mono">{signedIn && me.data?.handle ? `@${me.data.handle}` : short(address, 5, 4)}</span> : <><span className="hide-sm">Connect</span><Icon className="show-sm" name="wallet" size={18} /></>}
       </button>
       {open && (
