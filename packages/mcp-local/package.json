@@ -1,0 +1,17 @@
+{
+  "name": "@squawk/mcp-local",
+  "version": "0.1.0",
+  "description": "Squawk MCP tools over stdio, run on your own machine.",
+  "private": true,
+  "type": "module",
+  "bin": { "squawk-mcp-local": "./bin/squawk-mcp-local.mjs" },
+  "files": ["bin", "src"],
+  "scripts": { "start": "tsx src/index.ts", "build": "echo mcp-local: runs from source with tsx", "typecheck": "tsc --noEmit", "test": "echo no tests" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@squawk/mcp-tools": "workspace:*",
+    "tsx": "^4.19.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": { "@types/node": "^22.10.0", "typescript": "^5.6.3" }
+}
