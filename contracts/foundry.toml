@@ -1,0 +1,31 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 10_000
+evm_version = "cancun"
+via_ir = true
+offline = true
+fs_permissions = [
+  { access = "read", path = "../packages/perps-ref/kat" },
+  { access = "read-write", path = "./deployments" },
+]
+remappings = ["forge-std/=lib/forge-std/src/"]
+
+[fuzz]
+runs = 512
+
+[invariant]
+runs = 128
+depth = 64
+fail_on_revert = false
+
+[fmt]
+line_length = 120
+
+[lint]
+lint_on_build = false
