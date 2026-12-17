@@ -28,10 +28,25 @@ export function CallReceipt({ id }: { id: string }) {
     return (
       <>
         {head(<StageNote stage={1} live={false}>Calls are on-chain events. The Squawk contracts are not deployed yet, so no call has ever been posted.</StageNote>)}
-        <div className="pg-row">
-          <Empty title="Call not found" code="NO RECORD" action={<Link className="key key-ghost key-sm" href="/gangs">Go to the Gangs</Link>}>
-            No call with this id exists. Until the contracts deploy, every call link resolves here: receipts are never invented or back-filled.
-          </Empty>
+        <div className="rx-g">
+          <div className="slip" role="group" aria-label="Receipt slip">
+            <div className="slip-h mono"><span>SQUAWK · CALL RECEIPT</span><span>CHAIN 4663</span></div>
+            <p className="slip-big">No record</p>
+            <dl className="slip-dl mono">
+              <div><dt>CALL ID</dt><dd>{short(id, 10, 6)}</dd></div>
+              <div><dt>LOOKUP</dt><dd>no call with this id</dd></div>
+              <div><dt>CONTRACTS</dt><dd>not deployed</dd></div>
+              <div><dt>CALLS EVER POSTED</dt><dd>0</dd></div>
+              <div><dt>BACK-FILLED</dt><dd>never</dd></div>
+            </dl>
+            <p className="slip-f mono">— receipts print from on-chain events only —</p>
+          </div>
+          <div className="rx-side">
+            <span className="standby-code mono">NO RECORD</span>
+            <b className="rx-t">Call not found</b>
+            <p>No call with this id exists. Until the contracts deploy, every call link resolves here: receipts are never invented or back-filled.</p>
+            <Link className="key key-ghost key-sm" href="/gangs">Go to the Gangs</Link>
+          </div>
         </div>
       </>
     );

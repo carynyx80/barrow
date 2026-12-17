@@ -40,6 +40,20 @@ export function NewGang() {
         <div className="newg-meta mono" id="gname-n"><span>{name.trim().length}/40 · 3 minimum</span><span>VISIBILITY · PUBLIC</span></div>
       </div>
       <div className="newg-act">
+        <div className="newg-prev" aria-label="Preview of the room on the dial">
+          <div className="newg-prev-h mono"><span>PREVIEW · ON THE DIAL</span><span>{valid ? "READY" : "NAME NEEDED"}</span></div>
+          <div className="gch newg-gch">
+            <span className="gch-c mono">G··</span>
+            <span className="gch-n"><b>{name.trim() || "Your room"}</b><small className="mono">1 member · 0 msgs</small></span>
+            <span className="gch-m mono">new</span>
+          </div>
+          <ol className="newg-steps mono">
+            <li className={isConnected ? "done" : ""}>Connect a wallet</li>
+            <li className={signedIn ? "done" : ""}>Sign in with that wallet</li>
+            <li className={valid ? "done" : ""}>Name the room, 3 to 40 characters</li>
+            <li>Open it. You own it and earn its copy fees</li>
+          </ol>
+        </div>
         {err && <p className="note bad" role="alert">{err}</p>}
         {me.isError ? (
           <p className="note bad">The API is unreachable, so rooms can&apos;t be opened right now.</p>

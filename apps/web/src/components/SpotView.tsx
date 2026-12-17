@@ -7,6 +7,7 @@ import { params, tokens as cfgTokens, type TokenEntry } from "@squawk/config";
 import { api } from "@/lib/api";
 import { explorerAddr } from "@/lib/runtime";
 import { short } from "@/lib/format";
+import { v8, type PoolRef } from "@/lib/evidence";
 import { Icon } from "./Icon";
 import { Lbl, Spec, SpecSheet, StageTag } from "./hw";
 import { PageHead, Section, Unaudited } from "./ui";
@@ -23,6 +24,52 @@ function Balance({ t }: { t: TokenEntry }) {
   if (b.isError || b.data === undefined) return <span>Balance unavailable</span>;
   const v = Number(formatUnits(b.data, t.decimals));
   return <span>Wallet {v.toLocaleString("en-US", { maximumFractionDigits: 6 })} {t.symbol}</span>;
+}
+
+
+const usdK = (n: number) => n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}k`;
+const feePct = (f: number) => `${(f / 10000).toFixed(f % 100 ? 3 : 2)}%`;
+const sym = (s: string) => (s === "ETH(native)" ? "ETH" : s);
+
+/** Deepest pool for a pair in the V8 snapshot, either direction. */
+function bestPool(a?: string, b?: string): PoolRef | undefined {
+  if (!a || !b) return undefined;
+  return v8.pools.find((p) => { const [x, y] = p.pair.split("/").map(sym); return (x === a && y === b) || (x === b && y === a); });
+}
+
+/** Signal path: account to router to pool to account. The signal stops where nothing is deployed. */
+function SignalPath({ from, to }: { from?: TokenEntry; to?: TokenEntry }) {
+  const pool = bestPool(from?.symbol, to?.symbol);
+  return (
+    <figure className="sigpath" aria-label={`Route: your account, Squawk router (not deployed), ${pool ? `pool ${pool.pair}` : "no listed pool"}, your account`}>
+      <div className="sp-node on"><i className="sp-jack" /><b>Your account</b><small className="mono">{from?.symbol ?? "—"} out</small></div>
+      <span className="sp-cable on" aria-hidden="true" />
+      <div className="sp-node sp-dead"><i className="sp-jack" /><b>Squawk router</b><small className="mono">NOT DEPLOYED</small></div>
+      <span className="sp-cable" aria-hidden="true" />
+      <div className="sp-node">
+        <i className="sp-jack" /><b>{pool ? pool.pair.replace("ETH(native)", "ETH") : "No listed pool"}</b>
+        <small className="mono">{pool ? `${feePct(pool.fee)} · ${usdK(pool.usd)} · ${pool.devBps > 0 ? "+" : ""}${pool.devBps} bps` : "none meets the listing rule"}</small>
+      </div>
+      <span className="sp-cable" aria-hidden="true" />
+      <div className="sp-node"><i className="sp-jack" /><b>Your account</b><small className="mono">{to?.symbol ?? "—"} in</small></div>
+      <figcaption className="mono">Signal stops at the router: it is not deployed, so no swap can route today.{pool ? " Pool readings are the V8 snapshot, not live." : ""}</figcaption>
+    </figure>
+  );
+}
+
+function JackRow({ label, list, sel, other, onPick }: { label: string; list: TokenEntry[]; sel?: TokenEntry; other?: TokenEntry; onPick(t: TokenEntry): void }) {
+  return (
+    <div className="jackrow" role="group" aria-label={`${label} token`}>
+      <span className="lbl jackrow-l">{label}</span>
+      <div className="jacks">
+        {list.map((t) => (
+          <button key={t.address} className={`jack ${sel?.address === t.address ? "on" : ""} ${other?.address === t.address ? "used" : ""}`} aria-pressed={sel?.address === t.address} onClick={() => onPick(t)} title={`${t.name} · ${t.vId}`}>
+            <i aria-hidden="true" /><span>{t.symbol}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function SpotView() {
@@ -79,24 +126,58 @@ export function SpotView() {
           </SpecSheet>
         </section>
 
-        <Section n="A" title="Allow-listed tokens" aside={<span className="mono">{api_.isError ? "from config · API offline" : "from API"}</span>}>
-          <div className="tbl-wrap" tabIndex={0}>
-            <table className="tbl">
-              <thead><tr><th>Token</th><th>Address</th><th>Check</th></tr></thead>
-              <tbody>
-                {list.map((t) => (
-                  <tr key={t.address}>
-                    <td><b>{t.symbol}</b> <span className="t-muted">{t.name}</span></td>
-                    <td className="addr"><a href={explorerAddr(t.address)} target="_blank" rel="noopener noreferrer">{short(t.address, 8, 6)}</a></td>
-                    <td><span className="okmark y">{t.vId} · {t.asOf}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="muted-sm" style={{ marginTop: 12 }}>Matched by address, never by name. Look-alike tokens are on a hard deny list; see <a className="xlink" href="/proof">Proof</a>.</p>
-        </Section>
+        <div className="patch">
+          <Section n="A" title="Patch bay" aside={<span className="mono">{list.length} allow-listed jacks</span>}>
+            <SignalPath from={from} to={to} />
+            <JackRow label="Sell" list={list} sel={from} other={to} onPick={(t) => { if (to?.address === t.address) setTo(from); setFrom(t); }} />
+            <JackRow label="Buy" list={list} sel={to} other={from} onPick={(t) => { if (from?.address === t.address) setFrom(to); setTo(t); }} />
+            <p className="muted-sm patch-note">Jacks are matched by address, never by name. Look-alike tokens sit on a hard deny list; see <a className="xlink" href="/proof">Proof</a>.</p>
+          </Section>
+        </div>
       </div>
+
+      <Section n="B" title="Reference pools" aside={<span className="mono">{v8.id} · block {v8.block.toLocaleString("en-US")} · snapshot, not live</span>}>
+        <div className="tbl-wrap" tabIndex={0}>
+          <table className="tbl pools">
+            <caption className="sr-only">Deepest Uniswap v4 pools found in the V8 scan</caption>
+            <thead><tr><th scope="col">#</th><th scope="col">Pair</th><th scope="col" className="r">Fee</th><th scope="col" className="r">Tick</th><th scope="col">In-range depth</th><th scope="col" className="r">Pool vs feed</th><th scope="col">Pool id</th></tr></thead>
+            <tbody>
+              {v8.pools.slice(0, 14).map((p, i) => {
+                const max = v8.pools[0].usd;
+                return (
+                  <tr key={p.poolId} className={bestPool(from?.symbol, to?.symbol)?.poolId === p.poolId ? "hit" : ""}>
+                    <td className="mono t-muted">{String(i + 1).padStart(2, "0")}</td>
+                    <td><b>{p.pair.replace("ETH(native)", "ETH")}</b></td>
+                    <td className="r mono">{feePct(p.fee)}</td>
+                    <td className="r mono">{p.tickSpacing}</td>
+                    <td><span className="depth"><i style={{ width: `${Math.max(2, ((Math.log10(p.usd) - 4) / (Math.log10(max) - 4)) * 100).toFixed(1)}%` }} /><span className="mono">{usdK(p.usd)}</span></span></td>
+                    <td className={`r mono ${Math.abs(p.devBps) > 50 ? "t-warn" : ""}`}>{p.devBps > 0 ? "+" : ""}{p.devBps} bps</td>
+                    <td className="mono t-muted">{short(p.poolId, 6, 4)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="src mono">Source: docs/verification.json {v8.id}, run {v8.ranAt.slice(0, 10)}. {v8.poolsScanned.toLocaleString("en-US")} pools scanned, {v8.poolsWithLiquidity} with liquidity, {v8.candidates} meet the listing rule: {v8.listingRule}. Top 14 shown; depth bar is log scale.</p>
+      </Section>
+
+      <Section n="C" title="Allow-listed tokens" aside={<span className="mono">{api_.isError ? "from config · API offline" : "from API"}</span>}>
+        <div className="tbl-wrap" tabIndex={0}>
+          <table className="tbl">
+            <thead><tr><th>Token</th><th>Address</th><th>Check</th></tr></thead>
+            <tbody>
+              {list.map((t) => (
+                <tr key={t.address}>
+                  <td><b>{t.symbol}</b> <span className="t-muted">{t.name}</span></td>
+                  <td className="addr"><a href={explorerAddr(t.address)} target="_blank" rel="noopener noreferrer">{short(t.address, 8, 6)}</a></td>
+                  <td><span className="okmark y">{t.vId} · {t.asOf}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
 
       {picking && (
         <div className="picker" onClick={() => setPicking(null)}>

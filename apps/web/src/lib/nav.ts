@@ -21,4 +21,4 @@ export const isActive = (path: string, href: string) => {
   return path === href || path.startsWith(root + "/") || path === root;
 };
 export const channelFor = (path: string) => channels.find((c) => isActive(path, c.href)) ?? null;
-export const terminalRoute = (path: string) => path.startsWith("/proof") || path.startsWith("/docs");
+export const terminalRoute = (path: string) => path.startsWith("/proof");

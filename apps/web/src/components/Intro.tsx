@@ -71,9 +71,9 @@ export function Intro() {
         </motion.div>
         <div className="intro-scope" aria-hidden="true">
           <svg viewBox="0 0 1000 140" preserveAspectRatio="none">
-            <path d={d} pathLength={1} fill="none" stroke="var(--text)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className={reduced ? "intro-trace done" : "intro-trace"} />
+            {!q.isLoading && <path key={d} d={d} pathLength={1} fill="none" stroke="var(--text)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className={reduced ? "intro-trace done" : "intro-trace"} />}
           </svg>
-          <span className="intro-scope-k mono">BTC/USD · {q.data?.candles?.length ? `${q.data.candles.length} stored rounds` : "no rounds read"}</span>
+          <span className="intro-scope-k mono">BTC/USD · {q.data?.candles?.length ? `${q.data.candles.length} stored rounds` : q.isLoading ? "reading rounds…" : "no rounds read"}</span>
         </div>
         <h1 className="intro-word" aria-label={brand.name}>
           {letters.map((l, i) => (

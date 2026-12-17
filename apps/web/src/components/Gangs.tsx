@@ -36,3 +36,29 @@ export function GangList({ limit, activeId, dense = false }: { limit?: number; a
     </ul>
   );
 }
+
+/** The band: every public room as a mark on a tuning scale, ordered by channel code. Warm rooms are lit. */
+export function DialBand() {
+  const { data } = useGangs();
+  const gangs = data?.gangs ?? [];
+  const warmN = gangs.filter((g) => g.lastMessageAt && Date.now() - toMs(g.lastMessageAt) < 10 * 60_000).length;
+  const slots = Math.max(12, gangs.length);
+  return (
+    <div className="band">
+      <div className="band-stats">
+        <div><span className="lbl">On the dial</span><b className="mono">{data ? gangs.length : "—"}</b></div>
+        <div><span className="lbl">Warm, last 10 min</span><b className="mono">{data ? warmN : "—"}</b></div>
+        <div><span className="lbl">Members</span><b className="mono">{data ? fmtInt(gangs.reduce((a, g) => a + g.memberCount, 0)) : "—"}</b></div>
+        <div><span className="lbl">Lines</span><b className="mono">{data ? fmtInt(gangs.reduce((a, g) => a + g.messageCount, 0)) : "—"}</b></div>
+      </div>
+      <div className="band-scale" aria-hidden="true">
+        {Array.from({ length: slots * 4 + 1 }, (_, i) => <i key={i} className={i % 4 === 0 ? "maj" : ""} style={{ left: `${((i / (slots * 4)) * 100).toFixed(2)}%` }} />)}
+        {gangs.map((g, i) => {
+          const warm = g.lastMessageAt && Date.now() - toMs(g.lastMessageAt) < 10 * 60_000;
+          return <Link key={g.id} href={`/gangs/${g.id}`} tabIndex={-1} className={`band-mk ${warm ? "warm" : ""}`} style={{ left: `${(((i + 0.5) / slots) * 100).toFixed(2)}%` }}><span className="mono">{chCode(i)}</span></Link>;
+        })}
+        <span className="band-needle" style={{ left: `${((0.5 / slots) * 100).toFixed(2)}%` }} />
+      </div>
+    </div>
+  );
+}

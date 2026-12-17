@@ -110,7 +110,7 @@ export function GangRoom({ id }: { id: string }) {
       <header className="room-head">
         <div className="room-id">
           <div className="phead-k"><span className="phead-ch mono">CH 04</span><span className="lbl">Gang · {g?.visibility?.toLowerCase() ?? "room"}</span></div>
-          <h1>{g ? g.name : <Skel w={260} h={56} />}</h1>
+          <h1>{g ? g.name : <><Skel w={260} h={56} /><span className="sr-only">Loading room</span></>}</h1>
         </div>
         <dl className="room-stats">
           <div><dt><Lbl>Here now</Lbl></dt><dd className="mono">{presence ?? "—"}</dd></div>
