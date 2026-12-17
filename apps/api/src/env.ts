@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { companyWallet } from "@squawk/config";
 
 const str = (k: string): string | undefined => {
   const v = process.env[k];
@@ -26,6 +27,16 @@ export const env = {
   logLevel: str("LOG_LEVEL") ?? "info",
   pollIntervalMs: Number(str("ORACLE_POLL_MS") ?? 60_000),
   backfillHours: Number(str("ORACLE_BACKFILL_HOURS") ?? 48),
+  // ── off-chain custodial engine ──
+  companyWallet: (str("COMPANY_WALLET") ?? companyWallet).toLowerCase(),
+  depositConfirmations: Number(str("DEPOSIT_CONFIRMATIONS") ?? 20),
+  depositStartBlock: str("DEPOSIT_START_BLOCK") ? Number(str("DEPOSIT_START_BLOCK")) : null,
+  depositBackfillBlocks: Number(str("DEPOSIT_BACKFILL_BLOCKS") ?? 36_000),
+  depositPollMs: Number(str("DEPOSIT_POLL_MS") ?? 10_000),
+  engineTickMs: Number(str("ENGINE_TICK_MS") ?? 15_000),
+  /** Dev/test only: pretend the company wallet holds this much USDG. Ignored when NODE_ENV=production. */
+  houseReservesOverrideUsdg: (str("NODE_ENV") ?? "development") === "production" ? undefined : str("HOUSE_RESERVES_OVERRIDE_USDG"),
+  enginesEnabled: (str("ENGINE_DISABLED") ?? "") !== "1",
 };
 
 export const allowedOrigins = (): string[] => {

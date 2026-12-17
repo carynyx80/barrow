@@ -1,7 +1,7 @@
 import Fastify, { type FastifyBaseLogger } from "fastify";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { createToolRuntime, loadDeployments, READ_TOOLS, registerSquawkTools, SERVER_INFO, SERVER_INSTRUCTIONS, WRITE_TOOLS } from "@squawk/mcp-tools";
+import { createToolRuntime, READ_TOOLS, registerSquawkTools, SERVER_INFO, SERVER_INSTRUCTIONS, WRITE_TOOLS } from "@squawk/mcp-tools";
 import { env } from "./env";
 import { logger } from "./log";
 
@@ -35,15 +35,15 @@ const info = () => ({
   name: "squawk-mcp",
   transport: "streamable-http (stateless)",
   endpoint: "/mcp",
-  auth: "none in v1: read tools are public; write tools are disabled until Squawk contracts and OAuth-backed trade-only session keys exist",
-  contractsDeployed: loadDeployments() !== null,
+  auth: "Read tools are public. Write tools and get_account/get_positions use your Squawk API key sent as `Authorization: Bearer sqk_...` on each MCP request; the key is forwarded to the Squawk api and never stored here.",
+  engine: "off-chain custodial (Squawk USDG ledger); limits are enforced by the api per key",
   readTools: READ_TOOLS,
-  writeTools: { names: WRITE_TOOLS, enabled: false },
+  writeTools: { names: WRITE_TOOLS, enabled: "with an API key" },
   rateLimit: `${env.rateLimitPerMin} requests per minute per IP`,
   forbidden: "No tool can withdraw, transfer, grant or revoke keys, or post chat.",
 });
 
-app.get("/healthz", async () => ({ ok: true, rpc: runtime.reader.healthy(), contractsDeployed: loadDeployments() !== null }));
+app.get("/healthz", async () => ({ ok: true, rpc: runtime.reader.healthy(), engine: "offchain" }));
 app.get("/", async () => info());
 
 app.post("/mcp", async (req, reply) => {
@@ -54,7 +54,9 @@ app.post("/mcp", async (req, reply) => {
   }
   // Stateless: a fresh server + transport per request (no session state to leak between clients).
   const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS });
-  registerSquawkTools(server, runtime);
+  const authz = req.headers.authorization;
+  const apiKey = authz && /^Bearer\s+sqk_/i.test(authz) ? authz.replace(/^Bearer\s+/i, "").trim() : undefined;
+  registerSquawkTools(server, runtime, { apiKey });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   reply.hijack();
   reply.raw.on("close", () => {
@@ -82,7 +84,7 @@ app.get("/mcp", notAllowed);
 app.delete("/mcp", notAllowed);
 
 await app.listen({ port: env.port, host: env.host });
-logger.info({ apiUrl: env.apiUrl, contractsDeployed: loadDeployments() !== null }, "squawk mcp listening");
+logger.info({ apiUrl: env.apiUrl }, "squawk mcp listening");
 void runtime.reader.snapshot(); // warm the market cache
 
 let shuttingDown = false;

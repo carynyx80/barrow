@@ -6,7 +6,11 @@ import { z } from "zod";
 import { tokens } from "@squawk/config";
 import { parseUtterance } from "@squawk/voice-grammar";
 import { registerAiRoutes } from "./ai";
+import { registerApiKeyRoutes } from "./apikeys";
 import { registerAuthRoutes } from "./auth";
+import { depositStatus, startDepositWatcher, stopDepositWatcher } from "./deposits";
+import { startEngine, stopEngine } from "./engine";
+import { registerTradingRoutes } from "./trading";
 import { getBlockNumber } from "./chain";
 import { closeDb, dbPing, DbUnavailableError, initDb } from "./db";
 import { allowedOrigins, env } from "./env";
@@ -36,7 +40,8 @@ await app.register(cors, {
     cb(null, origins.includes(o));
   },
   credentials: true,
-  methods: ["GET", "POST", "OPTIONS"],
+  methods: ["GET", "POST", "DELETE", "OPTIONS"],
+  allowedHeaders: ["content-type", "authorization"],
 });
 await app.register(cookie, { secret: env.sessionSecret });
 await app.register(websocket, { options: { maxPayload: 8 * 1024 } });
@@ -44,7 +49,7 @@ await app.register(websocket, { options: { maxPayload: 8 * 1024 } });
 // Generic per-IP limiter for writes (route-specific limits sit on top).
 const writeLimiter = new TokenBucket(5, 30);
 app.addHook("onRequest", async (req, reply) => {
-  if (req.method === "POST" && !writeLimiter.take(req.ip)) {
+  if ((req.method === "POST" || req.method === "DELETE") && !writeLimiter.take(req.ip)) {
     return reply.code(429).send({ error: "rate-limited", message: "Too many requests." });
   }
 });
@@ -65,9 +70,12 @@ app.setErrorHandler((err, req, reply) => {
 // ───────── health ─────────
 app.get("/healthz", async () => {
   const [db, block] = await Promise.all([dbPing(), getBlockNumber()]);
-  return { ok: true, db, rpc: block !== null || rpcHealthy(), block };
+  return {
+    ok: true, db, rpc: block !== null || rpcHealthy(), block, mode: "offchain-custodial",
+    deposits: { lastScanAt: depositStatus.lastScanAt ? new Date(depositStatus.lastScanAt).toISOString() : null, cursor: depositStatus.cursor, error: depositStatus.lastError },
+  };
 });
-app.get("/", async () => ({ name: "squawk-api", ok: true, docs: "/v1/markets, /v1/proof, /healthz" }));
+app.get("/", async () => ({ name: "squawk-api", ok: true, mode: "offchain-custodial", docs: "/v1/markets, /v1/reserves, /v1/deposit-info, /healthz" }));
 
 // ───────── markets ─────────
 app.get("/v1/markets", async (_req, reply) => {
@@ -98,15 +106,10 @@ registerAuthRoutes(app);
 registerGangRoutes(app);
 registerAiRoutes(app);
 
-// ───────── contracts not deployed yet: honest empty states ─────────
-app.get("/v1/calls", async () => ({ calls: [], contractsDeployed: false }));
-app.get("/v1/leaderboard", async () => ({
-  rows: [],
-  contractsDeployed: false,
-  formula:
-    "Ranked from on-chain fills and closes only, computed by the indexer at index prices: 7d/30d copied volume, median copier PnL at close, caller hit rate at +1 h. Sybil-flagged activity is excluded. No self-reported numbers.",
-}));
-app.get("/v1/vault", async () => ({ contractsDeployed: false }));
+// ───────── off-chain custodial engine ─────────
+registerTradingRoutes(app);
+registerApiKeyRoutes(app);
+app.get("/v1/vault", async () => ({ contractsDeployed: false, mode: "offchain", reserves: "/v1/reserves" }));
 
 // ───────── voice ─────────
 const VoiceBody = z.object({ transcript: z.string().max(500) });
@@ -121,10 +124,16 @@ app.post("/v1/voice/parse", async (req, reply) => {
 registerWs(app);
 
 // ───────── boot ─────────
-await initDb();
+const dbOk = await initDb();
 await app.listen({ port: env.port, host: env.host });
 startPoller();
 startWsTimers();
+if (dbOk && env.enginesEnabled) {
+  startDepositWatcher();
+  startEngine(env.engineTickMs);
+} else {
+  logger.warn({ dbOk, enginesEnabled: env.enginesEnabled }, "deposit watcher and engine loop not started");
+}
 
 let shuttingDown = false;
 async function shutdown(signal: string) {
@@ -135,6 +144,8 @@ async function shutdown(signal: string) {
   force.unref();
   stopPoller();
   stopWsTimers();
+  stopDepositWatcher();
+  stopEngine();
   try {
     await app.close();
   } catch {

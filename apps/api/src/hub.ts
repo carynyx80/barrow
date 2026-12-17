@@ -54,6 +54,12 @@ export const hub = {
     const data = JSON.stringify(payload);
     for (const c of r) send(c, data);
   },
+  /** Owner-only events (positions, balances, deposits): every socket signed in as this address. */
+  toAddress(address: string, payload: unknown) {
+    const a = address.toLowerCase();
+    const data = JSON.stringify(payload);
+    for (const c of clients) if (c.address === a) send(c, data);
+  },
   toAll(payload: unknown) {
     const data = JSON.stringify(payload);
     for (const c of clients) send(c, data);

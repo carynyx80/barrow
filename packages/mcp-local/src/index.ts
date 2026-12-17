@@ -17,9 +17,9 @@ const runtime = createToolRuntime({
 });
 
 const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS });
-registerSquawkTools(server, runtime);
+registerSquawkTools(server, runtime, { apiKey: str("SQUAWK_API_KEY") });
 await server.connect(new StdioServerTransport());
-process.stderr.write("squawk-mcp-local: ready on stdio (read tools live; write tools disabled until contracts and session keys exist)\n");
+process.stderr.write(`squawk-mcp-local: ready on stdio (read tools live; write tools ${str("SQUAWK_API_KEY") ? "enabled with SQUAWK_API_KEY" : "need SQUAWK_API_KEY"})\n`);
 
 const stop = async () => {
   await server.close().catch(() => undefined);

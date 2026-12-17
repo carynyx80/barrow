@@ -8,7 +8,7 @@
     "dev": "tsx watch src/index.ts",
     "typecheck": "tsc --noEmit",
     "build": "echo api: runs from source with tsx",
-    "test": "echo api: no unit tests"
+    "test": "vitest run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.0",
@@ -30,6 +30,7 @@
     "@types/node": "^22.10.0",
     "@types/pg": "^8.11.10",
     "@types/ws": "^8.5.13",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
   }
 }

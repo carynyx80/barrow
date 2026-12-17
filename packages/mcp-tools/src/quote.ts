@@ -25,7 +25,7 @@ export function perpQuote(m: MarketView, q: PerpQuoteInput) {
   }
   if (q.leverage > lev.base) warnings.push(`Leverage above ${lev.base}× needs a $SQUAWK staking tier (max ${lev.tier}×).`);
   if (m.state !== "OPEN") warnings.push(`Market is ${m.state}${m.stateReason ? ` (${m.stateReason})` : ""}: new positions would be rejected.`);
-  if (cfg.launch !== "stage2") warnings.push("This market opens only after its feed, market-hours and legal checks pass (spec §7.1).");
+  if (cfg.launch !== "stage2") warnings.push("Equity/ETF markets trade only while the feed is fresh and the stock oracle is not paused.");
 
   const P = feedAnswerToPrice(BigInt(m.indexRaw), m.decimals);
   const D = BigInt(cfg.depthUsd) * WAD;
@@ -33,7 +33,7 @@ export function perpQuote(m: MarketView, q: PerpQuoteInput) {
   const size = sizeForNotional(sizeUsd, P);
   if (size === 0n) return { ok: false as const, market: m.id, state: m.state, reason: "Size too small" };
   const delta = q.side === "long" ? size : -size;
-  // SquawkPerps is not deployed, so on-chain net skew is zero; the quote assumes S = 0.
+  // Estimate at S = 0; the server fills against the live net skew of open positions, so the real fill can differ slightly.
   const state = { index: P, depthUsd: D, skew: 0n };
   const fill = vammFill(state, delta);
   const bounds = checkSkew(state, delta, {
@@ -78,11 +78,11 @@ export function perpQuote(m: MarketView, q: PerpQuoteInput) {
     maxPayoutUsd: usd(cap + margin),
     profitCap: `Max payout: ${params.profitCapMultiple.value + 1}× margin back (profit capped at ${params.profitCapMultiple.value}× margin)`,
     assumptions: [
-      "SquawkPerps is not deployed yet, so on-chain skew is taken as 0 and no borrow fee accrues.",
+      "Estimated at zero net skew; the Squawk engine fills against live skew. No borrow fee in the off-chain engine.",
       "PnL, equity and liquidation use the Chainlink index, never the vAMM mark.",
       "Open fee is counted against margin in the liquidation price (conservative).",
     ],
     warnings,
-    notAdvice: "Not advice. Quotes are estimates from the live index; the contract is the source of truth.",
+    notAdvice: "Not advice. Quotes are estimates from the live index; the Squawk engine fill is the source of truth.",
   };
 }

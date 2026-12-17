@@ -197,7 +197,10 @@ export function registerGangRoutes(app: FastifyInstance) {
     const g = await findGang(req.params.id);
     if (!g) return reply.code(404).send({ error: "not-found", message: "Gang not found." });
     const [m, msgs] = await Promise.all([members(g.id), recentMessages(g.id)]);
-    return { gang: g, members: m, messages: msgs, calls: [], presence: hub.count(g.id) };
+    const { viewCall } = await import("./engine"); // lazy: engine imports this module
+    const cr = await requireDb().query("SELECT * FROM calls WHERE gang_id = $1 ORDER BY posted_at DESC LIMIT 20", [g.id]);
+    const calls = await Promise.all(cr.rows.map((c) => viewCall(c)));
+    return { gang: g, members: m, messages: msgs, calls, presence: hub.count(g.id) };
   });
 
   app.post<{ Params: { id: string } }>("/v1/gangs/:id/join", async (req, reply) => {

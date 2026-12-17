@@ -45,6 +45,10 @@ export function registerWs(app: FastifyInstance) {
             if (!gangId) return send(c, { t: "error", code: "bad-request", message: "gangId required." });
             if (c.gangs.size >= MAX_ROOMS_PER_SOCKET) return send(c, { t: "error", code: "too-many-rooms", message: "Leave a room first." });
             let id = gangId;
+            if (gangId === "floor") {
+              hub.join(c, "floor"); // public call feed across all PUBLIC gangs
+              return;
+            }
             if (dbReady()) {
               const g = await findGang(gangId);
               if (!g) return send(c, { t: "error", code: "not-found", message: "Gang not found." });

@@ -17,10 +17,9 @@ export const MarketId = z
 
 export const Side = z.enum(["long", "short"]).describe("Position side");
 const UsdAmount = z.number().positive().max(10_000_000).describe("USD amount (whole dollars, decimals allowed)");
-const Leverage = z.number().min(1).max(25).describe("Leverage multiple (bounded on-chain per market kind: crypto ≤ 25×, equity/ETF ≤ 5×)");
-const PositionId = z.string().regex(/^\d{1,78}$/, "positionId must be a decimal integer").describe("SquawkPerps position id");
-const CallId = z.string().regex(/^0x[0-9a-fA-F]{64}$/, "callId must be a 0x-prefixed bytes32").describe("SquawkCalls call id (bytes32)");
-const Address = z.string().regex(/^0x[0-9a-fA-F]{40}$/, "must be a 0x address");
+const Leverage = z.number().min(1).max(10).describe("Leverage multiple (server max per market kind: crypto 10×, equity/ETF 3×; your API key may set lower)");
+const PositionId = z.string().regex(/^\d{1,18}$/, "positionId must be a decimal integer").describe("Squawk position id");
+const CallId = z.string().regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/, "callId must be a call UUID").describe("Squawk call id (UUID from list_open_calls)");
 
 export const shapes = {
   list_markets: {},
@@ -35,8 +34,8 @@ export const shapes = {
     tokenOut: z.string().max(16).optional().describe("Spot: token symbol out"),
     amountIn: z.string().regex(/^\d+(\.\d+)?$/).optional().describe("Spot: decimal amount in"),
   },
-  get_account: { owner: Address.describe("Wallet address that owns the Squawk account") },
-  get_positions: { account: Address.describe("Squawk account address (or owner wallet)") },
+  get_account: {},
+  get_positions: { status: z.enum(["open", "closed", "all"]).optional().describe("Default open") },
   place_order: {
     market: MarketId,
     side: Side,
