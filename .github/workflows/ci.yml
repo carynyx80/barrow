@@ -1,0 +1,142 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Deploy target to gate (mainnet runs the legal-gate guard)"
+        required: false
+        default: "none"
+        type: choice
+        options: [none, mainnet]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    name: typecheck · vitest · banned words · no-mock grep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version from package.json "packageManager"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: typecheck
+        run: pnpm -r typecheck
+      - name: vitest (all workspace packages)
+        run: pnpm -r test
+      - name: banned words (spec §0.6)
+        run: node scripts/check-banned.mjs
+      - name: no mock / dummy in shipped app source (spec §0.3)
+        shell: bash
+        run: |
+          set -euo pipefail
+          hits=$(grep -rnIiE 'mock|dummy' apps/*/src \
+                   --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.mjs' \
+                 | grep -vE '\.(test|spec)\.[cm]?[jt]sx?:|/__tests__/|/tests?/|/e2e/' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::'mock'/'dummy' found in apps/*/src outside tests:"
+            echo "$hits"
+            exit 1
+          fi
+          echo "no-mock grep: clean"
+
+  contracts:
+    name: forge build · test (non-fork) · gas snapshot
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    env:
+      FOUNDRY_OFFLINE: "false" # foundry.toml is offline for the sandbox; CI may download solc 0.8.26
+      FORK: "0" # fork tests report [SKIP] without FORK=1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: forge-std (lib/ is git-ignored)
+        run: git clone --depth 1 --branch v1.18.0 https://github.com/foundry-rs/forge-std lib/forge-std
+      - run: forge build --sizes
+      - run: forge test -vv
+      - name: gas snapshot (fail on > 10 % regression)
+        run: forge snapshot --fuzz-seed 0x5157 --no-match-path 'test/{invariant,fork}/*' --check --tolerance 10
+
+  fork:
+    name: fork tests (Robinhood Chain 4663, pinned block)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    env:
+      FOUNDRY_OFFLINE: "false"
+      FORK: "1"
+      RPC_4663: ${{ secrets.RPC_4663_ARCHIVE || 'https://robinhood.drpc.org' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - run: git clone --depth 1 --branch v1.18.0 https://github.com/foundry-rs/forge-std lib/forge-std
+      - run: forge test --match-path 'test/fork/*' -vv
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  mainnet-deploy-guard:
+    name: legal gate for mainnet (spec §0.10)
+    runs-on: ubuntu-latest
+    env:
+      # repository / environment variables that drive production config
+      PERPS_ENABLED: ${{ vars.PERPS_ENABLED }}
+      COPY_FEES_ENABLED: ${{ vars.COPY_FEES_ENABLED }}
+      STREAMS_ENABLED: ${{ vars.STREAMS_ENABLED }}
+      TARGET: ${{ inputs.target || 'none' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: block perps / copy fees / streams without docs/legal-signoff.md
+        shell: bash
+        run: |
+          set -euo pipefail
+          on() { [ "$(echo "${1:-}" | tr '[:upper:]' '[:lower:]')" = "true" ]; }
+          flagged=()
+          on "$PERPS_ENABLED" && flagged+=(PERPS_ENABLED)
+          on "$COPY_FEES_ENABLED" && flagged+=(COPY_FEES_ENABLED)
+          on "$STREAMS_ENABLED" && flagged+=(STREAMS_ENABLED)
+          # also catch the flags switched on in committed config (env files, railway/vercel config)
+          committed=$(grep -rnIE '^\s*"?(PERPS_ENABLED|COPY_FEES_ENABLED|STREAMS_ENABLED)"?\s*[:=]\s*"?true' \
+                        --include='*.env*' --include='.env*' --include='railway.json' --include='railway.toml' \
+                        --include='vercel.json' --exclude='*.example' --exclude-dir=node_modules . || true)
+          [ -n "$committed" ] && flagged+=("committed-config") && echo "$committed"
+          if [ ${#flagged[@]} -eq 0 ]; then
+            echo "legal gate: no gated feature enabled"
+            exit 0
+          fi
+          if [ ! -f docs/legal-signoff.md ]; then
+            echo "::error::${flagged[*]} enabled but docs/legal-signoff.md is missing (spec §0.10 / §23). Mainnet deploy blocked."
+            exit 1
+          fi
+          # the sign-off must name a reviewer and a date (written by the owner, never generated)
+          grep -qiE 'reviewer' docs/legal-signoff.md && grep -qE '20[0-9]{2}-[0-9]{2}-[0-9]{2}' docs/legal-signoff.md \
+            || { echo "::error::docs/legal-signoff.md lacks a reviewer name and an ISO date"; exit 1; }
+          echo "legal gate: sign-off present for ${flagged[*]} (target: $TARGET)"

@@ -1,0 +1,2 @@
+# forge script dry runs (simulations) are evidence only, never deployment records
+broadcast/*/*/dry-run/

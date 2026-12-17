@@ -13,6 +13,7 @@ offline = true
 fs_permissions = [
   { access = "read", path = "../packages/perps-ref/kat" },
   { access = "read-write", path = "./deployments" },
+  { access = "read", path = "../docs" },
 ]
 remappings = ["forge-std/=lib/forge-std/src/"]
 

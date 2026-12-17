@@ -2,6 +2,7 @@
 pragma solidity 0.8.26;
 
 import {Script, console2} from "forge-std/Script.sol";
+import {VmSafe} from "forge-std/Vm.sol";
 import {SquawkRegistry} from "../src/core/SquawkRegistry.sol";
 import {SquawkAccount} from "../src/core/SquawkAccount.sol";
 import {SquawkAccountFactory} from "../src/core/SquawkAccountFactory.sol";
@@ -37,7 +38,16 @@ contract Deploy is Script {
     address constant FEED_BTC_USD = 0xa2c5184bF03d373Dc9dE4876eb4Bce595B460251;
     address constant FEED_ETH_USD = 0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9;
     address constant FEED_USDG_USD = 0x61B7e5650328764B076A108EFF5fa7282a1B9aD2;
-    address constant CREATE2_DEPLOYER = 0x4e59b44847b379578588920cA78FbF26c0B4956C; // [VERIFY] code on 4663
+    // V1 (docs/verification-log.md): 69-byte deterministic-deployment proxy present on 4663
+    address constant CREATE2_DEPLOYER = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
+    // V6: runtime code hash of the PoolManager; identical to v4-core@bea7f6d after masking its one immutable.
+    bytes32 constant POOL_MANAGER_CODEHASH = 0xbd3881180b547f5fe817545743cfb4343e96b1bc6640dcd70c106b0066e95626;
+    bytes32 constant CREATE2_DEPLOYER_CODEHASH = 0x2fa86add0aed31f33a762c9d88e807c475bd51d0f52bd0955754b2608f7e4989;
+    // V10 (7-day round-history walk, docs/verification.json): ETH/USD max observed gap 31,629 s (8.8 h), BTC/USD
+    // 28,059 s (7.8 h), USDG/USD 86,427 s (24 h heartbeat). maxAge = observed max gap + margin, per feed.
+    uint32 constant ETH_FEED_MAX_AGE = 10 hours;
+    uint32 constant BTC_FEED_MAX_AGE = 10 hours;
+    uint32 constant USDG_FEED_MAX_AGE = 26 hours;
 
     struct D {
         SquawkGovernor governor;
@@ -56,18 +66,45 @@ contract Deploy is Script {
         SquawkAccount accountImpl;
     }
 
-    function run() external {
+    struct Config {
+        uint256 pk; // never logged
+        address govOwner;
+        address guardianOwner;
+        address treasury;
+        address insurance;
+        bool perpsEnabled;
+    }
+
+    /// @notice Entry point for `forge script`: reads the config from env by name.
+    function run() external returns (D memory) {
+        return deployWith(
+            Config({
+                pk: vm.envUint("DEPLOYER_PRIVATE_KEY"),
+                govOwner: vm.envAddress("SQUAWK_GOV_OWNER"),
+                guardianOwner: vm.envAddress("SQUAWK_GUARDIAN_OWNER"),
+                treasury: vm.envAddress("SQUAWK_TREASURY"),
+                insurance: vm.envAddress("SQUAWK_INSURANCE"),
+                perpsEnabled: vm.envOr("PERPS_ENABLED", false)
+            })
+        );
+    }
+
+    /// @notice The whole deployment. Public so fork tests run exactly this code without mutating process env.
+    function deployWith(Config memory c) public returns (D memory d) {
         require(block.chainid == 4663, "Deploy: Robinhood Chain only");
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        require(POOL_MANAGER.codehash == POOL_MANAGER_CODEHASH, "Deploy: PoolManager codehash (V6)");
+        require(CREATE2_DEPLOYER.codehash == CREATE2_DEPLOYER_CODEHASH, "Deploy: CREATE2 deployer (V1)");
+        uint256 pk = c.pk;
         address deployer = vm.addr(pk);
-        address govOwner = vm.envAddress("SQUAWK_GOV_OWNER");
-        address guardianOwner = vm.envAddress("SQUAWK_GUARDIAN_OWNER");
-        address treasury = vm.envAddress("SQUAWK_TREASURY");
-        address insurance = vm.envAddress("SQUAWK_INSURANCE");
-        bool perpsEnabled = vm.envOr("PERPS_ENABLED", false);
+        address govOwner = c.govOwner;
+        address guardianOwner = c.guardianOwner;
+        address treasury = c.treasury;
+        address insurance = c.insurance;
+        bool perpsEnabled = c.perpsEnabled;
+        // §0.10 legal gate: perps never deploy to mainnet without the owner-written sign-off file
+        if (perpsEnabled) require(vm.exists("../docs/legal-signoff.md"), "Deploy: docs/legal-signoff.md missing");
 
         vm.startBroadcast(pk);
-        D memory d;
         d.governor = new SquawkGovernor(govOwner, 48 hours);
         d.guardian = new Guardian(guardianOwner);
         address g = address(d.guardian);
@@ -102,8 +139,8 @@ contract Deploy is Script {
         d.registry.setHookAllowed(address(d.hook), true);
 
         // tokens (codehash read live; must equal the V-check evidence recorded in docs/verification-log.md)
-        d.registry.addToken(USDG, 6, FEED_USDG_USD, 26 hours, SquawkRegistry.TokenRole.COLLATERAL, 50_000, USDG.codehash);
-        d.registry.addToken(WETH, 18, FEED_ETH_USD, 3 hours, SquawkRegistry.TokenRole.SPOT, 0, WETH.codehash);
+        d.registry.addToken(USDG, 6, FEED_USDG_USD, USDG_FEED_MAX_AGE, SquawkRegistry.TokenRole.COLLATERAL, 50_000, USDG.codehash);
+        d.registry.addToken(WETH, 18, FEED_ETH_USD, ETH_FEED_MAX_AGE, SquawkRegistry.TokenRole.SPOT, 0, WETH.codehash);
 
         if (perpsEnabled) {
             d.registry.addMarket(
@@ -139,8 +176,8 @@ contract Deploy is Script {
             mmrBps: 250,
             maxLeverage: 10,
             oiCapBps: 2500,
-            maxAgeOpenSec: 3 hours, // placeholder pending V10 heartbeat sampling
-            maxAgeCloseSec: 6 hours
+            maxAgeOpenSec: BTC_FEED_MAX_AGE, // V10: max observed gap 7.8 h (BTC) / 8.8 h (ETH) + margin
+            maxAgeCloseSec: 12 hours
         });
     }
 
@@ -169,7 +206,27 @@ contract Deploy is Script {
         revert("Deploy: no hook salt found");
     }
 
+    /// @dev Only a real broadcast writes deployments/4663.json (that file means "deployed"). Dry runs
+    /// (`forge script` without --broadcast) and fork tests only log the simulated addresses.
     function _write(D memory d) internal {
+        if (!vm.isContext(VmSafe.ForgeContext.ScriptBroadcast)) {
+            console2.log("SIMULATION ONLY - nothing written. Simulated addresses:");
+            console2.log("SquawkGovernor", address(d.governor));
+            console2.log("Guardian", address(d.guardian));
+            console2.log("SquawkRegistry", address(d.registry));
+            console2.log("SquawkOracle", address(d.oracle));
+            console2.log("SequencerHeartbeat", address(d.heartbeat));
+            console2.log("SquawkVault", address(d.vault));
+            console2.log("SquawkAccountFactory", address(d.factory));
+            console2.log("SquawkAccountImpl", address(d.accountImpl));
+            console2.log("SquawkCalls", address(d.calls));
+            console2.log("SquawkPerps", address(d.perps));
+            console2.log("SquawkFeeRouter", address(d.feeRouter));
+            console2.log("SquawkRouter", address(d.router));
+            console2.log("SquawkHook", address(d.hook));
+            console2.log("SquawkSessionManager", address(d.sessions));
+            return;
+        }
         string memory k = "deployments";
         vm.serializeUint(k, "chainId", block.chainid);
         vm.serializeAddress(k, "SquawkGovernor", address(d.governor));

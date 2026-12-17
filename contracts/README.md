@@ -52,11 +52,29 @@ Tests (`test/`): 120 passing — unit, fuzz (512 runs) and invariant (128 × 64)
 
 Mocks (ERC20, Chainlink aggregator, stock token, flash-accounting PoolManager) live only in `test/mocks/`.
 
+### Fork tests (Robinhood Chain 4663, pinned block 140,237,646)
+
+```bash
+FORK=1 forge test --match-path 'test/fork/*' -vv        # RPC_4663 / FORK_BLOCK override; default archive RPC
+```
+`test/fork/Fork4663.t.sol` (11 tests, `[SKIP]` without `FORK=1`): real feeds through `SquawkOracle`, real token
+decimals / code hashes, the whole system deployed by `Deploy.deployWith`, hook mined (0x20C4) through the CREATE2
+proxy, a Squawk-hook pool initialised + swapped on the real PoolManager, and real swaps through live V8 pools
+(WETH/USDG 200/4, SPY/USDG 3000/60) from a `SquawkAccount`. The public RPC prunes state after ~10–15 min, so the default
+fork RPC is an archive endpoint. Evidence: `docs/evidence/fork-tests.md`.
+
+### Gas snapshot
+`.gas-snapshot` (unit + fuzz, fixed seed): `forge snapshot --fuzz-seed 0x5157 --no-match-path 'test/{invariant,fork}/*'`;
+CI runs the same with `--check --tolerance 10`.
+
 ## Deploy (not run)
 
 `script/Deploy.s.sol` reads `DEPLOYER_PRIVATE_KEY` with `vm.envUint` (never printed), deploys everything, mines the hook
 CREATE2 salt, wires it, registers USDG/WETH (and BTC/ETH markets only with `PERPS_ENABLED=true`), hands every contract to
-the 48 h timelock, and writes `deployments/4663.json`. It refuses any chain other than 4663. **No broadcast has been done.**
+the 48 h timelock, and writes `deployments/4663.json` **only when broadcasting** (dry runs and fork tests just log). It
+refuses any chain other than 4663, a PoolManager whose code hash differs from the V6 record, and `PERPS_ENABLED=true`
+without `docs/legal-signoff.md`. Dry run: `docs/evidence/deploy-simulation.md` (simulated addresses only).
+**No broadcast has been done.**
 
 ### Hook address mining
 v4 encodes hook permissions in the low 14 bits of the hook address. `SquawkHook` reverts in its constructor unless
