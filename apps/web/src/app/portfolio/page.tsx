@@ -1,4 +1,4 @@
 import type { Metadata } from "next";
-import { PortfolioView } from "@/components/Previews";
+import { AccountDesk } from "@/components/AccountDesk";
 export const metadata: Metadata = { title: "Portfolio" };
-export default function Page() { return <PortfolioView />; }
+export default function Page() { return <AccountDesk />; }

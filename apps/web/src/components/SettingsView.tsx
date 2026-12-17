@@ -47,8 +47,9 @@ export function SettingsView() {
         </Section>
       </div>
       <Section n="C" title="Voice & data">
-        <div className="setrow"><span><b>Voice orders</b><small>Your browser turns speech into text; the API parses it into a ticket. Audio is never stored. Orders always need your wallet signature.</small></span></div>
+        <div className="setrow"><span><b>Voice orders</b><small>Your browser turns speech into text; the API parses it into a ticket. Audio is never stored. Orders from voice always land on the ticket for you to confirm.</small></span></div>
         <div className="setrow"><span><b>Delete my data</b><small>Chat messages and voice transcripts tied to your wallet can be deleted once you&apos;re signed in. Transcripts expire after 7 days regardless.</small></span><button className="key key-ghost key-sm" disabled>Sign in first</button></div>
+        <div className="setrow"><span><b>Desk admin</b><small>Withdrawal review for the company wallet. Locked for every other wallet.</small></span><a className="key key-ghost key-sm" href="/admin">Open</a></div>
         <div className="setrow"><span><b>Where you are</b><small>Perps and streams may be unavailable in some countries. The final list is set after legal review.</small></span></div>
       </Section>
     </>

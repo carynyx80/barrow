@@ -18,11 +18,40 @@ export interface Gang {
 }
 export interface GangDetail { gang: Gang; members: { address: string; handle: string | null; role: string }[]; messages: Message[]; calls: Call[]; presence?: number }
 export interface Call {
-  id: string; gangId?: string; caller?: Author; venue?: "SPOT" | "PERP"; market: string;
-  side: "LONG" | "SHORT" | "BUY" | "SELL"; leverage?: number; sizeBucket?: string; sizeUsd?: string;
-  callerFill?: string; indexAtPost?: string; indexNow?: string; postedAt: number; windowEnds: number;
-  copies?: number; fades?: number; callerExitedEarly?: boolean;
+  id: string; gangId?: string | null; caller?: Author; marketId?: string; market?: string; venue?: "SPOT" | "PERP";
+  side: "long" | "short" | "LONG" | "SHORT" | "BUY" | "SELL"; leverage?: number; sizeBucket?: string; sizeUsd?: string;
+  callerFill?: string | null; indexAtPost?: string | null; indexNow?: string | null; postedAt: number | string; windowEnds: number | string;
+  copies?: number; fades?: number; callerExitedEarly?: boolean; status?: "open" | "closed";
 }
+export const callMarket = (c: Call) => c.marketId ?? c.market ?? "";
+export const callLong = (c: Call) => /^(long|buy)$/i.test(c.side);
+export interface CallCopy { owner: string; handle: string | null; kind: "copy" | "fade"; sizeUsd: string; fill: string; createdAt: number | string }
+
+/* ---------- off-chain account (api-contract-offchain.md) ---------- */
+export interface Deposit { id: string; txHash: string; amount: string; status: "pending" | "credited" | "orphaned"; confirmations: number; createdAt: number | string }
+export interface Withdrawal { id: string; amount: string; to: string; status: "queued" | "paid" | "rejected"; txHash: string | null; createdAt: number | string; paidAt: number | string | null; reason?: string | null; owner?: string }
+export interface AccountData { address: string; handle: string | null; balance: string; held: string; equity: string; unrealizedPnl: string; deposits: Deposit[]; withdrawals: Withdrawal[] }
+export interface DepositInfo { companyWallet: string; token: { symbol: string; address: string; decimals: number }; chainId: number; minDeposit: string; confirmations: number; note?: string }
+export interface Position {
+  id: string; marketId: string; side: "long" | "short"; size: string; entry: string; margin: string; leverage: number; notional: string;
+  liqPrice: string | null; pnl: string | null; fundingOwed: string | null; openedAt: number | string; closedAt: number | string | null;
+  status: "open" | "closed" | "liquidated"; callId: string | null; kind: "own" | "copy" | "fade"; realizedPnl: string | null; spot?: boolean;
+}
+export interface OrderBody { marketId: string; side: "long" | "short"; marginUsd: string; leverage: number; maxSlippageBps?: number; callId?: string; kind?: "copy" | "fade"; postToGangId?: string; spot?: boolean }
+export interface OrderResult {
+  position: Position;
+  fill: string | { price: string; index?: string; markAfter?: string; premiumBpsAfter?: number };
+  fee: string | { open: string; copy?: string; total: string };
+  call?: Call | null;
+}
+export const fillPrice = (f: OrderResult["fill"]) => (typeof f === "string" ? f : f?.price ?? null);
+export const feeTotal = (f: OrderResult["fee"]) => (typeof f === "string" ? f : f?.total ?? null);
+export interface CloseResult { position: Position; pnl: string; fee: string; funding?: string; payout?: string; exitPrice?: string }
+export interface Reserves { companyWallet: string; reservesUsdg: string | null; liabilities: string; freeReserves: string; reservedProfit: string; block: number | null; checkedAt: number | string }
+export interface AdminOverview { reserves: string; liabilities: string; freeReserves: string; reservedProfit: string; openInterest: { marketId: string; long: string; short: string }[]; fees: { bucket: string; amount: string }[]; users: number }
+export interface LeaderRow { rank: number; address: string; handle: string | null; calls: number; copiedVolume: string; hitRate1h: string | number | null; copierMedianPnlPct: string | number | null; earnings: string }
+export interface ApiKey { id: string; label: string; maxOrderUsd: string | number; maxLeverage: number; maxDailyLossUsd: string | number; markets?: string[] | null; expiresAt: number | string; createdAt?: number | string; lastUsedAt?: number | string | null; revokedAt?: number | string | null; prefix?: string }
+
 export interface ProofData {
   checkedAt: number; block: number | null; chainId: number | null;
   tokens: { symbol: string; address: string; expectedDecimals: number; decimals: number | null; totalSupply: string | null; codeSize: number | null; ok: boolean; vId: string; enabled: boolean }[];
@@ -81,5 +110,7 @@ export async function api<T>(path: string, init?: RequestInit & { timeoutMs?: nu
 
 export const post = <T>(path: string, body?: unknown) =>
   api<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
+
+export const del = <T>(path: string) => api<T>(path, { method: "DELETE" });
 
 export const isOffline = (e: unknown) => e instanceof ApiError && e.status === 0;

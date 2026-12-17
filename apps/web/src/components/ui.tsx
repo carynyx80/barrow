@@ -4,8 +4,15 @@ import { brand } from "@squawk/config";
 import type { MarketState } from "@/lib/api";
 
 export function Unaudited() {
-  if (brand.audit.reportUrl) return null;
-  return <span className="eqtag eqtag-warn" title="No third-party audit report yet">UNAUDITED</span>;
+  return <Custodial />;
+}
+/** Squawk holds deposits in its company wallet. Said on every money page. */
+export function Custodial() {
+  return (
+    <Link href="/docs/trust" className="eqtag eqtag-warn" title="Deposits are held in Squawk's company wallet. No third-party audit report yet.">
+      CUSTODIAL{brand.audit.reportUrl ? "" : " · UNAUDITED"}
+    </Link>
+  );
 }
 export function NotAdvice({ children }: { children?: ReactNode }) {
   return <span className="eqtag">{children ?? "NOT ADVICE"}</span>;
@@ -73,7 +80,7 @@ export function StageNote({ stage, live, children }: { stage: number; live: bool
   return (
     <p className="stageln" role="note">
       <span className="stageln-tag">S{stage} PREVIEW</span>
-      <span>{children ?? "Not live yet. Contracts are not deployed, so nothing on this page can execute."}</span>
+      <span>{children ?? "Not live yet."}</span>
       <Link className="xlink" href="/docs/why">What ships when</Link>
     </p>
   );

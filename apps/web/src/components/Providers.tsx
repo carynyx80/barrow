@@ -8,6 +8,7 @@ import { rhChain } from "@/lib/chain";
 import { runtime } from "@/lib/runtime";
 import { PrefsProvider } from "@/lib/prefs";
 import { WsProvider } from "@/lib/ws";
+import { ToastProvider } from "./Toast";
 
 function makeWagmi() {
   const rt = runtime();
@@ -30,7 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <WagmiProvider config={wagmi}>
       <QueryClientProvider client={qc}>
         <PrefsProvider>
-          <WsProvider><MotionConfig reducedMotion="user">{children}</MotionConfig></WsProvider>
+          <WsProvider><MotionConfig reducedMotion="user"><ToastProvider>{children}</ToastProvider></MotionConfig></WsProvider>
         </PrefsProvider>
       </QueryClientProvider>
     </WagmiProvider>

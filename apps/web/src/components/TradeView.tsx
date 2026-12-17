@@ -9,9 +9,15 @@ import { feeBpsFor, quote, type Side, type TicketQuote } from "@/lib/perps";
 import { fmtPct, fmtPrice, fmtUsd } from "@/lib/format";
 import { audio } from "@/lib/audio";
 import { IndexChart } from "./Chart";
-import { FeedAge, Lbl, Roll, Spec, SpecSheet, StageTag, StateTag, Vu } from "./hw";
+import { FeedAge, Lbl, Roll, Spec, SpecSheet, StateTag, Vu } from "./hw";
 import { splitPx } from "./Markets";
 import { NotAdvice, Offline, Skel, Synthetic, Unaudited } from "./ui";
+import { OpenPositions } from "./Positions";
+import { SignInKey } from "./SignInKey";
+import { useGangs } from "./Gangs";
+import { usdg, useAccountData } from "@/lib/account";
+import { orderError, usePlaceOrder } from "@/lib/orders";
+import { useSignedIn } from "@/lib/auth";
 
 export function TradeView({ marketId }: { marketId: string }) {
   const cfg = marketById(marketId);
@@ -101,14 +107,8 @@ export function TradeView({ marketId }: { marketId: string }) {
             <ConsensusPanel marketId={cfg.id} side={side} leverage={leverage} sizeUsd={q?.notional ?? 0} />
           </div>
           <section className="tv-pos" aria-labelledby="pos-h">
-            <div className="tv-box-h"><h2 id="pos-h"><span className="sect-n mono">F</span>Positions</h2><span className="mono t-muted">{cfg.id} · isolated</span></div>
-            <div className="tbl-wrap" tabIndex={0}>
-              <table className="tbl tv-pos-t">
-                <caption className="sr-only">Open {cfg.id} positions</caption>
-                <thead><tr><th scope="col">Side</th><th scope="col" className="r">Size</th><th scope="col" className="r">Entry</th><th scope="col" className="r">Index</th><th scope="col" className="r">Liq.</th><th scope="col" className="r">PnL</th></tr></thead>
-                <tbody><tr><td colSpan={6} className="tv-pos-none"><span className="mono">FLAT</span> No open positions. Perps open once the contracts are deployed; nothing here is simulated.</td></tr></tbody>
-              </table>
-            </div>
+            <div className="tv-box-h"><h2 id="pos-h"><span className="sect-n mono">F</span>Positions</h2><span className="mono t-muted">{cfg.id} · isolated · live</span></div>
+            <OpenPositions marketId={cfg.id} spot={false} />
           </section>
         </div>
 
@@ -124,7 +124,7 @@ export function TradeView({ marketId }: { marketId: string }) {
           </div>
 
           <div className="mfield">
-            <label htmlFor="margin" className="mfield-h"><Lbl>Margin</Lbl><span className="mono">USDG · from your account</span></label>
+            <label htmlFor="margin" className="mfield-h"><Lbl>Margin</Lbl><FreeBal /></label>
             <div className="mfield-row">
               <span className="mfield-cur" aria-hidden="true">$</span>
               <input id="margin" className="mfield-in" inputMode="decimal" value={margin} onChange={(e) => setMargin(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0" autoComplete="off" />
@@ -143,17 +143,17 @@ export function TradeView({ marketId }: { marketId: string }) {
                 {Array.from({ length: lev.base }, (_, i) => <i key={i} className={i + 1 <= leverage ? "on" : ""}><span className="mono">{i + 1 === 1 || i + 1 === lev.base || (lev.base > 5 && (i + 1) % 5 === 0) ? `${i + 1}×` : ""}</span></i>)}
               </div>
             </div>
-            <p className="fader-lock mono">{lev.base}× cap · up to {lev.tier}× with $SQUAWK tiers, off until legal sign-off</p>
+            <p className="fader-lock mono">{lev.base}× cap on {kind.toLowerCase()} · enforced by the server</p>
           </div>
 
           <SpecSheet className="ticket-specs" label="Ticket preview">
             <Spec k="Notional" v={q ? fmtUsd(q.notional) : "—"} />
             <Spec k="Size" v={q ? `${q.size.toPrecision(5)} ${cfg.base}` : "—"} />
-            <Spec k="Est. fill · vAMM, zero skew" v={q ? fmtPrice(q.fill, { max: 4 }) : "—"} />
+            <Spec k="Est. fill · zero skew" v={q ? fmtPrice(q.fill, { max: 4 }) : "—"} />
             <Spec k="Premium after fill" v={q ? `${q.premiumBps > 0 ? "+" : ""}${q.premiumBps.toFixed(2)} bps` : "—"} tone={q && Math.abs(q.premiumBps) > params.maxPremiumBps.value * 0.7 ? "warn" : undefined} />
             <Spec k={`Open fee · ${q?.feeBps ?? feeBpsFor(kind)} bps`} v={q ? fmtUsd(q.openFee, 6) : "—"} />
             <Spec k="Margin after fee" v={q ? fmtUsd(q.marginNet, 6) : "—"} />
-            <Spec k="Funding / borrow" v="after deploy" tone="muted" />
+            <Spec k="Funding" v="premium-based, every 15 s" tone="muted" />
             <Spec k="Liquidation" v={q ? (q.liqPrice === null ? "none" : fmtPrice(q.liqPrice, { max: 4 })) : "—"} tone="bad" />
           </SpecSheet>
 
@@ -165,13 +165,8 @@ export function TradeView({ marketId }: { marketId: string }) {
           <p className="capline mono">PROFIT CAP {params.profitCapMultiple.value}× MARGIN AFTER FEE{q ? (q.capPrice > 0 ? ` · payout up to ${fmtUsd(q.maxPayout)}, reached at ${fmtPrice(q.capPrice, { max: 4 })}` : ` · ${fmtUsd(q.maxGain)}; a short this size can't reach it before ${cfg.base} hits 0`) : ""}</p>
           {q?.rejected && <p className="note bad" role="alert">{q.rejected}. Lower the size.</p>}
 
-          <label className="toggle">
-            <span><b>Post to Gang</b><small>Turns this trade into a live call</small></span>
-            <span className="sw"><input type="checkbox" disabled /><span aria-hidden="true" /></span>
-          </label>
-          <StageTag stage={2}>Perps are a preview. The ticket computes locally with the contract&apos;s math and cannot submit.</StageTag>
-          <button className="key key-label key-block" disabled>CONTRACTS NOT DEPLOYED</button>
-          <p className="ticket-fine">Positions settle at the index, never the vAMM mark. A position closed within {params.minHoldSec.value}s of opening keeps losses but not gains.</p>
+          <Submit marketId={cfg.id} side={side} margin={margin} leverage={leverage} state={state} rejected={q?.rejected ?? null} />
+          <p className="ticket-fine">Trades settle on Squawk&apos;s books. Entry and exit fill at a price pegged to the live Chainlink index; unrealized PnL and liquidation use the index itself. A position closed within {params.minHoldSec.value}s of opening keeps losses but not gains.</p>
         </aside>
       </div>
     </div>
@@ -262,5 +257,57 @@ function RiskColumn({ q, margin, base, side, index }: { q: TicketQuote | null; m
         </>
       )}
     </section>
+  );
+}
+
+function FreeBal() {
+  const a = useAccountData();
+  if (!a.signedIn) return <span className="mono">USDG · from your Squawk balance</span>;
+  return <span className="mono">USDG · free {a.data ? usdg(a.data.balance) : "…"}</span>;
+}
+
+/** Post to Gang, the submit key, and the server's answer, inline. */
+export function Submit({ marketId, side, margin, leverage, state, rejected, spot }: { marketId: string; side: Side; margin: string; leverage: number; state: Market["state"] | null; rejected: string | null; spot?: boolean }) {
+  const { signedIn } = useSignedIn();
+  const gangs = useGangs();
+  const acct = useAccountData();
+  const order = usePlaceOrder();
+  const [postIt, setPostIt] = useState(false);
+  const [gangId, setGangId] = useState("");
+  const list = gangs.data?.gangs ?? [];
+  useEffect(() => { if (postIt && !gangId && list[0]) setGangId(list[0].id); }, [postIt, gangId, list]);
+  useEffect(() => { order.reset(); }, [marketId, side, margin, leverage]); // eslint-disable-line react-hooks/exhaustive-deps
+  const n = Number(margin);
+  const free = acct.data ? Number(acct.data.balance) : null;
+  const lacking = free !== null && Number.isFinite(n) && n > free;
+  const blocked = state === "GATED" ? "GATED · NO FEED" : state === "CLOSE_ONLY" ? "CLOSE-ONLY · NO NEW RISK" : state === "HALTED" ? "HALTED" : null;
+  const can = signedIn && !blocked && !rejected && Number.isFinite(n) && n > 0 && !lacking && !order.isPending;
+  const submit = () => order.mutate({ marketId, side, marginUsd: margin, leverage: spot ? 1 : leverage, ...(spot ? { spot: true } : {}), ...(postIt && gangId ? { postToGangId: gangId } : {}) });
+  return (
+    <>
+      <div className="postg">
+        <label className="toggle">
+          <span><b>Post to Gang</b><small>{spot ? "Your buy becomes a live call with 3:00 on the clock" : "Turns this trade into a live call with 3:00 on the clock"}</small></span>
+          <span className="sw"><input type="checkbox" checked={postIt} disabled={!signedIn || !list.length} onChange={(e) => setPostIt(e.target.checked)} aria-label="Post to Gang" /><span aria-hidden="true" /></span>
+        </label>
+        {postIt && (
+          <div className="postg-pick" role="radiogroup" aria-label="Gang to post to">
+            {list.slice(0, 8).map((g) => (
+              <button key={g.id} type="button" role="radio" aria-checked={gangId === g.id} className={`postg-g ${gangId === g.id ? "on" : ""}`} onClick={() => setGangId(g.id)}><i aria-hidden="true" />{g.name}</button>
+            ))}
+          </div>
+        )}
+        {signedIn && !gangs.isLoading && !gangs.isError && !list.length && <p className="mono t-muted postg-none">No Gangs to post to. <Link className="xlink" href="/gangs/new">Open one</Link>.</p>}
+      </div>
+      {!signedIn ? <SignInKey block label="Sign in to trade" />
+        : blocked ? <button className="key key-label key-block" disabled>{blocked}</button>
+        : (
+          <button className={`key key-block key-lg key-fire ${spot || side === "long" ? "fire-l" : "fire-s"}`} disabled={!can} onClick={submit}>
+            {order.isPending ? "Sending to the book…" : lacking ? "Not enough free balance" : spot ? `Buy ${marketId.split("-")[0]} · $${margin || "0"}` : `${side === "long" ? "Long" : "Short"} ${marketId} · ${leverage}×`}
+          </button>
+        )}
+      {order.error && <p className="note bad" role="alert">{orderError(order.error)}</p>}
+      {lacking && <p className="mono t-muted postg-none"><Link className="xlink" href="/portfolio">Deposit USDG</Link> to trade this size.</p>}
+    </>
   );
 }

@@ -13,16 +13,16 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 function RunOfShow() {
   const ticks = Array.from({ length: W / 15 + 1 }, (_, i) => i * 15);
   const cues = [
-    { at: 0, code: "T+0:00", h: "Someone trades", p: "A member swaps or opens a position from their own account." },
-    { at: 0, code: "T+0:00", h: "The call posts", p: "The same transaction emits the call. Chat can never fake one." },
+    { at: 0, code: "T+0:00", h: "Someone trades", p: "A member opens a position from their Squawk balance and ticks Post to Gang." },
+    { at: 0, code: "T+0:00", h: "The call posts", p: "The fill and the call are recorded together on the ledger. Chat can never fake one." },
     { at: W / 2, code: `0:00–${mmss(W)}`, h: "Copy or fade", p: `You act at the price now, at your size, from $${params.minCopyUsd.value} up.` },
-    { at: W, code: `T+${mmss(W)}`, h: "Window shuts", p: "The caller earns a share of each copy fee, paid by the contract." },
+    { at: W, code: `T+${mmss(W)}`, h: "Window shuts", p: "The caller earns 45% of each copy fee, released to their balance after a 24 h hold." },
   ];
   return (
     <section className="ros" aria-labelledby="ros-h">
       <div className="ros-head">
         <h2 id="ros-h" className="ros-title">Run of show<span>One call, {mmss(W)} on the clock.</span></h2>
-        <p className="stageln"><span className="stageln-tag">S1</span><span>Contracts are not deployed, so no trade can execute today.</span><Link className="xlink" href="/proof">See what is verified</Link></p>
+        <p className="stageln"><span className="stageln-tag">LIVE</span><span>Custodial: deposits sit in Squawk&apos;s company wallet, trades settle on its books at the index.</span><Link className="xlink" href="/proof">Proof of reserves</Link></p>
       </div>
       <div className="ros-ruler" aria-hidden="true">
         {ticks.map((t) => <i key={t} className={t % 60 === 0 ? "maj" : ""} style={{ left: `${(t / W) * 100}%` }}>{t % 60 === 0 ? <span className="mono">{mmss(t)}</span> : null}</i>)}
@@ -47,7 +47,7 @@ export default function FloorPage() {
       <Intro />
       <Monitor />
       <div className="floor-g">
-        <Section n="A" title="Rundown" aside={<span className="mono">All markets · index prices read on-chain</span>} className="fl-rundown">
+        <Section n="A" title="Rundown" aside={<span className="mono">All markets · Chainlink index prices</span>} className="fl-rundown">
           <Rundown />
         </Section>
         <div className="fl-side">
@@ -62,7 +62,7 @@ export default function FloorPage() {
             <div className="liveslot-in">
               <span className="lbl">D · Live</span>
               <b>Nobody&apos;s on air yet.</b>
-              <p>Streams arrive in stage 2. A streamer&apos;s calls ride the video as lower-thirds, driven by chain events, not the picture.</p>
+              <p>Streams arrive after legal sign-off. A streamer&apos;s calls ride the video as lower-thirds, driven by the ledger, not the picture.</p>
               <Link className="xlink" href="/live">Channel 05</Link>
             </div>
           </section>

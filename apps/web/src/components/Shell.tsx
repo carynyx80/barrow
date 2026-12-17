@@ -8,6 +8,7 @@ import { useWs } from "@/lib/ws";
 import { useHealth } from "@/lib/data";
 import { channels, isActive, transport } from "@/lib/nav";
 import { fmtInt } from "@/lib/format";
+import { usdg, useAccountData } from "@/lib/account";
 import { Icon } from "./Icon";
 import { Mark } from "./Mark";
 import { Ticker } from "./Ticker";
@@ -48,6 +49,18 @@ function Block() {
       <span className="lbl">BLK</span>
       <span className="mono">{b ? fmtInt(b) : h.isError ? "offline" : "—"}</span>
     </span>
+  );
+}
+
+/** Balance strip: free USDG and held, once signed in. Links to the account desk. */
+function TopBalance() {
+  const a = useAccountData();
+  if (!a.signedIn) return null;
+  return (
+    <Link href="/portfolio" className="topbal" title="Your Squawk balance. Open the account desk">
+      <span className="topbal-c"><span className="lbl">USDG</span><b className="mono">{a.data ? usdg(a.data.balance) : a.isError ? "—" : "…"}</b></span>
+      <span className="topbal-c topbal-h hide-sm"><span className="lbl">Held</span><span className="mono">{a.data ? usdg(a.data.held) : "…"}</span></span>
+    </Link>
   );
 }
 
@@ -109,6 +122,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="top-c hide-sm"><VoiceBar /></div>
         <div className="top-r">
           <span className="hide-md"><NetworkBadge /></span>
+          <TopBalance />
           <SoundKey />
           <ConnectPill />
         </div>
@@ -161,6 +175,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="sheet-f">
             <Link href="/portfolio" className="ch" onClick={() => setSheet(false)}><span className="ch-n mono">ME</span><span className="ch-l">Portfolio</span></Link>
             <Link href="/settings" className="ch" onClick={() => setSheet(false)}><span className="ch-n mono">—</span><span className="ch-l">Setup</span></Link>
+            <Link href="/admin" className="ch" onClick={() => setSheet(false)}><span className="ch-n mono">AD</span><span className="ch-l">Desk admin</span></Link>
             <NetworkBadge />
           </div>
         </div>
@@ -174,7 +189,7 @@ export function Footer() {
     <footer className="slate">
       <div className="slate-row">
         <span className="slate-tags">
-          <span className="eqtag eqtag-warn">UNAUDITED</span>
+          <Link href="/docs/trust" className="eqtag eqtag-warn">CUSTODIAL · UNAUDITED</Link>
           <span className="eqtag">NOT ADVICE</span>
         </span>
         <span className="slate-legal">{brand.legal.notAffiliated}</span>
@@ -184,14 +199,15 @@ export function Footer() {
         <Link href={brand.legal.termsUrl}>Terms</Link>
         <Link href="/docs/privacy">Privacy</Link>
         <Link href="/docs/trust">Trust model</Link>
-        <Link href="/proof">Proof</Link>
+        <Link href="/proof">Proof of reserves</Link>
+        <Link href="/admin">Desk admin</Link>
         {brand.socials.github && (
           <a href={brand.socials.github} target="_blank" rel="noopener noreferrer" className="slate-gh" aria-label="Squawk on GitHub (opens in a new tab)">
             <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
             GitHub
           </a>
         )}
-        <span className="slate-fine">Squawk never DMs you. Nobody from Squawk will ask for a seed phrase.</span>
+        <span className="slate-fine">Deposits are held in Squawk&apos;s company wallet. Squawk never DMs you and will never ask for a seed phrase.</span>
       </div>
     </footer>
   );

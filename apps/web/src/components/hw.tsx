@@ -147,7 +147,7 @@ export function StageTag({ stage, children }: { stage: number; children?: ReactN
   return (
     <p className="stageln">
       <span className="stageln-tag">S{stage} PREVIEW</span>
-      <span>{children ?? "Contracts are not deployed. Nothing here can execute."}</span>
+      <span>{children ?? "Not live yet."}</span>
     </p>
   );
 }

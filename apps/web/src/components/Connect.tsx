@@ -63,7 +63,7 @@ export function ConnectPill() {
               ))}
               {!hasInjected && <p className="dd-note">No browser wallet found. Install one, or use a wallet app's built-in browser.</p>}
               {error && <p className="dd-note bad">{error.message.split("\n")[0]}</p>}
-              <p className="dd-fine">Self-custodial. Squawk never holds your keys or funds.</p>
+              <p className="dd-fine">Your wallet signs you in. Deposits you send are held in Squawk&apos;s company wallet.</p>
             </>
           ) : (
             <>
@@ -82,7 +82,7 @@ export function ConnectPill() {
                 <button className="dd-item hot" onClick={() => void signIn()} disabled={busy}>{busy ? "Check your wallet…" : "Sign in with wallet"}</button>
               )}
               {siweError && <p className="dd-note bad">{siweError}</p>}
-              <Link className="dd-item" href="/portfolio" onClick={() => setOpen(false)}>Portfolio</Link>
+              <Link className="dd-item" href="/portfolio" onClick={() => setOpen(false)}>Account desk · deposit &amp; withdraw</Link>
               <button className="dd-item" onClick={() => { disconnect(); setOpen(false); }}>Disconnect</button>
             </>
           )}

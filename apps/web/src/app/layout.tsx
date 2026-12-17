@@ -17,7 +17,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", displ
 
 export const metadata: Metadata = {
   title: { default: `${brand.name} · ${brand.tagline}`, template: `%s · ${brand.name}` },
-  description: "A self-custodial social trading floor on Robinhood Chain. Gangs, live calls you can copy or fade in three minutes, perps on live index prices, voice orders.",
+  description: "A social trading floor on Robinhood Chain. Deposit USDG, trade perps and synthetic spot at live Chainlink index prices, copy or fade live calls in three minutes. Custodial: deposits are held in Squawk's company wallet.",
   icons: { icon: "/brand/mark.svg" },
   openGraph: { title: brand.name, description: brand.tagline, type: "website" },
 };

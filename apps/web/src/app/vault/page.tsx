@@ -1,4 +1,4 @@
 import type { Metadata } from "next";
-import { VaultView } from "@/components/Previews";
-export const metadata: Metadata = { title: "Vault" };
-export default function Page() { return <VaultView />; }
+import { HouseView } from "@/components/HouseView";
+export const metadata: Metadata = { title: "House book" };
+export default function Page() { return <HouseView />; }

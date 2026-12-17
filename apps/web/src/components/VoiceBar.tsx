@@ -57,9 +57,9 @@ function VoiceTicketView({ t, transcript, onDone }: { t: VoiceTicket; transcript
   } else if (t.action === "buy" || t.action === "sell") {
     next = <Link className="key key-pink key-sm" href="/spot" onClick={onDone}>Review on the spot ticket</Link>;
   } else if (t.action === "copy" || t.action === "fade") {
-    next = <p className="muted-sm" style={{ margin: 0 }}>Copy and fade happen on a live call card inside its 3:00 window. No calls exist until the contracts are deployed.</p>;
+    next = <Link className="key key-pink key-sm" href="/" onClick={onDone}>Find the call on the floor</Link>;
   } else if (t.action === "close" || t.action === "reduce") {
-    next = <p className="muted-sm" style={{ margin: 0 }}>You have no open positions: perps settle on contracts that aren&apos;t deployed yet.</p>;
+    next = <Link className="key key-pink key-sm" href="/portfolio" onClick={onDone}>Close it from your positions</Link>;
   } else if (t.action === "cancel") {
     next = <button className="key key-ghost key-sm" onClick={onDone}>Dismiss</button>;
   }
@@ -71,7 +71,7 @@ function VoiceTicketView({ t, transcript, onDone }: { t: VoiceTicket; transcript
       </dl>
       {warns.map((w) => <div key={w} className="note warn" style={{ margin: "0 0 10px" }}>{w}</div>)}
       {next}
-      <p className="fine-l">Every field is for review. Nothing signs without your wallet.</p>
+      <p className="fine-l">Every field is for review. Nothing is sent until you confirm on the ticket.</p>
     </>
   );
 }

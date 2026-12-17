@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { runtime } from "./runtime";
-import type { Message } from "./api";
+import type { Call, Deposit, Message, Position } from "./api";
 
 export type ServerEvent =
   | { t: "hello"; address: string | null }
@@ -9,6 +9,11 @@ export type ServerEvent =
   | { t: "presence"; gangId: string; count: number }
   | { t: "prices"; markets: { id: string; index: string | null; updatedAt: number | null; state: string }[] }
   | { t: "error"; code: string; message: string }
+  | { t: "call"; call: Call }
+  | { t: "call-update"; call: Call }
+  | { t: "position"; position: Position }
+  | { t: "balance"; balance: string; held: string }
+  | { t: "deposit"; deposit: Deposit }
   | { t: "pong" };
 
 export type WsStatus = "idle" | "connecting" | "open" | "closed" | "off";
