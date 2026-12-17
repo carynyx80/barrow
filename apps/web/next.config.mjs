@@ -7,7 +7,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(here, "../.."),
-  transpilePackages: ["@squawk/config"],
+  transpilePackages: ["@squawk/config", "@squawk/perps-math"],
   reactStrictMode: true,
   poweredByHeader: false,
   eslint: { ignoreDuringBuilds: true },

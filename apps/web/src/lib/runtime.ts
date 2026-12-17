@@ -8,6 +8,8 @@ export interface RuntimeConfig {
   wcProjectId: string;
   rpcUrl: string;
   explorer: string;
+  mcpUrl: string;
+  streamsUrl: string;
 }
 
 declare global {
@@ -31,6 +33,8 @@ export function serverRuntimeConfig(): RuntimeConfig {
     wcProjectId: pick("NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID", process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID),
     rpcUrl: pick("NEXT_PUBLIC_RPC_URL", process.env.NEXT_PUBLIC_RPC_URL) || "https://rpc.mainnet.chain.robinhood.com",
     explorer: strip(pick("NEXT_PUBLIC_EXPLORER_URL", process.env.NEXT_PUBLIC_EXPLORER_URL) || "https://robinhoodchain.blockscout.com"),
+    mcpUrl: strip(pick("NEXT_PUBLIC_MCP_URL", process.env.NEXT_PUBLIC_MCP_URL)),
+    streamsUrl: strip(pick("NEXT_PUBLIC_STREAMS_URL", process.env.NEXT_PUBLIC_STREAMS_URL)),
   };
 }
 
@@ -46,6 +50,8 @@ export function runtime(): RuntimeConfig {
     wcProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "",
     rpcUrl: process.env.NEXT_PUBLIC_RPC_URL ?? "https://rpc.mainnet.chain.robinhood.com",
     explorer: strip(process.env.NEXT_PUBLIC_EXPLORER_URL ?? "https://robinhoodchain.blockscout.com"),
+    mcpUrl: strip(process.env.NEXT_PUBLIC_MCP_URL ?? ""),
+    streamsUrl: strip(process.env.NEXT_PUBLIC_STREAMS_URL ?? ""),
   };
   const merged: RuntimeConfig = {
     apiUrl: w.apiUrl || baked.apiUrl,
@@ -54,6 +60,8 @@ export function runtime(): RuntimeConfig {
     wcProjectId: w.wcProjectId || baked.wcProjectId,
     rpcUrl: w.rpcUrl || baked.rpcUrl,
     explorer: w.explorer || baked.explorer,
+    mcpUrl: w.mcpUrl || baked.mcpUrl,
+    streamsUrl: w.streamsUrl || baked.streamsUrl,
   };
   if (!merged.wsUrl && merged.apiUrl) merged.wsUrl = merged.apiUrl.replace(/^http/, "ws") + "/ws";
   cached = merged;

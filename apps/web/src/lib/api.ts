@@ -5,17 +5,18 @@ export interface Market {
   id: string; label: string; base: string; kind: "CRYPTO" | "EQUITY" | "ETF";
   launch: "stage2" | "after-checks" | "gated";
   feed: { id: string; description: string; address: string } | null;
-  index: string | null; updatedAt: number | null; ageSec: number | null;
-  state: MarketState; stateReason: string | null; change24h: string | null; note?: string;
+  index: string | null; indexRaw?: string | null; decimals?: number | null; roundId?: string | null;
+  updatedAt: number | null; ageSec: number | null;
+  state: MarketState; stateReason: string | null; oraclePaused?: boolean | null; change24h: string | null; note?: string;
 }
 export interface Candle { t: number; o: string; h: string; l: string; c: string }
-export interface Author { address: string; handle: string | null }
+export interface Author { address: string | null; handle: string | null }
 export interface Message { id: string; gangId: string; author: Author; body: string; createdAt: number | string; kind: "chat" | "system" }
 export interface Gang {
-  id: string; name: string; slug: string; owner: string; visibility: string;
+  id: string; name: string; slug: string; owner: string | null; visibility: string; system?: boolean; memberCap?: number;
   memberCount: number; messageCount: number; createdAt: number | string; lastMessageAt: number | string | null;
 }
-export interface GangDetail { gang: Gang; members: { address: string; handle: string | null; role: string }[]; messages: Message[]; calls: Call[] }
+export interface GangDetail { gang: Gang; members: { address: string; handle: string | null; role: string }[]; messages: Message[]; calls: Call[]; presence?: number }
 export interface Call {
   id: string; gangId?: string; caller?: Author; venue?: "SPOT" | "PERP"; market: string;
   side: "LONG" | "SHORT" | "BUY" | "SELL"; leverage?: number; sizeBucket?: string; sizeUsd?: string;
@@ -32,8 +33,15 @@ export interface ProofData {
 }
 export interface PanelAnswer { provider: string; model: string; stance: "bull" | "bear" | "neutral"; confidence: number; thesis: string[]; risks: string[]; invalidation: string }
 export type PanelResult = { status: "offline" } | { status: "ok"; inputs: Record<string, unknown>; answers: PanelAnswer[] };
-export interface VoiceTicket { [k: string]: unknown }
-export type VoiceResult = { ok: true; ticket: VoiceTicket } | { ok: false; reason: "clarify" | "no-match"; transcript: string };
+// Mirrors @squawk/voice-grammar TicketSchema (POST /v1/voice/parse).
+export type VoiceAction = "long" | "short" | "buy" | "sell" | "close" | "reduce" | "copy" | "fade" | "cancel";
+export interface VoiceTicket {
+  action: VoiceAction; marketId?: string; side?: "long" | "short" | "buy" | "sell";
+  leverage?: number; sizeUsd?: number; handle?: string;
+}
+export type VoiceResult =
+  | { ok: true; ticket: VoiceTicket }
+  | { ok: false; reason: "clarify" | "no-match"; detail?: string; transcript: string };
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }

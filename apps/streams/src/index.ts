@@ -31,6 +31,14 @@ const session = (req: FastifyRequest) => verifySession(req.headers.cookie, req.h
 app.get("/healthz", async () => ({ ok: true, livekit: livekitConfigured(), enabled: env.streamsEnabled, db: dbReady() }));
 app.get("/", async () => ({ name: "squawk-streams", ok: true }));
 
+// Public list of rooms that are on air right now. 503 until video credentials exist.
+app.get("/v1/streams", async (_req, reply) => {
+  if (!livekitConfigured()) return notConfigured(reply);
+  if (!dbReady()) return reply.code(503).send({ error: "db-unavailable", message: "Stream list unavailable" });
+  const r = await db().query("SELECT id, streamer, gang_id, livekit_room, status, started_at FROM streams WHERE status = 'LIVE' ORDER BY started_at DESC LIMIT 50");
+  return { streams: r.rows };
+});
+
 const TokenQuery = z.object({
   room: z.string().regex(/^[A-Za-z0-9_-]{3,64}$/, "room must be 3–64 chars of A–Z, 0–9, _ or -"),
   identity: z.string().regex(/^[A-Za-z0-9_.:@-]{1,64}$/, "identity must be 1–64 safe characters").optional(),

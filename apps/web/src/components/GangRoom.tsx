@@ -24,7 +24,8 @@ export function GangRoom({ id }: { id: string }) {
   const { isConnected } = useAccount();
   const { signIn, busy } = useSiwe();
   const [live, setLive] = useState<Message[]>([]);
-  const [presence, setPresence] = useState<number | null>(null);
+  const [livePresence, setPresence] = useState<number | null>(null);
+  const [sending, setSending] = useState(false);
   const [text, setText] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [tab, setTab] = useState<"chat" | "floor">("chat");
@@ -34,11 +35,12 @@ export function GangRoom({ id }: { id: string }) {
   useWsEvent((e) => {
     if (e.t === "msg" && e.message.gangId === id) {
       setLive((l) => (l.some((m) => m.id === e.message.id) ? l : [...l, e.message]));
-      if (chatSounds && e.message.author.address.toLowerCase() !== me.data?.address.toLowerCase()) audio.play("tick");
+      if (chatSounds && e.message.kind === "chat" && e.message.author.address?.toLowerCase() !== me.data?.address.toLowerCase()) audio.play("tick");
     } else if (e.t === "presence" && e.gangId === id) setPresence(e.count);
     else if (e.t === "error") setErr(e.message);
   });
 
+  const presence = livePresence ?? q.data?.presence ?? null;
   const base = q.data?.messages ?? [];
   const msgs = [...base, ...live.filter((m) => !base.some((b) => b.id === m.id))].sort((a, b) => toMs(a.createdAt) - toMs(b.createdAt));
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [msgs.length]);
@@ -50,13 +52,24 @@ export function GangRoom({ id }: { id: string }) {
     try { await post(`/v1/gangs/${encodeURIComponent(id)}/join`); await qc.invalidateQueries({ queryKey: ["gang", id] }); audio.play("chime"); }
     catch (e) { setErr((e as Error).message); }
   }
-  function send(e: React.FormEvent) {
+  // Messages go over HTTP (cookie session, works cross-site); the room's WebSocket fans them out.
+  async function send(e: React.FormEvent) {
     e.preventDefault();
     const body = text.trim();
-    if (!body) return;
+    if (!body || sending) return;
     if (body.length > 500) { setErr("Keep it under 500 characters."); return; }
-    if (!ws.send({ t: "msg", gangId: id, body })) { setErr("Not connected to the floor. Reconnecting…"); ws.reconnect(); return; }
-    setText(""); setErr(null);
+    setSending(true); setErr(null);
+    try {
+      const r = await post<{ message: Message }>(`/v1/gangs/${encodeURIComponent(id)}/messages`, { body });
+      setLive((l) => (l.some((m) => m.id === r.message.id) ? l : [...l, r.message]));
+      setText("");
+      if (ws.status !== "open") ws.reconnect();
+    } catch (x) {
+      setErr(x instanceof ApiError && x.status === 401 ? "Your session expired. Sign in again." : (x as Error).message);
+      if (x instanceof ApiError && x.status === 401) void qc.invalidateQueries({ queryKey: ["me"] });
+    } finally {
+      setSending(false);
+    }
   }
 
   if (q.isError) {
@@ -87,7 +100,7 @@ export function GangRoom({ id }: { id: string }) {
               <div className="muted-sm">{g ? `${g.memberCount} members` : ""}{presence !== null ? ` · ${presence} here now` : ""}</div>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <span className={`onair ${ws.status === "open" ? "on" : ""}`}><i />{ws.status === "open" ? "LIVE" : "OFFLINE"}</span>
+              <span className={`onair ${ws.status === "open" ? "on" : ""}`} title={ws.status === "open" ? "Live updates connected" : "Live updates disconnected; reconnecting"}><i />{ws.status === "open" ? "LIVE" : ws.status === "connecting" ? "CONNECTING" : "OFFLINE"}</span>
               {me.data && !isMember && q.data && <button className="btn btn-pink" onClick={() => void join()}>Join</button>}
             </div>
           </header>
@@ -95,11 +108,11 @@ export function GangRoom({ id }: { id: string }) {
             {q.isLoading ? Array.from({ length: 4 }, (_, i) => <div key={i} className="msg"><Skel w={30} h={30} r={9} /><div style={{ display: "grid", gap: 6 }}><Skel w="30%" h={10} /><Skel w="70%" /></div></div>)
               : msgs.length === 0 ? <div className="muted-sm" style={{ margin: "auto", textAlign: "center" }}>Quiet room. Say something to open the floor.</div>
               : msgs.map((m) => m.kind === "system" ? (
-                <div key={m.id} className="msg sys">{m.body}</div>
+                <div key={m.id} className="msg sys" role="note">{m.body}<span className="sr-only"> (system message, {fmtTime(m.createdAt)})</span></div>
               ) : (
                 <div key={m.id} className="msg">
-                  <span className="avatar">{(m.author.handle ?? m.author.address.slice(2)).slice(0, 2).toUpperCase()}</span>
-                  <div><div className="msg-h"><b>{m.author.handle ? `@${m.author.handle}` : short(m.author.address)}</b><span>{fmtTime(m.createdAt)}</span></div><p>{m.body}</p></div>
+                  <span className="avatar" aria-hidden="true">{(m.author.handle ?? m.author.address?.slice(2) ?? "??").slice(0, 2).toUpperCase()}</span>
+                  <div><div className="msg-h"><b>{m.author.handle ? `@${m.author.handle}` : short(m.author.address) || "unknown"}</b><span>{fmtTime(m.createdAt)}</span></div><p>{m.body}</p></div>
                 </div>
               ))}
           </div>
@@ -112,7 +125,7 @@ export function GangRoom({ id }: { id: string }) {
             ) : (
               <form className="chat-form" onSubmit={send}>
                 <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Talk to the room" maxLength={500} aria-label="Message" />
-                <button className="sendbtn" disabled={!text.trim()} aria-label="Send"><Icon name="send" size={18} /></button>
+                <button className="sendbtn" disabled={!text.trim() || sending} aria-label="Send"><Icon name="send" size={18} /></button>
               </form>
             )}
             <div className="banner-scam">Squawk never DMs you. Nobody here needs your seed phrase.</div>

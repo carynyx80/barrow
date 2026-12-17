@@ -4,6 +4,7 @@ export const brand = {
   ticker: "$SQUAWK",
   tagline: "Hear the call. Make the trade.",
   taglineAlts: ["The floor is live.", "Copy it or fade it. Three minutes.", "Your desk, on air."],
+  socials: { github: "https://github.com/carynyx80/squawk", x: "", telegram: "" },
   colors: {
     bg: "#000000", surface: "#0d0d0e", surface2: "#161618", line: "#242427",
     text: "#f6f6f7", muted: "#86868e",

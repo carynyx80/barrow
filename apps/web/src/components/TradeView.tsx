@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { feedById, marketById, markets as cfgMarkets, params } from "@squawk/config";
 import { post, isOffline, type Market, type PanelResult } from "@/lib/api";
 import { useMarkets } from "@/lib/data";
-import { quote, type Side } from "@/lib/perps";
+import { feeBpsFor, quote, type Side, type TicketQuote } from "@/lib/perps";
 import { fmtAge, fmtPct, fmtPrice, fmtUsd } from "@/lib/format";
 import { audio } from "@/lib/audio";
 import { IndexChart } from "./Chart";
@@ -23,8 +23,23 @@ export function TradeView({ marketId }: { marketId: string }) {
   const lev = params.leverage[kind];
   const [leverage, setLeverage] = useState(Math.min(5, lev.base));
   const marginN = Number(margin);
+  const [fromVoice, setFromVoice] = useState(false);
+  // Voice tickets land here as ?side=&lev=&margin= so every field is reviewed on the real ticket.
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const sd = sp.get("side");
+    if (sd === "long" || sd === "short") setSide(sd);
+    const lv = Number(sp.get("lev"));
+    if (Number.isFinite(lv) && lv >= 1) setLeverage(Math.min(Math.floor(lv), lev.base));
+    const mg = sp.get("margin");
+    if (mg && /^\d+(\.\d+)?$/.test(mg)) setMargin(mg);
+    if (sp.get("from") === "voice") setFromVoice(true);
+  }, [lev.base]);
   const index = live?.index ? Number(live.index) : NaN;
-  const q = useMemo(() => (cfg && Number.isFinite(index) ? quote({ kind, index, depthUsd: cfg.depthUsd, side, marginUsd: marginN, leverage }) : null), [cfg, kind, index, side, marginN, leverage]);
+  const q = useMemo(
+    () => (cfg && live?.index ? quote({ kind, indexRaw: live.indexRaw, decimals: live.decimals, index: live.index, depthUsd: cfg.depthUsd, side, margin, leverage }) : null),
+    [cfg, kind, live?.index, live?.indexRaw, live?.decimals, side, margin, leverage],
+  );
   const feed = cfg?.feedId ? feedById(cfg.feedId) : undefined;
   const hasFeed = !!cfg?.feedId;
   const state = live?.state ?? (hasFeed ? null : "GATED");
@@ -57,6 +72,7 @@ export function TradeView({ marketId }: { marketId: string }) {
           <Unaudited />
         </div>
       </div>
+      {fromVoice && <div className="note info" role="status" style={{ marginBottom: 16 }}>Filled from your voice order. Check side, margin and leverage below before anything else.</div>}
       {cfg.note && <p className="muted-sm" style={{ margin: "-8px 0 16px" }}>{cfg.note}</p>}
       {isError && <div style={{ marginBottom: 16 }}><Offline what="API offline">No live index read, so the ticket cannot price an order. Nothing is estimated from stale or invented numbers.</Offline></div>}
 
@@ -92,16 +108,17 @@ export function TradeView({ marketId }: { marketId: string }) {
             <li><span>Notional</span><em>{q ? fmtUsd(q.notional) : "—"}</em></li>
             <li><span>Size</span><em>{q ? `${q.size.toPrecision(5)} ${cfg.base}` : "—"}</em></li>
             <li><span>Est. fill (vAMM, zero skew)</span><em>{q ? fmtPrice(q.fill, { max: 4 }) : "—"}</em></li>
-            <li><span>Price impact</span><em className={q && Math.abs(q.premiumBps) > params.maxPremiumBps.value * 0.7 ? "warn" : ""}>{q ? `${q.premiumBps.toFixed(2)} bps` : "—"}</em></li>
-            <li><span>Open fee ({q?.feeBps ?? (kind === "CRYPTO" ? params.openFeeBpsCrypto.value : params.openFeeBpsEquity.value)} bps)</span><em>{q ? fmtUsd(q.openFee, 4) : "—"}</em></li>
+            <li><span>Premium after fill</span><em className={q && Math.abs(q.premiumBps) > params.maxPremiumBps.value * 0.7 ? "warn" : ""}>{q ? `${q.premiumBps > 0 ? "+" : ""}${q.premiumBps.toFixed(2)} bps` : "—"}</em></li>
+            <li><span>Open fee ({q?.feeBps ?? feeBpsFor(kind)} bps, from margin)</span><em>{q ? fmtUsd(q.openFee, 6) : "—"}</em></li>
+            <li><span>Margin after fee</span><em>{q ? fmtUsd(q.marginNet, 6) : "—"}</em></li>
             <li><span>Funding / borrow</span><em className="muted">after deploy</em></li>
-            <li><span>Liquidation price</span><em className="bad">{q ? fmtPrice(q.liqPrice, { max: 4 }) : "—"}</em></li>
+            <li><span>Liquidation price</span><em className="bad">{q ? (q.liqPrice === null ? "none" : fmtPrice(q.liqPrice, { max: 4 })) : "—"}</em></li>
           </ul>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <span className="muted-sm">Your impact</span>
             <VuMeter value={q ? (q.premiumBps / params.maxPremiumBps.value) : 0} unknown={!q} label="Price impact of this order" />
           </div>
-          <div className="cap-line"><Icon name="spark" size={14} />Max payout: {params.profitCapMultiple.value + 1}× margin{q ? ` (${fmtUsd(q.maxPayout)}, reached at ${fmtPrice(q.capPrice, { max: 4 })})` : ""}</div>
+          <div className="cap-line"><Icon name="spark" size={14} />Profit cap: {params.profitCapMultiple.value}× margin after fee{q ? (q.capPrice > 0 ? ` (payout up to ${fmtUsd(q.maxPayout)}, reached at ${fmtPrice(q.capPrice, { max: 4 })})` : ` (${fmtUsd(q.maxGain)}; a short this size can't reach it before ${cfg.base} hits 0)`) : ""}</div>
           {q?.rejected && <div className="note bad">{q.rejected}. Lower the size.</div>}
           <label className="setrow" style={{ minHeight: 0, padding: "4px 0", borderBottom: 0 }}>
             <span><b style={{ fontSize: 13.5 }}>Post to Gang</b><small>Turns this trade into a live call</small></span>
@@ -154,7 +171,7 @@ function ConsensusPanel({ marketId, side, leverage, sizeUsd }: { marketId: strin
   );
 }
 
-function RiskColumn({ q, margin, base, side, index }: { q: ReturnType<typeof quote>; margin: number; base: string; side: Side; index: number }) {
+function RiskColumn({ q, margin, base, side, index }: { q: TicketQuote | null; margin: number; base: string; side: Side; index: number }) {
   return (
     <section className="panel-2" aria-label="Risk">
       <div className="panel-h"><h3>Risk</h3><span className="muted-sm">Computed in your browser</span></div>
@@ -163,14 +180,15 @@ function RiskColumn({ q, margin, base, side, index }: { q: ReturnType<typeof quo
       ) : (
         <>
           <div className="g2" style={{ gap: 12 }}>
-            <div><small className="muted-sm">Distance to liquidation</small><div className="risk-big" style={{ color: q.liqDistancePct < 5 ? "var(--bad)" : q.liqDistancePct < 15 ? "var(--warn)" : "var(--text)" }}>{q.liqDistancePct.toFixed(2)}%</div></div>
-            <div><small className="muted-sm">Max loss</small><div className="risk-big">{fmtUsd(margin + q.openFee)}</div></div>
+            <div><small className="muted-sm">Distance to liquidation</small><div className="risk-big" style={{ color: q.liqDistancePct === null ? "var(--text)" : q.liqDistancePct < 5 ? "var(--bad)" : q.liqDistancePct < 15 ? "var(--warn)" : "var(--text)" }}>{q.liqDistancePct === null ? "n/a" : `${q.liqDistancePct.toFixed(2)}%`}</div></div>
+            <div><small className="muted-sm">Max loss</small><div className="risk-big">{fmtUsd(margin)}</div></div>
           </div>
           <ul className="kv-list" style={{ marginTop: 12 }}>
-            <li><span>A {q.liqDistancePct.toFixed(2)}% move {side === "long" ? "down" : "up"} in {base}</span><em className="bad">liquidates</em></li>
+            {q.liqDistancePct !== null && <li><span>A {q.liqDistancePct.toFixed(2)}% move {side === "long" ? "down" : "up"} in {base}</span><em className="bad">liquidates</em></li>}
             <li><span>Maintenance margin</span><em>{(q.mmr * 100).toFixed(1)}% of notional</em></li>
             <li><span>Index now</span><em>{fmtPrice(index)}</em></li>
-            <li><span>Profit cap</span><em className="pink">{fmtUsd(q.maxPayout - margin)} max gain</em></li>
+            <li><span>Profit cap</span><em className="pink">{fmtUsd(q.maxGain)} max gain</em></li>
+            <li><span>Math</span><em>@squawk/perps-math (bigint, contract rounding)</em></li>
           </ul>
         </>
       )}

@@ -1,6 +1,7 @@
 "use client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { MotionConfig } from "motion/react";
 import { createConfig, http, WagmiProvider, type CreateConnectorFn } from "wagmi";
 import { injected, walletConnect } from "wagmi/connectors";
 import { rhChain } from "@/lib/chain";
@@ -29,7 +30,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <WagmiProvider config={wagmi}>
       <QueryClientProvider client={qc}>
         <PrefsProvider>
-          <WsProvider>{children}</WsProvider>
+          <WsProvider><MotionConfig reducedMotion="user">{children}</MotionConfig></WsProvider>
         </PrefsProvider>
       </QueryClientProvider>
     </WagmiProvider>

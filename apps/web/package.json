@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@squawk/config": "workspace:*",
+    "@squawk/perps-math": "workspace:*",
     "@tanstack/react-query": "^5.62.0",
     "lightweight-charts": "^4.2.1",
     "motion": "^11.15.0",

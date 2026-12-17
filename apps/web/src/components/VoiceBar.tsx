@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { post, isOffline, type VoiceResult } from "@/lib/api";
+import { post, isOffline, type VoiceResult, type VoiceTicket } from "@/lib/api";
 import { audio } from "@/lib/audio";
-import { marketById, markets } from "@squawk/config";
+import { marketById, params } from "@squawk/config";
 import { Icon } from "./Icon";
 
 interface SR { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; abort(): void;
@@ -18,11 +18,62 @@ const getSR = (): SRCtor | null => {
 
 type State = { k: "idle" } | { k: "listening"; interim: string } | { k: "parsing"; text: string } | { k: "done"; text: string; res: VoiceResult } | { k: "err"; text: string; msg: string };
 
-function ticketMarket(t: Record<string, unknown>): string | null {
-  const raw = (t.market ?? t.marketId ?? t.symbol) as string | undefined;
-  if (!raw) return null;
-  const m = marketById(String(raw)) ?? markets.find((x) => x.aliases.includes(String(raw).toLowerCase()) || x.base.toLowerCase() === String(raw).toLowerCase());
-  return m?.id ?? null;
+const ACTION_LABEL: Record<VoiceTicket["action"], string> = {
+  long: "Open long", short: "Open short", buy: "Spot buy", sell: "Spot sell", close: "Close position",
+  reduce: "Reduce position", copy: "Copy a call", fade: "Fade a call", cancel: "Cancel",
+};
+
+const isTyping = (el: EventTarget | null) => {
+  const h = el as HTMLElement | null;
+  if (!h || !h.tagName) return false;
+  const tag = h.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || tag === "A" || h.isContentEditable;
+};
+
+/** A reviewable ticket: every field the grammar heard, what it maps to, and where to review it. */
+function VoiceTicketView({ t, transcript, onDone }: { t: VoiceTicket; transcript: string; onDone: () => void }) {
+  const m = t.marketId ? marketById(t.marketId) : undefined;
+  const perp = t.action === "long" || t.action === "short";
+  const lev = m ? params.leverage[m.kind] : null;
+  const warns: string[] = [];
+  if (perp && !m) warns.push("No market heard. Say one, e.g. \u201cBTC\u201d.");
+  if (perp && m?.launch === "gated") warns.push(`${m.id} is gated: no verified price feed yet.`);
+  if (perp && lev && t.leverage && t.leverage > lev.base) warns.push(`${t.leverage}\u00d7 is above the ${lev.base}\u00d7 cap for ${m!.kind.toLowerCase()} markets; the ticket clamps it to ${lev.base}\u00d7.`);
+  if (perp && !t.sizeUsd) warns.push("No amount heard. Set margin on the ticket.");
+  const sizeLabel = perp ? "Margin" : t.action === "buy" || t.action === "sell" ? "Spend" : t.action === "copy" || t.action === "fade" ? "Copy size" : "Amount";
+  const rows: [string, string][] = [["Action", ACTION_LABEL[t.action]]];
+  if (t.marketId) rows.push(["Market", t.marketId]);
+  if (t.side && !perp) rows.push(["Side", t.side]);
+  if (perp) rows.push(["Leverage", t.leverage ? `${t.leverage}\u00d7` : "not said (1\u00d7)"]);
+  if (t.sizeUsd) rows.push([sizeLabel, `$${t.sizeUsd.toLocaleString("en-US")} USDG`]);
+  if (t.handle) rows.push(["Caller", `@${t.handle}`]);
+
+  let next: React.ReactNode = null;
+  if (perp && m && m.launch !== "gated") {
+    const qs = new URLSearchParams({ side: t.action, from: "voice" });
+    if (t.leverage) qs.set("lev", String(t.leverage));
+    if (t.sizeUsd) qs.set("margin", String(t.sizeUsd));
+    next = <Link className="cta cta-sm" href={`/trade/${m.id}?${qs}`} onClick={onDone}>Review on the {m.id} ticket</Link>;
+  } else if (t.action === "buy" || t.action === "sell") {
+    next = <Link className="cta cta-sm" href="/spot" onClick={onDone}>Review on the spot ticket</Link>;
+  } else if (t.action === "copy" || t.action === "fade") {
+    next = <p className="muted-sm" style={{ margin: 0 }}>Copy and fade happen on a live call card inside its 3:00 window. No calls exist until the contracts are deployed.</p>;
+  } else if (t.action === "close" || t.action === "reduce") {
+    next = <p className="muted-sm" style={{ margin: 0 }}>You have no open positions: perps settle on contracts that aren&apos;t deployed yet.</p>;
+  } else if (t.action === "cancel") {
+    next = <button className="btn" onClick={onDone}>Dismiss</button>;
+  }
+  return (
+    <>
+      <p className="vpop-tx mono">“{transcript}”</p>
+      <dl className="vticket" aria-label="Parsed order">
+        {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="mono">{v}</dd></div>)}
+      </dl>
+      {warns.map((w) => <div key={w} className="note warn" style={{ margin: "0 0 10px" }}>{w}</div>)}
+      {next}
+      <p className="fine-l">Every field is for review. Nothing signs without your wallet.</p>
+    </>
+  );
 }
 
 export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
@@ -62,7 +113,7 @@ export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
       setSt({ k: "listening", interim: finalText + interim });
       setText(finalText + interim);
     };
-    r.onerror = (e) => { setSt({ k: "err", text: "", msg: e.error === "not-allowed" ? "Microphone permission was denied." : "Didn't catch that." }); };
+    r.onerror = (e) => { setSt({ k: "err", text: finalText, msg: e.error === "not-allowed" ? "Microphone permission was denied." : e.error === "no-speech" ? "Didn't catch that. No speech heard." : "Didn't catch that." }); };
     r.onend = () => { rec.current = null; if (finalText) void parse(finalText); else setSt((s) => (s.k === "listening" ? { k: "idle" } : s)); };
     rec.current = r;
     setSt({ k: "listening", interim: "" });
@@ -74,11 +125,32 @@ export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
     const k = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && variant === "bar") { e.preventDefault(); input.current?.focus(); }
-      if (e.key === "Escape") setSt({ k: "idle" });
+      if (e.key === "Escape") { rec.current?.abort(); setSt({ k: "idle" }); }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [variant]);
+
+  // Desktop push-to-talk: hold Space anywhere except while typing or on a control.
+  const ptt = useRef(false);
+  useEffect(() => {
+    if (variant !== "bar" || !supported) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+      e.preventDefault();
+      if (!rec.current) { ptt.current = true; listen(); }
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || !ptt.current) return;
+      e.preventDefault();
+      ptt.current = false;
+      rec.current?.stop();
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
+  }, [variant, supported, listen]);
 
   const open = st.k !== "idle";
   const pop = open && (
@@ -87,22 +159,16 @@ export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
         <span className="kicker">Squawk Mic</span>
         <button className="mini" onClick={() => setSt({ k: "idle" })} aria-label="Close"><Icon name="close" size={14} /></button>
       </div>
-      {st.k === "listening" && <div className="vpop-live"><span className="tally-dot" />Listening… <em>{st.interim || "say “long BTC 5x 100 dollars”"}</em></div>}
+      {st.k === "listening" && <div className="vpop-live" aria-live="polite"><span className="tally-dot" />Listening… <em>{st.interim || "say “long BTC 5x 100 dollars”"}</em></div>}
       {st.k === "parsing" && <div className="vpop-live">Parsing <em>“{st.text}”</em></div>}
       {st.k === "err" && <div className="note bad">{st.msg}{st.text && <><br /><span className="mono">“{st.text}”</span></>}</div>}
       {st.k === "done" && (st.res.ok ? (
-        <>
-          <p className="vpop-tx mono">“{st.text}”</p>
-          <dl className="vticket">
-            {Object.entries(st.res.ticket).filter(([, v]) => v !== null && v !== undefined && typeof v !== "object").map(([k, v]) => (
-              <div key={k}><dt>{k}</dt><dd className="mono">{String(v)}</dd></div>
-            ))}
-          </dl>
-          {(() => { const m = ticketMarket(st.res.ticket); return m ? <Link className="cta cta-sm" href={`/trade/${m}`} onClick={() => setSt({ k: "idle" })}>Review on the {m} ticket</Link> : null; })()}
-          <p className="fine-l">Every field is for review. Nothing signs without your wallet.</p>
-        </>
+        <VoiceTicketView t={st.res.ticket} transcript={st.text} onDone={() => setSt({ k: "idle" })} />
       ) : (
-        <div className="note">{st.res.reason === "clarify" ? "Close, but ambiguous. Say the market, side and size." : "Didn't catch that."}<br /><span className="mono">“{st.res.transcript}”</span></div>
+        <div className="note" role="alert">
+          <b>Didn&apos;t catch that.</b> {st.res.reason === "clarify" ? (st.res.detail ?? "Close, but ambiguous.") + " Say the market, side and size." : "Try \u201clong BTC 5x 100 dollars\u201d."}
+          <br /><span className="mono">Heard: “{st.res.transcript || st.text}”</span>
+        </div>
       ))}
     </div>
   );
@@ -123,7 +189,7 @@ export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
           <button type="button" className="vbar-mic" onClick={listen} aria-label={st.k === "listening" ? "Stop listening" : "Speak an order"}><Icon name="mic" size={18} /></button>
         ) : <Icon name="spark" size={18} />}
         <input ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder="long btc 5x 100 dollars" aria-label="Type or say an order" autoComplete="off" spellCheck={false} />
-        <kbd>/</kbd>
+        <kbd title={supported ? "Press / to type, hold Space to talk" : "Press / to type"}>{supported ? "/ \u00b7 space" : "/"}</kbd>
       </form>
       {pop}
     </div>

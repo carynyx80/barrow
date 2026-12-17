@@ -57,7 +57,7 @@ export function TradeCard({ call, contractsDeployed = false }: { call: Call; con
           <button className="mini" onClick={() => setSheet(null)}>Close</button>
         </div>
       )}
-      <footer className="tcard-f"><span>Not advice</span><span>Copying carries the same risk as trading</span></footer>
+      <footer className="tcard-f"><span>Not advice</span><Link href={`/calls/${encodeURIComponent(call.id)}`}>Receipt</Link></footer>
     </motion.article>
   );
 }
