@@ -1,0 +1,26 @@
+// [DEFAULT] design choices with hard bounds (spec §6–§10).
+export const params = {
+  copyWindowSec: { value: 180, min: 60, max: 600 },
+  minCopyUsd: { value: 10, min: 1, max: 100 },
+  copyFeeBps: { value: 10, min: 0, max: 25 },
+  routerFeeBps: { value: 10, min: 0, max: 30 },
+  hookFeeBps: { value: 30, min: 0, max: 100 },
+  openFeeBpsCrypto: { value: 6, min: 2, max: 30 },
+  openFeeBpsEquity: { value: 10, min: 2, max: 30 },
+  maxSkewFrac: { value: 0.02, min: 0, max: 0.05 },
+  maxPremiumBps: { value: 300, min: 0, max: 1000 },
+  profitCapMultiple: { value: 9, min: 1, max: 20 },
+  maxUtilisation: { value: 0.8, min: 0.1, max: 0.95 },
+  liqFeeBps: { value: 50, min: 0, max: 200 },
+  minHoldSec: { value: 60, min: 0, max: 600 },
+  callerMinHoldSec: { value: 600, min: 0, max: 3600 },
+  maxCallsPerHour: { value: 12, min: 1, max: 60 },
+  leverage: {
+    CRYPTO: { base: 10, tier: 20, hard: 25, mmr: 0.025 },
+    EQUITY: { base: 3, tier: 5, hard: 5, mmr: 0.1 },
+    ETF: { base: 3, tier: 5, hard: 5, mmr: 0.1 },
+  },
+  aiPanelPerHour: 20,
+  chatRatePerSec: 1,
+  chatBurst: 5,
+} as const;
