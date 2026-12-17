@@ -1,0 +1,43 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { brand } from "@squawk/config";
+import { Providers } from "@/components/Providers";
+import { Shell } from "@/components/Shell";
+import { Orbs } from "@/components/Orbs";
+import { ModeSync } from "@/components/ModeSync";
+import { serverRuntimeConfig } from "@/lib/runtime";
+import "./globals.css";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { default: `${brand.name} · ${brand.tagline}`, template: `%s · ${brand.name}` },
+  description: "A self-custodial social trading floor on Robinhood Chain. Gangs, live calls you can copy or fade in three minutes, perps on live index prices, voice orders.",
+  icons: { icon: "/brand/mark.svg" },
+  openGraph: { title: brand.name, description: brand.tagline, type: "website" },
+};
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark", width: "device-width", initialScale: 1 };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const rt = serverRuntimeConfig();
+  const boot = `window.__SQUAWK__=${JSON.stringify(rt).replace(/</g, "\\u003c")};
+try{var d=document.documentElement;d.dataset.rail=localStorage.getItem("sq_rail")==="1"?"1":"0";
+if(sessionStorage.getItem("sq_intro")==="1")d.classList.add("intro-seen");
+var m=localStorage.getItem("sq_mode");var p=location.pathname;
+d.dataset.mode=(p.indexOf("/proof")===0||p.indexOf("/docs")===0)?"terminal":(m==='"terminal"'?"terminal":"floor");
+var mo=localStorage.getItem("sq_motion");if(mo==='"reduced"'||(mo!=='"full"'&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.motion="reduced";}catch(e){}`;
+  return (
+    <html lang="en" data-mode="floor" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+      </head>
+      <body>
+        <Providers>
+          <Orbs />
+          <ModeSync />
+          <Shell>{children}</Shell>
+        </Providers>
+      </body>
+    </html>
+  );
+}

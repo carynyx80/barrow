@@ -1,0 +1,77 @@
+import { runtime } from "./runtime";
+
+export type MarketState = "OPEN" | "CLOSE_ONLY" | "HALTED" | "GATED";
+export interface Market {
+  id: string; label: string; base: string; kind: "CRYPTO" | "EQUITY" | "ETF";
+  launch: "stage2" | "after-checks" | "gated";
+  feed: { id: string; description: string; address: string } | null;
+  index: string | null; updatedAt: number | null; ageSec: number | null;
+  state: MarketState; stateReason: string | null; change24h: string | null; note?: string;
+}
+export interface Candle { t: number; o: string; h: string; l: string; c: string }
+export interface Author { address: string; handle: string | null }
+export interface Message { id: string; gangId: string; author: Author; body: string; createdAt: number | string; kind: "chat" | "system" }
+export interface Gang {
+  id: string; name: string; slug: string; owner: string; visibility: string;
+  memberCount: number; messageCount: number; createdAt: number | string; lastMessageAt: number | string | null;
+}
+export interface GangDetail { gang: Gang; members: { address: string; handle: string | null; role: string }[]; messages: Message[]; calls: Call[] }
+export interface Call {
+  id: string; gangId?: string; caller?: Author; venue?: "SPOT" | "PERP"; market: string;
+  side: "LONG" | "SHORT" | "BUY" | "SELL"; leverage?: number; sizeBucket?: string; sizeUsd?: string;
+  callerFill?: string; indexAtPost?: string; indexNow?: string; postedAt: number; windowEnds: number;
+  copies?: number; fades?: number; callerExitedEarly?: boolean;
+}
+export interface ProofData {
+  checkedAt: number; block: number | null; chainId: number | null;
+  tokens: { symbol: string; address: string; expectedDecimals: number; decimals: number | null; totalSupply: string | null; codeSize: number | null; ok: boolean; vId: string; enabled: boolean }[];
+  feeds: { id: string; address: string; description: string | null; decimals: number | null; answer: string | null; updatedAt: number | null; ok: boolean }[];
+  uniswap: { name: string; address: string; codeSize: number | null; ok: boolean }[];
+  denylist: { address: string; what: string; why: string; codeSize: number | null }[];
+  contracts: { name: string; address: string | null; status: string }[];
+}
+export interface PanelAnswer { provider: string; model: string; stance: "bull" | "bear" | "neutral"; confidence: number; thesis: string[]; risks: string[]; invalidation: string }
+export type PanelResult = { status: "offline" } | { status: "ok"; inputs: Record<string, unknown>; answers: PanelAnswer[] };
+export interface VoiceTicket { [k: string]: unknown }
+export type VoiceResult = { ok: true; ticket: VoiceTicket } | { ok: false; reason: "clarify" | "no-match"; transcript: string };
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+export const API_OFFLINE = "API offline";
+
+export async function api<T>(path: string, init?: RequestInit & { timeoutMs?: number }): Promise<T> {
+  const base = runtime().apiUrl;
+  if (!base) throw new ApiError(0, API_OFFLINE);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), init?.timeoutMs ?? 9000);
+  let res: Response;
+  try {
+    res = await fetch(`${base}${path}`, {
+      ...init,
+      credentials: "include",
+      signal: ctrl.signal,
+      headers: { ...(init?.body ? { "content-type": "application/json" } : {}), ...(init?.headers ?? {}) },
+    });
+  } catch {
+    throw new ApiError(0, API_OFFLINE);
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    let msg = `Request failed (${res.status})`;
+    try {
+      const j = await res.json();
+      if (j && typeof j.message === "string") msg = j.message;
+      else if (j && typeof j.error === "string") msg = j.error;
+    } catch { /* body was not JSON */ }
+    throw new ApiError(res.status, msg);
+  }
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+export const post = <T>(path: string, body?: unknown) =>
+  api<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
+
+export const isOffline = (e: unknown) => e instanceof ApiError && e.status === 0;
