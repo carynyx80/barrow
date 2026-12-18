@@ -1,0 +1,27 @@
+<!doctype html><html><head><link rel="stylesheet" href="base.css"><style>
+body{width:1500px;height:500px;position:relative}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:50px 50px;opacity:.55}
+.band{position:absolute;right:0;top:0;bottom:0;width:560px;background:var(--brand)}
+.band::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.05) 22px 23px)}
+.copy{position:absolute;left:400px;top:110px;width:600px}
+.copy .k{color:var(--brand);margin-bottom:22px}
+h1{font:500 76px/0.98 News;letter-spacing:-.025em;white-space:nowrap}
+h1 em{font-style:italic;color:var(--brand)}
+.sub{font:400 22px/1.4 Grot;color:var(--ink2);margin-top:26px}
+.url{position:absolute;left:400px;bottom:56px;font:600 20px Mono;color:var(--ink)}
+.url b{color:var(--brand)}
+.cardwrap{position:absolute;right:90px;top:86px;transform:rotate(-2deg)}
+.mark{position:absolute;right:34px;bottom:28px;display:flex;align-items:center;gap:12px;color:#fff;font:600 30px News;z-index:2}
+.mark img{width:42px;height:42px;border-radius:9px}
+.ticks{position:absolute;left:0;right:560px;top:0;height:40px;border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:34px;padding-left:400px;font:500 15px Mono;color:var(--ink2);background:#fff}
+.ticks b{color:var(--ink);font-family:Grot;font-weight:700}
+</style></head><body>
+<div class="grid"></div><div class="band"></div>
+<div class="ticks"><span><b>BTC</b></span><span><b>ETH</b></span><span><b>TSLA</b></span><span><b>NVDA</b></span><span><b>AAPL</b></span><span><b>SPY</b></span></div>
+<div class="copy"><div class="k">The trading floor on Robinhood Chain</div><h1>Hear the call.<br><em>Make the trade.</em></h1></div>
+<div class="url">barrow<b>.work</b></div>
+<div class="cardwrap"><div class="card"><div class="top"><span class="k">Live call</span><span class="tm">2:54</span></div>
+<div class="who"><b>BTC/USD</b><span class="side">LONG</span></div><div class="note">Three minutes to copy or fade.</div>
+<div class="bar"><i></i></div><div class="btns"><span class="c">Copy</span><span>Fade</span></div></div></div>
+<div class="mark"><img src="logo.png">Barrow</div>
+</body></html>
