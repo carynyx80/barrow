@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   openGraph: { title: brand.name, description: brand.tagline, type: "website", url: "https://barrow.work", siteName: brand.name, images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Barrow" }] },
-  twitter: { card: "summary_large_image", title: brand.name, description: brand.tagline, images: ["/brand/og.png"] },
+  twitter: { card: "summary_large_image", site: brand.socials.xHandle, creator: brand.socials.xHandle, title: brand.name, description: brand.tagline, images: ["/brand/og.png"] },
 };
 export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light", width: "device-width", initialScale: 1, viewportFit: "cover" };
 

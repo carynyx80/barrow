@@ -263,6 +263,13 @@ a.tag-warn:hover { background: var(--warn); color: #fff; }
 .colophon ul a { font-size: 15px; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
 .colophon ul a:hover { color: var(--brand); text-decoration-color: var(--brand); }
 .colo-gh { display: inline-flex !important; align-items: center; gap: 6px; }
+.socials { display: flex; align-items: center; gap: 4px; }
+.social { display: inline-grid; place-items: center; width: 36px; height: 36px; color: var(--ink); border: 1px solid transparent; border-radius: 4px; transition: color var(--fast), background var(--fast), border-color var(--fast); }
+.social:hover { color: var(--brand); background: var(--brand-tint); }
+.social:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.socials-mast { margin-right: 6px; padding-right: 10px; border-right: 1px solid var(--rule); }
+.socials-menu { margin-top: 12px; }
+.socials-menu .social { border-color: var(--rule); width: 44px; height: 44px; }
 
 /* ── page head ──────────────────────────────────────────────── */
 .head { display: grid; grid-template-columns: 7fr 5fr; gap: 0; padding: 36px 0 30px; border-bottom: 1px solid var(--ink); margin-bottom: 8px; }
@@ -1069,4 +1076,11 @@ h3.tf-n { margin-bottom: 8px; }
 /* Phones: keep the end of every page clear of the fixed bottom bar (64px + home-indicator inset). */
 @media (max-width: 600px) {
   body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 600px) {
+  .socials-mast { margin-right: 0; padding-right: 0; border-right: 0; gap: 0; }
+  .socials-mast .social { width: 32px; height: 32px; }
+}
+@media (max-width: 380px) {
+  .socials-mast { display: none; }
 }
