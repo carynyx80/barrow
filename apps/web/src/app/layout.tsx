@@ -20,9 +20,13 @@ export const metadata: Metadata = {
   description: "A social trading floor on Robinhood Chain. Deposit USDG, trade perps and synthetic spot at live Chainlink index prices, copy or fade live calls in three minutes. Custodial: deposits are held in Barrow's company wallet.",
   metadataBase: new URL("https://barrow.work"),
   alternates: { canonical: "/" },
-  icons: { icon: "/brand/mark.svg", apple: "/brand/mark.svg" },
-  openGraph: { title: brand.name, description: brand.tagline, type: "website", url: "https://barrow.work", siteName: brand.name },
-  twitter: { card: "summary", title: brand.name, description: brand.tagline },
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  manifest: "/manifest.webmanifest",
+  openGraph: { title: brand.name, description: brand.tagline, type: "website", url: "https://barrow.work", siteName: brand.name, images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Barrow" }] },
+  twitter: { card: "summary_large_image", title: brand.name, description: brand.tagline, images: ["/brand/og.png"] },
 };
 export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light", width: "device-width", initialScale: 1, viewportFit: "cover" };
 

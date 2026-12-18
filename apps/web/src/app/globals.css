@@ -149,6 +149,8 @@ a.tag-warn:hover { background: var(--warn); color: #fff; }
 .mast-main { display: flex; align-items: center; gap: 36px; min-height: 76px; border-bottom: 3px double var(--ink); }
 .wordmark { font: 600 46px/1 var(--f-serif); letter-spacing: -0.035em; color: var(--ink); font-optical-sizing: auto; }
 .wordmark:hover { color: var(--brand); }
+.wordmark { display: inline-flex; align-items: center; gap: 0.28em; }
+.brandmark { width: 0.8em; height: 0.8em; border-radius: 22%; flex: none; display: block; }
 .wordmark-sm { font-size: 34px; }
 .mast-navwrap { flex: 1; min-width: 0; }
 .mast-nav { display: flex; align-items: stretch; }

@@ -126,7 +126,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <div className="wrap mast-main">
-          <Link className="wordmark" href="/" aria-label={`${brand.name}, the floor`}>Barrow</Link>
+          <Link className="wordmark" href="/" aria-label={`${brand.name}, the floor`}><img className="brandmark" src="/brand/mark-128.png" alt="" width={36} height={36} />Barrow</Link>
           <nav className="mast-navwrap" aria-label="Sections"><Nav /></nav>
           <div className="mast-acct">
             <TopBalance />
@@ -143,7 +143,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {menu && (
         <div className="menu" role="dialog" aria-modal="true" aria-label="Sections">
           <div className="menu-h">
-            <Link className="wordmark" href="/" onClick={() => setMenu(false)}>Barrow</Link>
+            <Link className="wordmark" href="/" onClick={() => setMenu(false)}><img className="brandmark" src="/brand/mark-128.png" alt="" width={36} height={36} />Barrow</Link>
             <button className="menubtn" onClick={() => setMenu(false)} autoFocus>Close</button>
           </div>
           <nav aria-label="All sections"><Nav big onNav={() => setMenu(false)} /></nav>
@@ -166,7 +166,7 @@ export function Footer() {
     <footer className="colophon">
       <div className="wrap colo-g">
         <div className="colo-brand">
-          <span className="wordmark wordmark-sm">Barrow</span>
+          <span className="wordmark wordmark-sm"><img className="brandmark" src="/brand/mark-128.png" alt="" width={36} height={36} />Barrow</span>
           <p className="colo-tag">{brand.tagline}</p>
           <p className="colo-legal">{brand.legal.notAffiliated}</p>
         </div>
