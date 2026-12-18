@@ -6,6 +6,7 @@ import { robinhoodChain } from "@squawk/config";
 import { useMe, useSiwe } from "@/lib/auth";
 import { short } from "@/lib/format";
 import { Icon } from "./Icon";
+import { OPEN_CONNECT, useWallets } from "@/lib/wallets";
 
 function useClickAway(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -34,7 +35,8 @@ export function NetworkBadge() {
 
 export function ConnectPill() {
   const { address, isConnected, chainId } = useAccount();
-  const { connectors, connect, isPending, error } = useConnect();
+  const { connect, isPending, error, variables } = useConnect();
+  const wallets = useWallets();
   const { disconnect } = useDisconnect();
   const { switchChain } = useSwitchChain();
   const me = useMe();
@@ -44,6 +46,22 @@ export function ConnectPill() {
   const [hasInjected, setHasInjected] = useState(true);
   useEffect(() => { setHasInjected(typeof window !== "undefined" && !!(window as unknown as { ethereum?: unknown }).ethereum); }, []);
   const signedIn = !!me.data && !!address && me.data.address.toLowerCase() === address.toLowerCase();
+
+  // Other "Connect wallet" buttons open this menu, so there is one place to pick a wallet.
+  useEffect(() => {
+    const h = () => { setOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    window.addEventListener(OPEN_CONNECT, h);
+    return () => window.removeEventListener(OPEN_CONNECT, h);
+  }, []);
+
+  // Connect and sign in are one step for the person: once the wallet connects, ask for the signature straight away.
+  const [autoSign, setAutoSign] = useState(false);
+  useEffect(() => {
+    if (!autoSign || !address || busy) return;
+    if (signedIn || me.isError || me.isLoading) { if (signedIn) setOpen(false); if (signedIn || me.isError) setAutoSign(false); return; }
+    setAutoSign(false);
+    void signIn().then((ok) => { if (ok) setOpen(false); });
+  }, [autoSign, address, busy, signedIn, me.isError, me.isLoading, signIn]);
 
   return (
     <div className="dd-wrap" ref={ref}>
@@ -55,15 +73,20 @@ export function ConnectPill() {
           {!isConnected ? (
             <>
               <div className="dd-h">Connect a wallet</div>
-              {connectors.map((c) => (
-                <button key={c.uid} className="dd-item" role="menuitem" disabled={isPending || (c.type === "injected" && !hasInjected)}
-                  onClick={() => connect({ connector: c, chainId: robinhoodChain.id }, { onSuccess: () => setOpen(false) })}>
-                  <Icon name="wallet" size={16} />{c.type === "injected" ? "Browser wallet" : c.name}
-                </button>
-              ))}
+              {wallets.map((w) => {
+                const opening = isPending && variables && "connector" in variables && (variables.connector as { uid?: string }).uid === w.connector.uid;
+                return (
+                  <button key={w.connector.uid} className="dd-item wallet" role="menuitem" disabled={isPending || (w.connector.id === "injected" && !hasInjected)}
+                    onClick={() => { setAutoSign(true); connect({ connector: w.connector, chainId: robinhoodChain.id }, { onError: () => setAutoSign(false) }); }}>
+                    {w.icon ? <img className="wl-ic" src={w.icon} alt="" width={22} height={22} /> : <span className="wl-ic"><Icon name="wallet" size={16} /></span>}
+                    <span className="wl-n">{w.name}{w.hint && <small>{w.hint}</small>}</span>
+                    {opening && <span className="wl-s">Opening…</span>}
+                  </button>
+                );
+              })}
               {!hasInjected && <p className="dd-note">No browser wallet found. Install one, or use a wallet app's built-in browser.</p>}
               {error && <p className="dd-note bad">{error.message.split("\n")[0]}</p>}
-              <p className="dd-fine">Your wallet signs you in. Deposits you send are held in Barrow&apos;s company wallet.</p>
+              <p className="dd-fine">Pick your wallet, then approve one free signature to sign in. It moves no funds. Deposits you send are held in Barrow&apos;s company wallet.</p>
             </>
           ) : (
             <>
