@@ -1,7 +1,29 @@
 "use client";
 import { audio, type Cue } from "@/lib/audio";
 import { usePrefs, type MotionPref } from "@/lib/prefs";
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { del } from "@/lib/api";
+import { isCompany, useCompanyWallet } from "@/lib/account";
+import { useSignedIn } from "@/lib/auth";
+import { SignInKey } from "./SignInKey";
 import { PageHead, Section } from "./ui";
+
+function DeleteMessages() {
+  const { signedIn } = useSignedIn();
+  const [armed, setArmed] = useState(false);
+  const m = useMutation({ mutationFn: () => del<{ deleted: number }>("/v1/me/messages"), onSettled: () => setArmed(false) });
+  if (!signedIn) return <SignInKey label="Sign in to delete" />;
+  if (m.isSuccess) return <span className="t-muted" role="status">{m.data.deleted === 1 ? "1 message deleted" : `${m.data.deleted} messages deleted`}</span>;
+  return (
+    <span className="btnrow">
+      {armed
+        ? <><button className="btn btn-sm" disabled={m.isPending} onClick={() => m.mutate()}>{m.isPending ? "Deleting…" : "Yes, delete all"}</button><button className="btn btn-sm" onClick={() => setArmed(false)}>Keep</button></>
+        : <button className="btn btn-sm" onClick={() => setArmed(true)}>Delete my messages</button>}
+      {m.error && <span className="note bad" role="alert">{(m.error as Error).message}</span>}
+    </span>
+  );
+}
 
 function Toggle({ on, set, label }: { on: boolean; set(v: boolean): void; label: string }) {
   return (
@@ -23,6 +45,9 @@ function Row({ t, d, children }: { t: string; d: string; children?: React.ReactN
 }
 
 export function SettingsView() {
+  const { signedIn, address } = useSignedIn();
+  const wallet = useCompanyWallet();
+  const admin = signedIn && isCompany(address, wallet);
   const p = usePrefs();
   const test = (c: Cue) => { audio.unlock(); audio.play(c); };
   return (
@@ -46,10 +71,10 @@ export function SettingsView() {
         </Section>
       </div>
       <Section n="3" title="Voice & data" id="data-h">
-        <Row t="Voice orders" d="Your browser turns speech into text; the API parses it into a ticket. Audio is never stored. Orders from voice always land on the ticket for you to confirm." />
-        <Row t="Delete my data" d="Self-serve deletion of chat messages tied to your wallet is not built yet. Voice transcripts expire after 7 days regardless."><button className="btn btn-sm" disabled>Not available yet</button></Row>
-        <Row t="Desk admin" d="Withdrawal review for the company wallet. Locked for every other wallet."><a className="btn btn-sm" href="/admin">Open</a></Row>
-        <Row t="Where you are" d="Perps and streams may be unavailable in some countries. The final list is set after legal review." />
+        <Row t="Voice orders" d="Your browser turns speech into text and Barrow reads it into a ticket. Neither the audio nor the text is stored. Orders from voice always land on the ticket for you to confirm." />
+        <Row t="Delete my messages" d="Removes every chat line you have written in any Gang. Call cards stay, because they are records of real trades. This can't be undone."><DeleteMessages /></Row>
+        {admin && <Row t="Desk admin" d="Withdrawal review for the company wallet."><a className="btn btn-sm" href="/admin">Open</a></Row>}
+        <Row t="Where you are" d="Perps, copy trading and streams may be restricted where you live. Don't use them where they aren't allowed." />
       </Section>
     </div>
   );

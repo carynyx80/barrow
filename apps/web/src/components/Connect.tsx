@@ -77,7 +77,7 @@ export function ConnectPill() {
                   <button className="dd-item" onClick={() => void signOut()}>Sign out</button>
                 </>
               ) : me.isError ? (
-                <p className="dd-note">Sign-in needs the API, which is offline right now.</p>
+                <p className="dd-note">Sign-in is unavailable for a moment. Try again shortly.</p>
               ) : (
                 <button className="dd-item hot" onClick={() => void signIn()} disabled={busy}>{busy ? "Check your wallet…" : "Sign in with wallet"}</button>
               )}

@@ -59,7 +59,7 @@ export function SpotView() {
         </section>
 
         <Section n="1" title="Choose a market" id="mk-h" aside={<span>{spotList.length} markets with a verified feed</span>}>
-          {mk.isError && <Offline what="API offline">No live index, so the book cannot price a buy.</Offline>}
+          {mk.isError && <Offline what="Offline">No live index, so the book cannot price a buy.</Offline>}
           <div className="tbl-wrap">
             <table className="tbl pick-t">
               <caption className="sr-only">Markets available as synthetic spot. Choose one to fill the ticket.</caption>

@@ -10,7 +10,7 @@ const trustRows: [string, string, string, string][] = [
   ["Your deposited USDG", "Barrow: held in the company wallet " + wallet, "Barrow is hacked, loses the key, or fails", "One published wallet. Proof of reserves compares its live USDG balance with what is owed, on /proof."],
   ["Your balance and positions", "Barrow's off-chain ledger (Postgres)", "A bug or a bad entry in the ledger", "Every deposit, fill, fee and payout is a ledger row with a time and, where money moves on chain, a transaction hash."],
   ["The other side of your trade", "The house: Barrow is the counterparty", "Traders win more than the house holds", "Profit is capped per position and reserved at open. New risk is refused when reserved profit would not fit in free reserves."],
-  ["Withdrawals", "Barrow staff review each one, then pay from the company wallet", "Delay, or a withdrawal is refused", "Pays only to the address you signed in with. You can cancel while queued. Rejections return funds and show the reason."],
+  ["Withdrawals", "Small ones are paid automatically from Barrow's payout wallet within fixed limits; larger ones are reviewed and paid from the company wallet", "Delay, or a withdrawal is refused", "Pays only to the address you signed in with. You can cancel while queued. Rejections return funds and show the reason."],
   ["Prices", "Chainlink feeds on Robinhood Chain", "Stale or paused feed", "The market goes close-only: no new risk. Unrealized PnL and liquidations use the index; fills are pegged to it."],
   ["Agent API keys", "You create and revoke them; Barrow stores a hash", "A key leaks", "Trade-only: per-order, leverage, daily-loss and market limits. Never withdrawals. Revoke from /agents."],
   ["USDG", "Paxos (issuer, can freeze)", "Freeze or depeg", "Deposits are credited only for the real USDG contract. Look-alike tokens are never credited."],
@@ -47,7 +47,7 @@ export const docs: Doc[] = [
       </div>
       <h2>Company wallet</h2>
       <p className="mono wrapany">{wallet}</p>
-      <p>This is the only address Barrow takes deposits on and pays withdrawals from. Anyone can read its USDG balance on the explorer.</p>
+      <p>This is the only address Barrow takes deposits on. Withdrawals are paid from it or from Barrow's payout wallet, which is funded from it. Anyone can read its USDG balance on the explorer.</p>
     </>,
   },
   {
@@ -101,10 +101,10 @@ export const docs: Doc[] = [
   {
     slug: "copy", title: "Copy & Fade", blurb: "The three-minute window and the anti-gaming rules.",
     body: <>
-      <p>When a Gang member trades and posts it, the call opens a {params.copyWindowSec.value / 60}:00 window, enforced by the server. Tap <b>Copy</b> to take the same side or <b>Fade</b> to take the other side, at your own size, from ${params.minCopyUsd.value} notional.</p>
+      <p>When a Gang member trades and posts it, the call opens a {params.copyWindowSec.value / 60}:00 window. Tap <b>Copy</b> to take the same side or <b>Fade</b> to take the other side, at your own size, from ${params.minCopyUsd.value} notional.</p>
       <h2>You fill at the price now</h2>
       <p>Never at the caller&apos;s price. The card shows the caller&apos;s fill next to yours so you see the gap before you confirm.</p>
-      <h2>Rules the server enforces</h2>
+      <h2>Rules</h2>
       <ul>
         <li>No self-copy.</li>
         <li>The window can&apos;t be extended and calls can&apos;t be edited. At most {params.maxCallsPerHour.value} calls per caller per hour.</li>
@@ -124,7 +124,7 @@ export const docs: Doc[] = [
         <li><b>Copier outcome:</b> median PnL of copiers at close, at index.</li>
         <li><b>Hit rate:</b> share of calls where the index moved the called way one hour later.</li>
       </ul>
-      <p>Activity flagged as sybil is excluded. The exact formula is served by the API and shown on the board.</p>
+      <p>Activity flagged as sybil is excluded. The exact formula is shown on the board.</p>
     </>,
   },
   {
@@ -140,9 +140,8 @@ export const docs: Doc[] = [
     </>,
   },
   {
-    slug: "terms", title: "Terms of use (draft)", blurb: "Draft for counsel. Not yet reviewed.",
+    slug: "terms", title: "Terms of use", blurb: "The rules for using Barrow.",
     body: <>
-      <p><b>This is a draft written for legal review. It has not been reviewed.</b></p>
       <ul>
         <li>Barrow is a custodial service. USDG you deposit is held in Barrow&apos;s company wallet and recorded as a balance on Barrow&apos;s books.</li>
         <li>Trades settle on Barrow&apos;s books at live Chainlink index prices. Barrow&apos;s house is the counterparty to every trade.</li>
@@ -155,15 +154,14 @@ export const docs: Doc[] = [
     </>,
   },
   {
-    slug: "privacy", title: "Privacy (draft)", blurb: "What is stored, for how long, and how to delete it.",
+    slug: "privacy", title: "Privacy", blurb: "What is stored, for how long, and how to delete it.",
     body: <>
-      <p><b>Draft for legal review.</b></p>
       <ul>
         <li><b>Wallet address and handle:</b> stored to run your account and show your messages.</li>
         <li><b>Ledger:</b> deposits, withdrawals, positions, fills, fees and calls tied to your address. Kept as financial records.</li>
-        <li><b>Chat messages:</b> stored per Gang. Deletable from Settings once signed in.</li>
+        <li><b>Chat messages:</b> stored per Gang. Delete all of yours any time from Settings once signed in.</li>
         <li><b>API keys:</b> only a hash is stored, with the limits you set.</li>
-        <li><b>Voice:</b> audio is not stored. Transcripts are kept 7 days for your own history.</li>
+        <li><b>Voice:</b> neither audio nor transcripts are stored. Speech is turned into text in your browser and read into a ticket, then discarded.</li>
         <li><b>On-chain data</b> (your deposit and withdrawal transfers) is public by nature and can&apos;t be deleted by anyone.</li>
         <li>Sound, motion and sidebar preferences stay in your browser.</li>
       </ul>

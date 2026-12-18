@@ -16,7 +16,7 @@ export function SignInKey({ inline, block, label, onBrand }: { inline?: boolean;
   }
   return (
     <>
-      <button className={cls} disabled={busy || me.isError} onClick={() => void signIn()}>{me.isError ? "Sign-in needs the API (offline)" : busy ? "Check your wallet…" : label ?? "Sign in with wallet"}</button>
+      <button className={cls} disabled={busy || me.isError} onClick={() => void signIn()}>{me.isError ? "Sign-in unavailable, try again shortly" : busy ? "Check your wallet…" : label ?? "Sign in with wallet"}</button>
       {error && !inline && <p className="note bad" role="alert">{error}</p>}
     </>
   );

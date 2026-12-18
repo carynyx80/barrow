@@ -59,7 +59,7 @@ function DepositPanel() {
         if (e instanceof ApiError && e.status === 401) { setNotifyErr("Sign in to follow this deposit here. It credits the sending address automatically either way."); return; }
         if (e instanceof ApiError && /no usdg transfer/i.test(e.message)) { setNotifyErr(e.message); return; }
         if (++tries.current < 20) setTimeout(go, 6000);
-        else setNotifyErr(e instanceof ApiError ? e.message : "The API has not picked this transfer up yet. It still credits once the watcher sees it.");
+        else setNotifyErr(e instanceof ApiError ? e.message : "Barrow has not seen this transfer yet. It is credited automatically once it is confirmed on chain.");
       }
     };
     void go();
@@ -122,7 +122,7 @@ function DepositPanel() {
             <span className="lbl">{credited ? "Credited" : live ? "Confirming" : "Broadcast"}</span>
             <a className="xlink mono" href={explorerTx(tx.hash)} target="_blank" rel="noopener noreferrer">{short(tx.hash, 10, 6)}</a>
           </div>
-          {live ? <Confs n={live.confirmations} of={need} /> : <p className="t-muted">Waiting for the API to see the transaction…</p>}
+          {live ? <Confs n={live.confirmations} of={need} /> : <p className="t-muted">Waiting for the transaction to appear on Robinhood Chain…</p>}
           <p>{credited ? <>Added {usdg(live?.amount)} USDG to your balance.</> : <>Your balance updates by itself once the transfer has {need} confirmations. You can leave this page.</>}</p>
           {notifyErr && <p className="note warn">{notifyErr}</p>}
         </div>
@@ -242,7 +242,7 @@ export function AccountDesk() {
         <section className="balblock" aria-labelledby="bal-h">
           <div className="bal-main">
             <h2 id="bal-h" className="bal-k">Free balance</h2>
-            <p className="bal-v">{acct.isLoading ? <Skel w={260} h={72} /> : acct.isError ? "API offline" : d ? <BigNum value={d.balance} max={2} /> : "—"}</p>
+            <p className="bal-v">{acct.isLoading ? <Skel w={260} h={72} /> : acct.isError ? "Offline" : d ? <BigNum value={d.balance} max={2} /> : "—"}</p>
             <p className="bal-sub">USDG · ready to trade · <span className="mono">{short(address, 6, 4)}</span></p>
           </div>
           <dl className="bal-figs">
@@ -260,7 +260,7 @@ export function AccountDesk() {
           </div>
         </section>
       )}
-      {signedIn && acct.isError && <Offline what="Account offline">Balances come from the Barrow API, which is unreachable. Nothing is estimated.</Offline>}
+      {signedIn && acct.isError && <Offline what="Account offline">Your balance can't be loaded right now. Nothing is estimated; try again in a moment.</Offline>}
       <div className="cols cols-7-5">
         <DepositPanel />
         <WithdrawPanel />

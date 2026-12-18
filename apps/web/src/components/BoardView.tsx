@@ -31,7 +31,7 @@ export function LeaderboardView() {
         <Section n="1" title="Standings" id="stand-h" aside={
           <div className="seg" role="group" aria-label="Window">{(["7d", "30d"] as const).map((w) => <button key={w} className={win === w ? "on" : ""} aria-pressed={win === w} onClick={() => setWin(w)}>{w}</button>)}</div>
         }>
-          {q.isError ? <Offline what="API offline">The leaderboard is computed by the API from the ledger.</Offline> : (
+          {q.isError ? <Offline what="Leaderboard unavailable">The leaderboard can&apos;t be loaded right now.</Offline> : (
             <div className="tbl-wrap" tabIndex={0}>
               <table className="tbl board">
                 <caption className="sr-only">Caller standings, {win}</caption>
@@ -59,7 +59,7 @@ export function LeaderboardView() {
           )}
           {rows.length > 0 && <p className="cap">Earnings are the caller&apos;s 45% share of copy fees, released after a 24 h escrow.</p>}
         </Section>
-        <Section n="2" title="Method" id="method-h" aside={<span>served by the API</span>}>
+        <Section n="2" title="Method" id="method-h" aside={<span>from the ledger</span>}>
           <SpecSheet>
             <Spec k="Source" v="ledger fills & closes" />
             <Spec k="Price" v="Chainlink index" />
@@ -68,7 +68,7 @@ export function LeaderboardView() {
             <Spec k="Hit rate" v="index moved the called way at +1 h" />
             <Spec k="Excluded" v="sybil-flagged copiers" />
           </SpecSheet>
-          {q.data?.formula ? <blockquote className="pull">{q.data.formula}</blockquote> : <p className="body-s t-muted">{q.isLoading ? "Reading…" : "Formula text unavailable while the API is offline."}</p>}
+          {q.data?.formula ? <blockquote className="pull">{q.data.formula}</blockquote> : <p className="body-s t-muted">{q.isLoading ? "Reading…" : "The formula can't be loaded right now."}</p>}
           <p className="body-s">Full method: <Link className="xlink" href="/docs/leaderboard">how the leaderboard is computed</Link>.</p>
         </Section>
       </div>

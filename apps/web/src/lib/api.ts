@@ -79,7 +79,7 @@ export type VoiceResult =
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
-export const API_OFFLINE = "API offline";
+export const API_OFFLINE = "Offline";
 
 export async function api<T>(path: string, init?: RequestInit & { timeoutMs?: number }): Promise<T> {
   const direct = runtime().apiUrl;

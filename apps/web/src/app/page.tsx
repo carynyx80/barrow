@@ -45,7 +45,7 @@ export default function FloorPage() {
           <GangList limit={8} />
           <div className="livenote">
             <p className="lbl">Live</p>
-            <p>Nobody&apos;s streaming yet. Streams arrive after legal sign-off; a streamer&apos;s calls will ride the video, driven by the ledger. <Link className="xlink" href="/live">Live</Link></p>
+            <p>Nobody&apos;s streaming yet. When a trader goes live, their calls ride the video, driven by the ledger. <Link className="xlink" href="/live">Live</Link></p>
           </div>
         </Section>
       </aside>

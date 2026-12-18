@@ -132,7 +132,7 @@ export function IndexChart({ marketId, hasFeed, live }: { marketId: string; hasF
         ) : q.isLoading ? (
           <div className="chart-empty"><span className="lbl">Reading</span><b>Reading stored rounds…</b></div>
         ) : q.isError ? (
-          <div className="chart-empty"><span className="lbl">No connection</span><b>Chart offline</b><p>Rounds come from the Barrow API, which is unreachable.</p></div>
+          <div className="chart-empty"><span className="lbl">No connection</span><b>Chart offline</b><p>Price history can't be loaded right now.</p></div>
         ) : rounds.length === 0 ? (
           <div className="chart-empty"><span className="lbl">Nothing yet</span><b>No stored rounds yet</b><p>The API records each new feed round as it lands. The line appears once rounds are stored.</p></div>
         ) : null}

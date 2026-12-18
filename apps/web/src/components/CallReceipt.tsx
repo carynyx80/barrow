@@ -26,7 +26,7 @@ export function CallReceipt({ id }: { id: string }) {
 
   if (q.isError) {
     if (isOffline(q.error)) {
-      return <div className="wrap">{head()}<Offline what="API offline">Receipts come from Barrow&apos;s ledger through the API, which is unreachable right now. <button className="linkbtn" onClick={() => void q.refetch()}>Retry</button></Offline></div>;
+      return <div className="wrap">{head()}<Offline what="Receipt unavailable">This receipt can&apos;t be loaded right now. <button className="linkbtn" onClick={() => void q.refetch()}>Retry</button></Offline></div>;
     }
     return (
       <div className="wrap">

@@ -13,7 +13,7 @@ const FORWARD_RES = ["content-type", "cache-control", "retry-after"];
 
 async function relay(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const base = serverRuntimeConfig().apiUrl;
-  if (!base) return NextResponse.json({ error: "offline", message: "API offline" }, { status: 503 });
+  if (!base) return NextResponse.json({ error: "offline", message: "Offline" }, { status: 503 });
   const { path } = await ctx.params;
   if (path[0] !== "v1") return NextResponse.json({ error: "not-found", message: "Not found." }, { status: 404 });
   const target = `${base}/${path.map(encodeURIComponent).join("/")}${req.nextUrl.search}`;
@@ -35,7 +35,7 @@ async function relay(req: NextRequest, ctx: { params: Promise<{ path: string[] }
       signal: AbortSignal.timeout(20_000),
     });
   } catch {
-    return NextResponse.json({ error: "offline", message: "API offline" }, { status: 502 });
+    return NextResponse.json({ error: "offline", message: "Offline" }, { status: 502 });
   }
   const out = new NextResponse(res.status === 204 ? null : await res.arrayBuffer(), { status: res.status });
   for (const h of FORWARD_RES) { const v = res.headers.get(h); if (v) out.headers.set(h, v); }

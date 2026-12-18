@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { runtime } from "@/lib/runtime";
 import { Spec, SpecSheet } from "./hw";
-import { NotAdvice, Offline, PageHead, Section, Skel, StageNote } from "./ui";
+import { NotAdvice, Offline, PageHead, Section, Skel } from "./ui";
 
 type StreamsProbe = { state: "off" } | { state: "down" } | { state: "unconfigured"; message: string } | { state: "up"; streams: unknown[] };
 
@@ -41,12 +41,11 @@ export function LiveView() {
   const p = probe.data;
   const up = p?.state === "up";
   const n = up ? (p as { streams: unknown[] }).streams.length : 0;
-  const svc = probe.url === null || probe.isLoading ? "Checking" : !probe.url || p?.state === "off" ? "Not deployed" : p?.state === "down" ? "Unreachable" : p?.state === "unconfigured" ? "No credentials" : up ? "Online" : "—";
+  const svc = probe.url === null || probe.isLoading ? "Checking" : up ? "Open" : p?.state === "down" ? "Unavailable" : "Opening soon";
   return (
     <div className="wrap">
       <PageHead ch="05" kicker="Streams" title="Live" sub="Traders stream their desk. Every call they post rides on the video as a caption you can copy or fade, driven by Barrow's ledger, so editing the video can't fake one."
-        right={<><NotAdvice>Not advice · Barrow pays streamers when you copy</NotAdvice><span className="tag">18+</span></>}
-        meta={<StageNote stage={2} live={false}>Live streams stay off until legal sign-off.</StageNote>} />
+        right={<><NotAdvice>Not advice · Barrow pays streamers when you copy</NotAdvice><span className="tag">18+</span></>} />
       <section className="balblock live-block" aria-labelledby="live-h">
         <div className="bal-main">
           <h2 id="live-h" className="bal-k">On air now</h2>
@@ -55,13 +54,11 @@ export function LiveView() {
         </div>
       </section>
       <div className="cols cols-7-5">
-        <Section n="1" title="Stream service" id="svc-h" aside={<span className={`tag ${up ? "" : "tag-warn"}`}>{svc}</span>}>
+        <Section n="1" title="Streaming" id="svc-h" aside={<span className={`tag ${up ? "" : "tag-warn"}`}>{svc}</span>}>
           {probe.url === null || probe.isLoading ? <Skel w={280} h={44} />
-            : !probe.url || p?.state === "off" ? <Offline what="Stream service not deployed">No stream service is configured for this site, so nobody can go live.</Offline>
-            : p?.state === "down" ? <Offline what="Stream service unreachable">The stream service did not answer. Nothing is shown rather than a fake room. <button className="linkbtn" onClick={() => void probe.refetch()}>Retry</button></Offline>
-            : p?.state === "unconfigured" ? <Offline what="Streams not configured">The stream service is running but has no video credentials yet ({p.message}). Going live stays off until it does.</Offline>
-            : up ? <p className="note info" role="status">Stream service online · {n} live {n === 1 ? "room" : "rooms"}.</p>
-            : null}
+            : p?.state === "down" ? <Offline what="Streams unavailable">Streams can&apos;t be loaded right now. Nothing is shown rather than a fake room. <button className="linkbtn" onClick={() => void probe.refetch()}>Retry</button></Offline>
+            : !up ? <p className="note info" role="status">Streaming opens soon. Calls, copies and fades work today on the <a className="xlink" href="/">Floor</a> and in <a className="xlink" href="/gangs">Gangs</a>.</p>
+            : <p className="note info" role="status">Streaming is open · {n} live {n === 1 ? "room" : "rooms"}.</p>}
         </Section>
         <Section n="2" title="How a stream works" id="wall-h">
           <SpecSheet>

@@ -115,7 +115,7 @@ export function AdminView() {
         <section className="balblock locked" aria-labelledby="lock-h">
           <div className="bal-main">
             <h2 id="lock-h" className="bal-k">Locked · company wallet only</h2>
-            <p className="bal-msg">This desk opens for <a className="xlink-onbrand mono" href={explorerAddr(wallet)} target="_blank" rel="noopener noreferrer">{short(wallet, 8, 6)}</a>. {signedIn ? <>You are signed in as <span className="mono">{short(address, 6, 4)}</span>.</> : "Sign in with that wallet to continue."} The API checks the same thing on every request.</p>
+            <p className="bal-msg">This desk opens for <a className="xlink-onbrand mono" href={explorerAddr(wallet)} target="_blank" rel="noopener noreferrer">{short(wallet, 8, 6)}</a>. {signedIn ? <>You are signed in as <span className="mono">{short(address, 6, 4)}</span>.</> : "Sign in with that wallet to continue."} Barrow checks the same thing on every request.</p>
             <p className="btnrow">{!signedIn && <SignInKey onBrand />}<Link className="btn btn-onbrand-ghost btn-sm" href="/vault">Public house book</Link></p>
           </div>
         </section>

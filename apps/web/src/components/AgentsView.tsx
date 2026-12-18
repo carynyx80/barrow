@@ -82,7 +82,7 @@ function KeyList() {
         <thead><tr><th scope="col">Key</th><th scope="col">Limits</th><th scope="col">Markets</th><th scope="col">Expires</th><th scope="col" className="r">Status</th></tr></thead>
         <tbody>
           {q.isLoading ? <tr><td colSpan={5}><Skel w="100%" h={14} /></td></tr>
-            : q.isError ? <tr><td colSpan={5} className="tnone">Keys load from the Barrow API, which is unreachable.</td></tr>
+            : q.isError ? <tr><td colSpan={5} className="tnone">Keys can't be loaded right now.</td></tr>
             : keys.length === 0 ? <tr><td colSpan={5} className="tnone">No keys yet. Create one to let an agent trade inside your limits.</td></tr>
             : keys.map((k) => (
               <tr key={k.id}>
@@ -113,16 +113,16 @@ export function AgentsView() {
         <Section n="1" title="Connect over MCP" id="mcp-h" aside={<span>Streamable HTTP · one endpoint</span>}>
           <div className="endpoint">
             <span className="lbl">Endpoint</span>
-            {mcp === null ? <Skel w="100%" h={40} /> : mcp ? <div className="copyfield"><code className="mono">{mcp}</code><CopyKey value={mcp} /></div> : <p className="body-s"><b>Not configured.</b> No MCP endpoint is set for this site yet. When it is, its URL appears here.</p>}
-            <span className={`tag ${mcp ? "" : "tag-warn"}`}>{mcp ? "Read + trade" : "No endpoint"}</span>
+            {mcp === null ? <Skel w="100%" h={40} /> : mcp ? <div className="copyfield"><code className="mono">{mcp}</code><CopyKey value={mcp} /></div> : <p className="body-s">The agent endpoint is unavailable right now.</p>}
+            <span className={`tag ${mcp ? "" : "tag-warn"}`}>{mcp ? "Read + trade" : "Unavailable"}</span>
           </div>
           <ol className="steps">
             <li>Create a trade-only key. It is shown once: copy it somewhere safe.</li>
             <li>In an MCP client that supports <b>Streamable HTTP</b>, add a remote server with the endpoint above and the header <code className="mono">Authorization: Bearer &lt;key&gt;</code>.</li>
             <li>Read tools work without a key. Write tools use the key and stay inside its limits, e.g. “open a 3× long on BTC-USD with $50”.</li>
           </ol>
-          <ToolList title="Read tools" rows={READ_TOOLS} lit={!!mcp} note={mcp ? "no key needed" : "live once the endpoint is set"} />
-          <ToolList title="Write tools" rows={WRITE_TOOLS} lit={!!mcp} note={mcp ? "need a Bearer key" : "live once the endpoint is set"} />
+          <ToolList title="Read tools" rows={READ_TOOLS} lit={!!mcp} note={mcp ? "no key needed" : "unavailable"} />
+          <ToolList title="Write tools" rows={WRITE_TOOLS} lit={!!mcp} note={mcp ? "need a Bearer key" : "unavailable"} />
         </Section>
         <Section n="2" title="Make a key" id="key-h" aside={<span className="tag">Trade-only</span>}>
           {!signedIn ? (

@@ -40,7 +40,7 @@ export function Empty({ title, children, action, code = "Nothing yet" }: { title
 }
 
 /** Offline: say it plainly, never guess a number. */
-export function Offline({ what = "API offline", children }: { what?: string; children?: ReactNode }) {
+export function Offline({ what = "Offline", children }: { what?: string; children?: ReactNode }) {
   return (
     <div className="offline" role="status">
       <span className="lbl">No connection</span>
@@ -70,18 +70,6 @@ export function PageHead({ kicker, title, sub, right, ch, meta }: { kicker?: Rea
         </div>
       )}
     </header>
-  );
-}
-
-/** Stage note, inline next to the action it gates. */
-export function StageNote({ stage, live, children }: { stage: number; live: boolean; children?: ReactNode }) {
-  if (live) return null;
-  return (
-    <p className="stageln" role="note">
-      <span className="tag">Stage {stage} · preview</span>
-      <span>{children ?? "Not live yet."}</span>
-      <Link className="xlink" href="/docs/why">What ships when</Link>
-    </p>
   );
 }
 

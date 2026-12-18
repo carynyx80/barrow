@@ -43,7 +43,7 @@ export function NewGang() {
         <label htmlFor="gname" className="tf-n">Room name</label>
         <input id="gname" className="newg-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="Night desk" maxLength={40} aria-invalid={!!err} aria-describedby="gname-n" autoComplete="off" />
         <p className="newg-meta" id="gname-n"><span className="mono">{name.trim().length}/40</span> · 3 characters minimum · public room</p>
-        <p className="body-s">Invite-only rooms come with $BARROW tiers later. Rooms are moderated: seed-phrase requests, &quot;send me&quot; pitches and unknown links are filtered server-side. There are no DMs on Barrow.</p>
+        <p className="body-s">Rooms are moderated: seed-phrase requests, &quot;send me&quot; pitches and unknown links are filtered out automatically. There are no DMs on Barrow.</p>
       </div>
       <div className="newg-act">
         <h2 className="lbl">Four steps</h2>
@@ -52,7 +52,7 @@ export function NewGang() {
         </ol>
         {err && <p className="note bad" role="alert">{err}</p>}
         {me.isError ? (
-          <p className="note bad">The API is unreachable, so rooms can&apos;t be opened right now.</p>
+          <p className="note bad">Rooms can&apos;t be opened right now. Try again in a moment.</p>
         ) : !isConnected ? (
           <p className="note info">Connect a wallet from the masthead, then sign in to open a room.</p>
         ) : !signedIn ? (

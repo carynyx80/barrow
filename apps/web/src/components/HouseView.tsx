@@ -47,7 +47,7 @@ export function HouseView() {
     <div className="wrap">
       <PageHead ch="07" kicker="Counterparty" title="House book" sub="Barrow's house takes the other side of every trade. Reserves are the live USDG balance of the company wallet; liabilities are every user balance plus what is owed on open positions. New risk is refused when reserved profit would not fit."
         right={<Custodial />} meta={d?.checkedAt ? <span className="t-muted">Read {fmtAgo(d.checkedAt)}{d.block ? ` · block ${fmtInt(d.block)}` : ""}</span> : null} />
-      {r.isError && <Offline what="Reserves offline">The house book is read from the chain and the ledger by the Barrow API, which is unreachable. Nothing is shown rather than a guess.</Offline>}
+      {r.isError && <Offline what="Reserves offline">The house book can't be loaded right now. Nothing is shown rather than a guess; try again in a moment.</Offline>}
       <section className="balblock house-block" aria-labelledby="hb-h">
         <div className="bal-main">
           <h2 id="hb-h" className="bal-k">Coverage</h2>
@@ -74,7 +74,7 @@ export function HouseView() {
       <div className="cols cols-7-5">
         <Section n="3" title="Open interest by market" id="oi-h" aside={<span>{admin ? "base units · short vs long" : "published to the desk admin"}</span>}>
           {!admin ? (
-            <p className="body-s">Per-market open interest is computed by the engine and shown on the <Link className="xlink" href="/admin">desk admin</Link> page. The totals above are public.</p>
+            <p className="body-s">The totals above are public and update live.</p>
           ) : ov.isLoading ? <Skel w="100%" h={60} /> : oi.length === 0 ? (
             <p className="body-s">No open interest on any market.</p>
           ) : (

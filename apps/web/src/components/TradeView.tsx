@@ -85,7 +85,7 @@ export function TradeView({ marketId }: { marketId: string }) {
         <div className="tv-px">
           <p className="lbl">Index now</p>
           {isLoading ? <Skel w={360} h={96} /> : live?.index ? <BigNum value={live.index} className="bignum-xl" />
-            : <span className="bignum bignum-xl bignum-none">{isError ? "API offline" : hasFeed ? "No read" : "Gated"}</span>}
+            : <span className="bignum bignum-xl bignum-none">{isError ? "Offline" : hasFeed ? "No read" : "Gated"}</span>}
           <p className="tv-meta">
             <span><span className="lbl">24 h</span> <Change pct={ch} /></span>
             <span><span className="lbl">Feed</span> <FeedAge age={live?.ageSec} /></span>
@@ -97,7 +97,7 @@ export function TradeView({ marketId }: { marketId: string }) {
         <div className="tv-notes">
           {fromVoice && <p className="note info" role="status">Filled from your voice order. Check side, margin and leverage on the order form before anything else.</p>}
           {cfg.note && <p className="note">{cfg.note}</p>}
-          {isError && <Offline what="API offline">No live index read, so the form cannot price an order. Nothing is estimated from stale or invented numbers.</Offline>}
+          {isError && <Offline what="Offline">No live index read, so the form cannot price an order. Nothing is estimated from stale or invented numbers.</Offline>}
         </div>
       )}
 
@@ -142,7 +142,7 @@ export function TradeView({ marketId }: { marketId: string }) {
           <div className="tf">
             <div className="tf-head"><label htmlFor="lev" className="tf-n"><span>3</span>Leverage</label><span className="tf-v mono">{leverage}×</span></div>
             <input id="lev" className="range" type="range" min={1} max={lev.base} step={1} value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} aria-valuetext={`${leverage} times`} />
-            <div className="range-scale" aria-hidden="true"><span>1×</span><span>{lev.base}× cap on {kind.toLowerCase()}, enforced by the server</span></div>
+            <div className="range-scale" aria-hidden="true"><span>1×</span><span>{lev.base}× cap on {kind.toLowerCase()}</span></div>
           </div>
 
           <div className="tf">
@@ -203,7 +203,7 @@ function ConsensusPanel({ marketId, side, leverage, sizeUsd }: { marketId: strin
     <Section n="4" title="Consensus panel" id="cons-h" aside={<NotAdvice />}>
       <p className="body-s">Several models answer the same question about this order, built only from verified inputs. The panel never places or changes orders, and models can be wrong.</p>
       {offline ? (
-        <Offline what="Panel offline">No model providers are configured{m.error ? ", or the API is unreachable" : ""}. The panel stays dark rather than guess.</Offline>
+        <Offline what="Panel offline">The panel isn&apos;t available right now. It stays dark rather than guess.</Offline>
       ) : m.isError ? (
         <p className="note bad">{(m.error as Error).message}</p>
       ) : res && res.status === "ok" ? (
@@ -246,7 +246,7 @@ function RiskColumn({ q, margin, base, side, index }: { q: TicketQuote | null; m
             {q.liqDistancePct !== null && <Spec k={`A ${q.liqDistancePct.toFixed(2)}% move ${side === "long" ? "down" : "up"} in ${base}`} v="liquidates" tone="bad" />}
             <Spec k="Maintenance margin" v={`${(q.mmr * 100).toFixed(1)}% of notional`} />
             <Spec k="Profit cap" v={`${fmtUsd(q.maxGain)} max gain`} />
-            <Spec k="Math" v="same formulas as the engine" />
+            <Spec k="Math" v="same rules that settle your trade" />
           </SpecSheet>
         </>
       )}

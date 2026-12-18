@@ -23,7 +23,7 @@ function IndexItem({ id, m, loading, err, size }: { id: string; m?: Market; load
     <div className={`idx idx-${size}`}>
       <p className="idx-k"><span className="kicker">{c.label}</span><span className="idx-src">{feed ? `Chainlink ${feed.description}` : "No verified feed"}</span></p>
       <Link href={`/trade/${id}`} className="idx-px" aria-label={`${id} index ${m?.index ? fmtPrice(m.index) : "unavailable"}. Open the ${id} ticket`}>
-        {loading ? <Skel w={size === "xl" ? 300 : 180} h={size === "xl" ? 64 : 40} /> : m?.index ? <BigNum value={m.index} /> : <span className="bignum bignum-none">{err ? "API offline" : "No read"}</span>}
+        {loading ? <Skel w={size === "xl" ? 300 : 180} h={size === "xl" ? 64 : 40} /> : m?.index ? <BigNum value={m.index} /> : <span className="bignum bignum-none">{err ? "Offline" : "No read"}</span>}
       </Link>
       <p className="idx-meta">
         <Change pct={ch} />
@@ -79,7 +79,7 @@ export function LeadStory() {
       <p className="kicker">The lead · Calls</p>
       <h1 className="lead-h">{headline}</h1>
       <p className="lead-dek">Every call is a member&apos;s real trade, recorded on the ledger the moment it fills. Copy it or fade it at the live index before its three minutes run out.</p>
-      {isError ? <Offline what="Calls offline">Calls come from the Barrow API, which is unreachable. Nothing is shown rather than something made up.</Offline>
+      {isError ? <Offline what="Calls offline">Calls can't be loaded right now. Nothing is shown rather than something made up.</Offline>
         : isLoading ? <Skel w="100%" h={220} />
         : n === 0 ? <GhostCard lead />
         : (

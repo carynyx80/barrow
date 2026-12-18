@@ -74,7 +74,7 @@ export function OpenPositions({ marketId, spot }: { marketId?: string; spot?: bo
         <tbody>
           {!q.signedIn ? <tr><td colSpan={9} className="tnone">Sign in to see your positions. <SignInKey inline /></td></tr>
             : q.isLoading ? <tr><td colSpan={9}><Skel w="100%" h={14} /></td></tr>
-            : q.isError ? <tr><td colSpan={9} className="tnone">Positions come from the Barrow API, which is unreachable.</td></tr>
+            : q.isError ? <tr><td colSpan={9} className="tnone">Positions can't be loaded right now.</td></tr>
             : rows.length === 0 ? <tr><td colSpan={9} className="tnone">No open {marketId ? `${marketId} ` : ""}{spot ? "spot holdings" : "positions"}.</td></tr>
             : rows.map((p) => <Row key={p.id} p={p} index={idx(p.marketId)} />)}
         </tbody>
@@ -94,7 +94,7 @@ export function ClosedPositions() {
         <tbody>
           {!q.signedIn ? <tr><td colSpan={7} className="tnone">Sign in to see your history.</td></tr>
             : q.isLoading ? <tr><td colSpan={7}><Skel w="100%" h={14} /></td></tr>
-            : q.isError ? <tr><td colSpan={7} className="tnone">History comes from the Barrow API, which is unreachable.</td></tr>
+            : q.isError ? <tr><td colSpan={7} className="tnone">History can't be loaded right now.</td></tr>
             : rows.length === 0 ? <tr><td colSpan={7} className="tnone">No closed positions yet.</td></tr>
             : rows.map((p) => {
               const r = Number(p.realizedPnl);

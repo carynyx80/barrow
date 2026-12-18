@@ -64,7 +64,7 @@ function Reserves() {
       <div className="por-detail">
         <span className="lbl">Company wallet · holds all deposits</span>
         <a className="por-addr mono" href={`https://robinhoodchain.blockscout.com/address/${wallet}`} target="_blank" rel="noopener noreferrer">{wallet}<span className="sr-only"> on Blockscout (opens in a new tab)</span></a>
-        <p className="body-s">Reserves are USDG <span className="mono">balanceOf</span> this address, read live from Robinhood Chain by the API. Open it on the explorer and check the number yourself.</p>
+        <p className="body-s">Reserves are USDG <span className="mono">balanceOf</span> this address, read live from Robinhood Chain. Open it on the explorer and check the number yourself.</p>
         {!r.isError && (
           <div className="por-bars" role="img" aria-label={res === null || liab === null ? "Reserves not read yet" : `Reserves ${usdg(res)} USDG, liabilities ${usdg(liab)} USDG`}>
             <div className="por-row"><span className="lbl">Reserves</span><span className="por-track"><i className="por-res" style={{ width: `${((res ?? 0) / top) * 100}%` }} /></span><b className="mono">{r.isLoading ? <Skel w={90} /> : res === null ? "—" : usdg(res)}</b></div>
@@ -97,7 +97,7 @@ export function ProofView() {
 
   return (
     <div className="wrap">
-      <PageHead ch="09" kicker="Verification" title="Proof" sub="Reserves first: the company wallet's live USDG balance against what Barrow owes. Then every address the app knows, checked against the live chain. The API reads it from Robinhood Chain and this page shows exactly what came back." />
+      <PageHead ch="09" kicker="Verification" title="Proof" sub="Reserves first: the company wallet's live USDG balance against what Barrow owes. Then every address the app knows, checked against the live chain. Every number is read live from Robinhood Chain, exactly as it came back." />
       <Reserves />
       <div className="chkbar">
         <dl className="figs">
@@ -108,7 +108,7 @@ export function ProofView() {
         </dl>
         <p className="chkbar-r"><span className="t-muted">{d?.checkedAt != null ? `Checked ${fmtAgo(d.checkedAt)}` : loading ? "Running…" : "Live check unavailable"}</span><button className="btn btn-primary btn-sm" onClick={reread} disabled={busy}>{busy ? "Reading chain…" : "Re-read all"}</button></p>
       </div>
-      {q.isError && <Offline what="API offline">The live check could not run. The rows below list the configured entries with their verification ids, marked as not checked.</Offline>}
+      {q.isError && <Offline what="Live check unavailable">The live check could not run. The rows below list every address with its verification id, marked as not checked.</Offline>}
 
       <Section n="1" title="Tokens" id="tok-h" aside={<span>ERC-20 · matched by address</span>}>
         <Rows head={["Decimals · code", "Check"]} loading={loading} n={6}>{tokRows.map((t) => (

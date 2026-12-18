@@ -208,6 +208,15 @@ export function registerAuthRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
+  /** Self-serve deletion: removes every chat line this wallet wrote. Call cards stay: they are ledger records. */
+  app.delete("/v1/me/messages", async (req, reply) => {
+    const s = requireSession(req, reply);
+    if (!s) return;
+    if (!dbReady()) throw new DbUnavailableError();
+    const r = await db().query("DELETE FROM messages WHERE address = $1 AND kind = 'chat'", [s.address]);
+    return { deleted: r.rowCount ?? 0 };
+  });
+
   app.post("/v1/me/handle", async (req, reply) => {
     const s = requireSession(req, reply);
     if (!s) return;

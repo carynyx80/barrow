@@ -15,7 +15,7 @@ export function Ticker() {
   return (
     <section className="quotes" aria-label="Index prices">
       <div className="wrap quotes-in">
-        <span className="quotes-k lbl">{isError ? "API offline" : isLoading ? "Reading" : "Index"}</span>
+        <span className="quotes-k lbl">{isError ? "Offline" : isLoading ? "Reading" : "Index"}</span>
         <ul className="quotes-l">
           {rows.map((r) => {
             const ch = r.ch === null ? null : Number(r.ch);

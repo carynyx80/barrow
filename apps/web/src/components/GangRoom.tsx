@@ -95,7 +95,7 @@ export function GangRoom({ id }: { id: string }) {
     return (
       <div className="wrap room-err">
         {nf ? <Empty title="This Gang doesn't exist." code="Not found" action={<Link className="btn btn-sm" href="/gangs">All Gangs</Link>}>It may have been removed, or the link is wrong.</Empty>
-          : <Offline what="API offline">This room loads from the Barrow API, which is unreachable right now. <button className="linkbtn" onClick={() => void q.refetch()}>Retry</button></Offline>}
+          : <Offline what="Room unavailable">This room can&apos;t be loaded right now. <button className="linkbtn" onClick={() => void q.refetch()}>Retry</button></Offline>}
       </div>
     );
   }

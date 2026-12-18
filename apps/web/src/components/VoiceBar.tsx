@@ -93,7 +93,7 @@ export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
       setSt({ k: "done", text: tx, res });
       audio.play(res.ok ? "chime" : "crackle");
     } catch (e) {
-      setSt({ k: "err", text: tx, msg: isOffline(e) ? "Voice parser offline. The API is unreachable." : (e as Error).message });
+      setSt({ k: "err", text: tx, msg: isOffline(e) ? "Voice orders are unavailable right now. Type the order instead." : (e as Error).message });
     }
   }, []);
 

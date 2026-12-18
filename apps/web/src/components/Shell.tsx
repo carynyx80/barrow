@@ -26,7 +26,7 @@ const typing = (t: EventTarget | null) => {
 export function Wire() {
   const { status } = useWs();
   const on = status === "open";
-  const txt = on ? "Wire open" : status === "off" ? "Wire not configured" : "Wire reconnecting";
+  const txt = on ? "Wire open" : status === "off" ? "Wire offline" : "Wire reconnecting";
   return <span className={`wire ${on ? "on" : ""}`} title={on ? "Realtime link to the floor is open" : txt}><i aria-hidden="true" />{txt}</span>;
 }
 
@@ -42,7 +42,7 @@ function SoundKey({ withLabel }: { withLabel?: boolean }) {
 function Block() {
   const h = useHealth();
   const b = h.data?.block;
-  return <span className="mast-blk" title="Latest Robinhood Chain block seen by the API">Robinhood Chain · block <span className="mono">{b ? fmtInt(b) : h.isError ? "offline" : "—"}</span></span>;
+  return <span className="mast-blk" title="Latest Robinhood Chain block">Robinhood Chain · block <span className="mono">{b ? fmtInt(b) : h.isError ? "offline" : "—"}</span></span>;
 }
 
 /** Free USDG once signed in. Links to the account desk. */
@@ -150,7 +150,6 @@ export function Shell({ children }: { children: ReactNode }) {
           <ul className="menu-sub">
             <li><Link href="/portfolio" onClick={() => setMenu(false)}>Portfolio · deposit &amp; withdraw</Link></li>
             <li><Link href="/settings" onClick={() => setMenu(false)}>Settings</Link></li>
-            <li><Link href="/admin" onClick={() => setMenu(false)}>Desk admin</Link></li>
           </ul>
           <div className="menu-f">
             <div className="menu-voice"><VoiceBar /></div>
@@ -190,7 +189,6 @@ export function Footer() {
           <ul>
             <li><Link href="/proof">Proof of reserves</Link></li>
             <li><Link href="/vault">House book</Link></li>
-            <li><Link href="/admin">Desk admin</Link></li>
             {brand.socials.github && (
               <li>
                 <a href={brand.socials.github} target="_blank" rel="noopener noreferrer" className="colo-gh" aria-label="Barrow on GitHub (opens in a new tab)">
