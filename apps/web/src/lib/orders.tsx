@@ -2,7 +2,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError, feeTotal, fillPrice, post, type CloseResult, type OrderBody, type OrderResult } from "./api";
 import { audio } from "./audio";
-import { fmtPrice } from "./format";
+import { fmtPrice, pair } from "./format";
 import { signedUsdg, usdg } from "./account";
 import { useToast } from "@/components/Toast";
 
@@ -38,7 +38,7 @@ export function usePlaceOrder() {
       const kind = b.kind === "copy" ? "COPY" : b.kind === "fade" ? "FADE" : b.spot ? "SPOT" : "OPEN";
       toast.push({
         tone: "fill", code: `FILL · ${kind}`,
-        title: <>{b.spot ? "BOUGHT" : b.side.toUpperCase()} {b.marketId}{!b.spot && <> · {b.leverage}×</>}</>,
+        title: <>{b.spot ? "BOUGHT" : b.side.toUpperCase()} {pair(b.marketId)}{!b.spot && <> · {b.leverage}×</>}</>,
         lines: [["Fill", fmtPrice(fillPrice(r.fill), { max: 4 }) || "at index"], ["Margin", `${usdg(r.position.margin)} USDG`], ["Fee", `${usdg(feeTotal(r.fee), 4)} USDG`], ...(r.call ? [["Call", "posted · 3:00 on the clock"] as [string, string]] : [])],
         foot: "Settled on Barrow's books at the index",
       });
@@ -60,7 +60,7 @@ export function useClosePosition() {
       const pnl = Number(r.pnl);
       toast.push({
         tone: pnl >= 0 ? "ok" : "bad", code: v.fraction && v.fraction < 1 ? `CLOSE · ${Math.round(v.fraction * 100)}%` : "CLOSE",
-        title: <>{v.label ?? r.position.marketId} · <span className={pnl >= 0 ? "t-ok" : "t-bad"}>{signedUsdg(r.pnl)} USDG</span></>,
+        title: <>{v.label ?? pair(r.position.marketId)} · <span className={pnl >= 0 ? "t-ok" : "t-bad"}>{signedUsdg(r.pnl)} USDG</span></>,
         lines: [...(r.exitPrice ? [["Exit fill", fmtPrice(r.exitPrice, { max: 4 })] as [string, string]] : []), ["Fee", `${usdg(r.fee, 4)} USDG`], ...(r.funding && Number(r.funding) !== 0 ? [["Funding", `${signedUsdg(r.funding, 4)} USDG`] as [string, string]] : []), ["Status", r.position.status]],
         foot: "Exit fill pegged to the index",
       });

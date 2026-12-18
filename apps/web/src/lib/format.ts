@@ -43,3 +43,6 @@ export function fmtAgo(t: number | string | null | undefined): string {
   return `${fmtAge((Date.now() - ms) / 1000)} ago`;
 }
 export const fmtInt = (n: number | null | undefined) => (n === null || n === undefined ? "" : n.toLocaleString("en-US"));
+
+/** Market id ("BTC-USD") as people read it ("BTC/USD"). Use for display only, never in URLs or API calls. */
+export const pair = (id: string | null | undefined): string => (id ?? "").replace(/-/g, "/");

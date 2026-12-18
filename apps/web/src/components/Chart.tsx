@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fmtPrice } from "@/lib/format";
+import { fmtPrice, pair } from "@/lib/format";
 import { roundsOf, useCandles } from "@/lib/candles";
 
 const hhmm = (t: number) => {
@@ -74,7 +74,7 @@ export function IndexChart({ marketId, hasFeed, live }: { marketId: string; hasF
 
   const h = geo && hover !== null ? { t: hover, ...held(hover) } : null;
   const last = rounds.length ? rounds[rounds.length - 1] : null;
-  const summary = geo && last ? `${marketId} index, ${rounds.length} stored rounds from ${hhmm(rounds[0][0])} to ${hhmm(last[0])} UTC, low ${fmtPrice(Math.min(...rounds.map((r) => r[1])))}, high ${fmtPrice(Math.max(...rounds.map((r) => r[1])))}, last ${fmtPrice(last[1])}` : "";
+  const summary = geo && last ? `${pair(marketId)} index, ${rounds.length} stored rounds from ${hhmm(rounds[0][0])} to ${hhmm(last[0])} UTC, low ${fmtPrice(Math.min(...rounds.map((r) => r[1])))}, high ${fmtPrice(Math.max(...rounds.map((r) => r[1])))}, last ${fmtPrice(last[1])}` : "";
 
   return (
     <figure className="chart">

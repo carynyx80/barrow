@@ -119,7 +119,7 @@ export function AgentsView() {
           <ol className="steps">
             <li>Create a trade-only key. It is shown once: copy it somewhere safe.</li>
             <li>In an MCP client that supports <b>Streamable HTTP</b>, add a remote server with the endpoint above and the header <code className="mono">Authorization: Bearer &lt;key&gt;</code>.</li>
-            <li>Read tools work without a key. Write tools use the key and stay inside its limits, e.g. “open a 3× long on BTC-USD with $50”.</li>
+            <li>Read tools work without a key. Write tools use the key and stay inside its limits, e.g. “open a 3× long on BTC with $50”.</li>
           </ol>
           <ToolList title="Read tools" rows={READ_TOOLS} lit={!!mcp} note={mcp ? "no key needed" : "unavailable"} />
           <ToolList title="Write tools" rows={WRITE_TOOLS} lit={!!mcp} note={mcp ? "need a Bearer key" : "unavailable"} />

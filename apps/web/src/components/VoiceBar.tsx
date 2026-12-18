@@ -1,4 +1,5 @@
 "use client";
+import { pair } from "@/lib/format";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { post, isOffline, type VoiceResult, type VoiceTicket } from "@/lib/api";
@@ -37,12 +38,12 @@ function VoiceTicketView({ t, transcript, onDone }: { t: VoiceTicket; transcript
   const lev = m ? params.leverage[m.kind] : null;
   const warns: string[] = [];
   if (perp && !m) warns.push("No market heard. Say one, e.g. \u201cBTC\u201d.");
-  if (perp && m?.launch === "gated") warns.push(`${m.id} is gated: no verified price feed yet.`);
+  if (perp && m?.launch === "gated") warns.push(`${pair(m.id)} is gated: no verified price feed yet.`);
   if (perp && lev && t.leverage && t.leverage > lev.base) warns.push(`${t.leverage}\u00d7 is above the ${lev.base}\u00d7 cap for ${m!.kind.toLowerCase()} markets; the ticket clamps it to ${lev.base}\u00d7.`);
   if (perp && !t.sizeUsd) warns.push("No amount heard. Set margin on the ticket.");
   const sizeLabel = perp ? "Margin" : t.action === "buy" || t.action === "sell" ? "Spend" : t.action === "copy" || t.action === "fade" ? "Copy size" : "Amount";
   const rows: [string, string][] = [["Action", ACTION_LABEL[t.action]]];
-  if (t.marketId) rows.push(["Market", t.marketId]);
+  if (t.marketId) rows.push(["Market", pair(t.marketId)]);
   if (t.side && !perp) rows.push(["Side", t.side]);
   if (perp) rows.push(["Leverage", t.leverage ? `${t.leverage}\u00d7` : "not said (1\u00d7)"]);
   if (t.sizeUsd) rows.push([sizeLabel, `$${t.sizeUsd.toLocaleString("en-US")} USDG`]);
@@ -53,7 +54,7 @@ function VoiceTicketView({ t, transcript, onDone }: { t: VoiceTicket; transcript
     const qs = new URLSearchParams({ side: t.action, from: "voice" });
     if (t.leverage) qs.set("lev", String(t.leverage));
     if (t.sizeUsd) qs.set("margin", String(t.sizeUsd));
-    next = <Link className="btn btn-primary btn-sm" href={`/trade/${m.id}?${qs}`} onClick={onDone}>Review on the {m.id} ticket</Link>;
+    next = <Link className="btn btn-primary btn-sm" href={`/trade/${m.id}?${qs}`} onClick={onDone}>Review on the {pair(m.id)} ticket</Link>;
   } else if (t.action === "buy" || t.action === "sell") {
     next = <Link className="btn btn-primary btn-sm" href="/spot" onClick={onDone}>Review on the spot ticket</Link>;
   } else if (t.action === "copy" || t.action === "fade") {

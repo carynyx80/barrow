@@ -5,7 +5,7 @@ import type { Position } from "@/lib/api";
 import { signedUsdg, usdg, usePositions } from "@/lib/account";
 import { useMarkets } from "@/lib/data";
 import { useAddMargin, useClosePosition, orderError } from "@/lib/orders";
-import { fmtAgo, fmtPrice } from "@/lib/format";
+import { fmtAgo, fmtPrice, pair } from "@/lib/format";
 import { SignInKey } from "./SignInKey";
 import { Skel } from "./ui";
 
@@ -18,7 +18,7 @@ function Row({ p, index }: { p: Position; index: string | null }) {
   const [amt, setAmt] = useState("");
   const pnl = p.pnl === null ? null : Number(p.pnl);
   const err = close.error ? orderError(close.error) : margin.error ? orderError(margin.error) : null;
-  const label = `${p.side.toUpperCase()} ${p.marketId}`;
+  const label = `${p.side.toUpperCase()} ${pair(p.marketId)}`;
   return (
     <>
       <tr className={`pos-r ${p.side === "long" ? "pos-l" : "pos-s"}`}>
@@ -75,7 +75,7 @@ export function OpenPositions({ marketId, spot }: { marketId?: string; spot?: bo
           {!q.signedIn ? <tr><td colSpan={9} className="tnone">Sign in to see your positions. <SignInKey inline /></td></tr>
             : q.isLoading ? <tr><td colSpan={9}><Skel w="100%" h={14} /></td></tr>
             : q.isError ? <tr><td colSpan={9} className="tnone">Positions can't be loaded right now.</td></tr>
-            : rows.length === 0 ? <tr><td colSpan={9} className="tnone">No open {marketId ? `${marketId} ` : ""}{spot ? "spot holdings" : "positions"}.</td></tr>
+            : rows.length === 0 ? <tr><td colSpan={9} className="tnone">No open {marketId ? `${pair(marketId)} ` : ""}{spot ? "spot holdings" : "positions"}.</td></tr>
             : rows.map((p) => <Row key={p.id} p={p} index={idx(p.marketId)} />)}
         </tbody>
       </table>
@@ -100,7 +100,7 @@ export function ClosedPositions() {
               const r = Number(p.realizedPnl);
               return (
                 <tr key={p.id}>
-                  <td data-label="Market"><b>{p.marketId}</b> <span className="pos-k">{kindTag(p)}</span></td>
+                  <td data-label="Market"><b>{pair(p.marketId)}</b> <span className="pos-k">{kindTag(p)}</span></td>
                   <td data-label="Side" className={`mono ${p.side === "long" ? "t-ok" : "t-bad"}`}>{p.side === "long" ? "▲ Long" : "▼ Short"} <span className="t-muted">{p.leverage}×</span></td>
                   <td data-label="Notional" className="r mono">{usdg(p.notional)}</td>
                   <td data-label="Entry" className="r mono">{fmtPrice(p.entry, { max: 4 })}</td>

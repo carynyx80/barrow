@@ -4,7 +4,7 @@ import { params } from "@squawk/config";
 import { isCompany, usdg, useAdminOverview, useCompanyWallet, useReserves } from "@/lib/account";
 import { useSignedIn } from "@/lib/auth";
 import { explorerAddr } from "@/lib/runtime";
-import { fmtAgo, fmtInt, short } from "@/lib/format";
+import { fmtAgo, fmtInt, short, pair } from "@/lib/format";
 import { Spec, SpecSheet } from "./hw";
 import { Custodial, Offline, PageHead, Section, Skel } from "./ui";
 
@@ -83,7 +83,7 @@ export function HouseView() {
                 const L = Number(o.long), S = Number(o.short);
                 return (
                   <li key={o.marketId}>
-                    <b className="mono">{o.marketId}</b>
+                    <b className="mono">{pair(o.marketId)}</b>
                     <span className="oi-bar" aria-hidden="true"><i className="oi-s" style={{ width: `${(S / oiMax(o.marketId)) * 50}%` }} /><i className="oi-mid" /><i className="oi-l" style={{ width: `${(L / oiMax(o.marketId)) * 50}%` }} /></span>
                     <span className="mono t-bad">S {o.short}</span><span className="mono t-ok">L {o.long}</span>
                   </li>

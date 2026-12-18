@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { markets as cfg, feedById, marketById } from "@squawk/config";
 import { useMarkets } from "@/lib/data";
-import { fmtAge, fmtPrice } from "@/lib/format";
+import { fmtAge, fmtPrice, pair } from "@/lib/format";
 import { useCandles, roundsOf } from "@/lib/candles";
 import { usdg, useReserves } from "@/lib/account";
 import type { Market } from "@/lib/api";
@@ -22,7 +22,7 @@ function IndexItem({ id, m, loading, err, size }: { id: string; m?: Market; load
   return (
     <div className={`idx idx-${size}`}>
       <p className="idx-k"><span className="kicker">{c.label}</span><span className="idx-src">{feed ? `Chainlink ${feed.description}` : "No verified feed"}</span></p>
-      <Link href={`/trade/${id}`} className="idx-px" aria-label={`${id} index ${m?.index ? fmtPrice(m.index) : "unavailable"}. Open the ${id} ticket`}>
+      <Link href={`/trade/${id}`} className="idx-px" aria-label={`${pair(id)} index ${m?.index ? fmtPrice(m.index) : "unavailable"}. Open the ${pair(id)} ticket`}>
         {loading ? <Skel w={size === "xl" ? 300 : 180} h={size === "xl" ? 64 : 40} /> : m?.index ? <BigNum value={m.index} /> : <span className="bignum bignum-none">{err ? "Offline" : "No read"}</span>}
       </Link>
       <p className="idx-meta">

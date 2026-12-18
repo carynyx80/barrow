@@ -6,7 +6,7 @@ import { feedById, marketById, markets as cfgMarkets, params } from "@squawk/con
 import { post, isOffline, type Market, type PanelResult } from "@/lib/api";
 import { useMarkets } from "@/lib/data";
 import { feeBpsFor, quote, type Side, type TicketQuote } from "@/lib/perps";
-import { fmtPrice, fmtUsd } from "@/lib/format";
+import { fmtPrice, fmtUsd, pair } from "@/lib/format";
 import { audio } from "@/lib/audio";
 import { IndexChart } from "./Chart";
 import { BigNum, Change, FeedAge, Spec, SpecSheet, StateTag } from "./hw";
@@ -53,7 +53,7 @@ export function TradeView({ marketId }: { marketId: string }) {
     return (
       <div className="wrap nf">
         <p className="kicker">Not listed</p>
-        <h1 className="head-t">No market called {marketId}</h1>
+        <h1 className="head-t">No market called {pair(marketId)}</h1>
         <p className="lead-dek">Barrow lists markets only when a verified price feed exists.</p>
         <Link className="btn btn-primary" href="/trade/BTC-USD">Go to BTC/USD</Link>
       </div>
@@ -108,13 +108,13 @@ export function TradeView({ marketId }: { marketId: string }) {
             <RiskColumn q={q} margin={marginN} base={cfg.base} side={side} index={index} />
             <ConsensusPanel marketId={cfg.id} side={side} leverage={leverage} sizeUsd={q?.notional ?? 0} />
           </div>
-          <Section n="5" title="Your positions" id="pos-h" aside={<span>{cfg.id} · isolated</span>}>
+          <Section n="5" title="Your positions" id="pos-h" aside={<span>{pair(cfg.id)} · isolated</span>}>
             <OpenPositions marketId={cfg.id} spot={false} />
           </Section>
         </div>
 
         <aside className="ticket" id="ticket" aria-labelledby="ticket-h">
-          <div className="ticket-h"><h2 id="ticket-h">Order form</h2><span className="mono">{cfg.id} · isolated margin</span></div>
+          <div className="ticket-h"><h2 id="ticket-h">Order form</h2><span className="mono">{pair(cfg.id)} · isolated margin</span></div>
           <fieldset className="tf">
             <legend className="tf-n"><span>1</span>Side</legend>
             <div className="side2">
@@ -298,7 +298,7 @@ export function Submit({ marketId, side, margin, leverage, state, rejected, spot
         : blocked ? <button className="btn btn-onbrand btn-block btn-lg" disabled>{blocked}</button>
         : (
           <button className={`btn btn-onbrand btn-block btn-lg key-fire ${spot || side === "long" ? "fire-l" : "fire-s"}`} disabled={!can} onClick={submit}>
-            {order.isPending ? "Sending to the book…" : lacking ? "Not enough free balance" : spot ? `Buy ${marketId.split("-")[0]} · $${margin || "0"}` : `${side === "long" ? "Long" : "Short"} ${marketId} · ${leverage}×`}
+            {order.isPending ? "Sending to the book…" : lacking ? "Not enough free balance" : spot ? `Buy ${marketId.split("-")[0]} · $${margin || "0"}` : `${side === "long" ? "Long" : "Short"} ${pair(marketId)} · ${leverage}×`}
           </button>
         )}
       {order.error && <p className="note bad" role="alert">{orderError(order.error)}</p>}
