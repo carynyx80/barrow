@@ -3,13 +3,13 @@
 'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /home/user/squawk/contracts)
 
 Detector: arbitrary-send-erc20
-SquawkRouter.unlockCallback(bytes) (src/spot/SquawkRouter.sol#165-195) uses arbitrary from in transferFrom: Currency.unwrap(cin).safeTransferFrom(payer,address(poolManager),paidIn) (src/spot/SquawkRouter.sol#191)
+BarrowRouter.unlockCallback(bytes) (src/spot/BarrowRouter.sol#165-195) uses arbitrary from in transferFrom: Currency.unwrap(cin).safeTransferFrom(payer,address(poolManager),paidIn) (src/spot/BarrowRouter.sol#191)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#arbitrary-from-in-transferfrom
 
 Detector: uninitialized-state
-SquawkSessionManager._openPositions (src/agents/SquawkSessionManager.sol#59) is never initialized. It is used in:
-	- SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161)
-	- SquawkSessionManager._track(bytes32,uint256,uint256) (src/agents/SquawkSessionManager.sol#198-214)
+BarrowSessionManager._openPositions (src/agents/BarrowSessionManager.sol#59) is never initialized. It is used in:
+	- BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161)
+	- BarrowSessionManager._track(bytes32,uint256,uint256) (src/agents/BarrowSessionManager.sol#198-214)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-state-variables
 
 Detector: divide-before-multiply
@@ -19,501 +19,501 @@ VammMath.fundingRate(uint256,uint256,int256,uint256,uint256) (src/perps/VammMath
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
 
 Detector: incorrect-equality
-SquawkFeeRouter.releaseCaller(bytes32,address) (src/core/SquawkFeeRouter.sol#230-245) uses a dangerous strict equality:
-	- pc.amount == 0 (src/core/SquawkFeeRouter.sol#232)
+BarrowFeeRouter.releaseCaller(bytes32,address) (src/core/BarrowFeeRouter.sol#230-245) uses a dangerous strict equality:
+	- pc.amount == 0 (src/core/BarrowFeeRouter.sol#232)
 SequencerHeartbeat.beat() (src/perps/SequencerHeartbeat.sol#25-34) uses a dangerous strict equality:
 	- last == block.timestamp (src/perps/SequencerHeartbeat.sol#27)
-SquawkPerps._decrease(uint256,uint256) (src/perps/SquawkPerps.sol#351-401) uses a dangerous strict equality:
-	- sz == 0 || sz > pos.size (src/perps/SquawkPerps.sol#354)
-SquawkPerps._decrease(uint256,uint256) (src/perps/SquawkPerps.sol#351-401) uses a dangerous strict equality:
-	- m.state == SquawkRegistry.MarketState.HALTED (src/perps/SquawkPerps.sol#356)
-SquawkPerps._decrease(uint256,uint256) (src/perps/SquawkPerps.sol#351-401) uses a dangerous strict equality:
-	- full = sz == pos.size (src/perps/SquawkPerps.sol#362)
-SquawkPerps._payFee(uint8,uint256,bytes32,bool) (src/perps/SquawkPerps.sol#423-427) uses a dangerous strict equality:
-	- amountUsdg == 0 (src/perps/SquawkPerps.sol#424)
-SquawkPerps.isLiquidatable(uint256) (src/perps/SquawkPerps.sol#213-223) uses a dangerous strict equality:
-	- pos.size == 0 (src/perps/SquawkPerps.sol#215)
-SquawkPerps.liquidate(uint256) (src/perps/SquawkPerps.sol#439-473) uses a dangerous strict equality:
-	- pos.size == 0 (src/perps/SquawkPerps.sol#441)
-SquawkPerps.unrealisedPnl(uint256) (src/perps/SquawkPerps.sol#202-211) uses a dangerous strict equality:
-	- pos.size == 0 (src/perps/SquawkPerps.sol#204)
-SquawkVault.claim(address) (src/perps/SquawkVault.sol#148-161) uses a dangerous strict equality:
-	- r.shares == 0 (src/perps/SquawkVault.sol#150)
-SquawkVault.deposit(uint256,address) (src/perps/SquawkVault.sol#125-135) uses a dangerous strict equality:
-	- shares == 0 (src/perps/SquawkVault.sol#129)
+BarrowPerps._decrease(uint256,uint256) (src/perps/BarrowPerps.sol#351-401) uses a dangerous strict equality:
+	- sz == 0 || sz > pos.size (src/perps/BarrowPerps.sol#354)
+BarrowPerps._decrease(uint256,uint256) (src/perps/BarrowPerps.sol#351-401) uses a dangerous strict equality:
+	- m.state == BarrowRegistry.MarketState.HALTED (src/perps/BarrowPerps.sol#356)
+BarrowPerps._decrease(uint256,uint256) (src/perps/BarrowPerps.sol#351-401) uses a dangerous strict equality:
+	- full = sz == pos.size (src/perps/BarrowPerps.sol#362)
+BarrowPerps._payFee(uint8,uint256,bytes32,bool) (src/perps/BarrowPerps.sol#423-427) uses a dangerous strict equality:
+	- amountUsdg == 0 (src/perps/BarrowPerps.sol#424)
+BarrowPerps.isLiquidatable(uint256) (src/perps/BarrowPerps.sol#213-223) uses a dangerous strict equality:
+	- pos.size == 0 (src/perps/BarrowPerps.sol#215)
+BarrowPerps.liquidate(uint256) (src/perps/BarrowPerps.sol#439-473) uses a dangerous strict equality:
+	- pos.size == 0 (src/perps/BarrowPerps.sol#441)
+BarrowPerps.unrealisedPnl(uint256) (src/perps/BarrowPerps.sol#202-211) uses a dangerous strict equality:
+	- pos.size == 0 (src/perps/BarrowPerps.sol#204)
+BarrowVault.claim(address) (src/perps/BarrowVault.sol#148-161) uses a dangerous strict equality:
+	- r.shares == 0 (src/perps/BarrowVault.sol#150)
+BarrowVault.deposit(uint256,address) (src/perps/BarrowVault.sol#125-135) uses a dangerous strict equality:
+	- shares == 0 (src/perps/BarrowVault.sol#129)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
 
 Detector: reentrancy-no-eth
-Reentrancy in SquawkSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256) (src/agents/SquawkSessionManager.sol#269-287):
+Reentrancy in BarrowSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256) (src/agents/BarrowSessionManager.sol#269-287):
 	External calls:
-	- id = SquawkAccount(account).copyPerp(callId,isFade,sizeUsd,marginUsdg,limitPrice) (src/agents/SquawkSessionManager.sol#284)
+	- id = BarrowAccount(account).copyPerp(callId,isFade,sizeUsd,marginUsdg,limitPrice) (src/agents/BarrowSessionManager.sol#284)
 	State variables written after the call(s):
-	- _track(sid,id,marginUsdg) (src/agents/SquawkSessionManager.sol#285)
-		- realisedLossUsd[sid][block.timestamp / 86400] += fee * 1e12 (src/agents/SquawkSessionManager.sol#213)
-	SquawkSessionManager.realisedLossUsd (src/agents/SquawkSessionManager.sol#58) can be used in cross function reentrancies:
-	- SquawkSessionManager._recordClose(bytes32,SquawkPerps.CloseResult) (src/agents/SquawkSessionManager.sol#216-219)
-	- SquawkSessionManager._track(bytes32,uint256,uint256) (src/agents/SquawkSessionManager.sol#198-214)
-	- SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161)
-	- SquawkSessionManager.realisedLossUsd (src/agents/SquawkSessionManager.sol#58)
-Reentrancy in SquawkPerps.addMargin(uint256,uint256) (src/perps/SquawkPerps.sol#334-340):
+	- _track(sid,id,marginUsdg) (src/agents/BarrowSessionManager.sol#285)
+		- realisedLossUsd[sid][block.timestamp / 86400] += fee * 1e12 (src/agents/BarrowSessionManager.sol#213)
+	BarrowSessionManager.realisedLossUsd (src/agents/BarrowSessionManager.sol#58) can be used in cross function reentrancies:
+	- BarrowSessionManager._recordClose(bytes32,BarrowPerps.CloseResult) (src/agents/BarrowSessionManager.sol#216-219)
+	- BarrowSessionManager._track(bytes32,uint256,uint256) (src/agents/BarrowSessionManager.sol#198-214)
+	- BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161)
+	- BarrowSessionManager.realisedLossUsd (src/agents/BarrowSessionManager.sol#58)
+Reentrancy in BarrowPerps.addMargin(uint256,uint256) (src/perps/BarrowPerps.sol#334-340):
 	External calls:
-	- usdg.safeTransferFrom(msg.sender,address(this),amountUsdg) (src/perps/SquawkPerps.sol#337)
+	- usdg.safeTransferFrom(msg.sender,address(this),amountUsdg) (src/perps/BarrowPerps.sol#337)
 	State variables written after the call(s):
-	- pos.marginUsdg += amountUsdg (src/perps/SquawkPerps.sol#338)
-	SquawkPerps._positions (src/perps/SquawkPerps.sol#89) can be used in cross function reentrancies:
-	- SquawkPerps._decrease(uint256,uint256) (src/perps/SquawkPerps.sol#351-401)
-	- SquawkPerps.addMargin(uint256,uint256) (src/perps/SquawkPerps.sol#334-340)
-	- SquawkPerps.close(uint256) (src/perps/SquawkPerps.sol#343-345)
-	- SquawkPerps.isLiquidatable(uint256) (src/perps/SquawkPerps.sol#213-223)
-	- SquawkPerps.liquidate(uint256) (src/perps/SquawkPerps.sol#439-473)
-	- SquawkPerps.open(SquawkPerps.OpenParams) (src/perps/SquawkPerps.sol#261-332)
-	- SquawkPerps.position(uint256) (src/perps/SquawkPerps.sol#183-185)
-	- SquawkPerps.positionOwner(uint256) (src/perps/SquawkPerps.sol#187-189)
-	- SquawkPerps.unrealisedPnl(uint256) (src/perps/SquawkPerps.sol#202-211)
-Reentrancy in SquawkVault.deposit(uint256,address) (src/perps/SquawkVault.sol#125-135):
+	- pos.marginUsdg += amountUsdg (src/perps/BarrowPerps.sol#338)
+	BarrowPerps._positions (src/perps/BarrowPerps.sol#89) can be used in cross function reentrancies:
+	- BarrowPerps._decrease(uint256,uint256) (src/perps/BarrowPerps.sol#351-401)
+	- BarrowPerps.addMargin(uint256,uint256) (src/perps/BarrowPerps.sol#334-340)
+	- BarrowPerps.close(uint256) (src/perps/BarrowPerps.sol#343-345)
+	- BarrowPerps.isLiquidatable(uint256) (src/perps/BarrowPerps.sol#213-223)
+	- BarrowPerps.liquidate(uint256) (src/perps/BarrowPerps.sol#439-473)
+	- BarrowPerps.open(BarrowPerps.OpenParams) (src/perps/BarrowPerps.sol#261-332)
+	- BarrowPerps.position(uint256) (src/perps/BarrowPerps.sol#183-185)
+	- BarrowPerps.positionOwner(uint256) (src/perps/BarrowPerps.sol#187-189)
+	- BarrowPerps.unrealisedPnl(uint256) (src/perps/BarrowPerps.sol#202-211)
+Reentrancy in BarrowVault.deposit(uint256,address) (src/perps/BarrowVault.sol#125-135):
 	External calls:
-	- asset.safeTransferFrom(msg.sender,address(this),assets) (src/perps/SquawkVault.sol#130)
+	- asset.safeTransferFrom(msg.sender,address(this),assets) (src/perps/BarrowVault.sol#130)
 	State variables written after the call(s):
-	- totalSupply += shares (src/perps/SquawkVault.sol#131)
-	SquawkVault.totalSupply (src/perps/SquawkVault.sol#27) can be used in cross function reentrancies:
-	- SquawkVault.claim(address) (src/perps/SquawkVault.sol#148-161)
-	- SquawkVault.convertToAssets(uint256) (src/perps/SquawkVault.sol#120-122)
-	- SquawkVault.convertToShares(uint256) (src/perps/SquawkVault.sol#116-118)
-	- SquawkVault.deposit(uint256,address) (src/perps/SquawkVault.sol#125-135)
-	- SquawkVault.totalSupply (src/perps/SquawkVault.sol#27)
-Reentrancy in SquawkPerps.liquidate(uint256) (src/perps/SquawkPerps.sol#439-473):
+	- totalSupply += shares (src/perps/BarrowVault.sol#131)
+	BarrowVault.totalSupply (src/perps/BarrowVault.sol#27) can be used in cross function reentrancies:
+	- BarrowVault.claim(address) (src/perps/BarrowVault.sol#148-161)
+	- BarrowVault.convertToAssets(uint256) (src/perps/BarrowVault.sol#120-122)
+	- BarrowVault.convertToShares(uint256) (src/perps/BarrowVault.sol#116-118)
+	- BarrowVault.deposit(uint256,address) (src/perps/BarrowVault.sol#125-135)
+	- BarrowVault.totalSupply (src/perps/BarrowVault.sol#27)
+Reentrancy in BarrowPerps.liquidate(uint256) (src/perps/BarrowPerps.sol#439-473):
 	External calls:
-	- heartbeat.beat() (src/perps/SquawkPerps.sol#443)
-	- vault.release(pos.reservedUsdg) (src/perps/SquawkPerps.sol#467)
+	- heartbeat.beat() (src/perps/BarrowPerps.sol#443)
+	- vault.release(pos.reservedUsdg) (src/perps/BarrowPerps.sol#467)
 	State variables written after the call(s):
-	- delete _positions[id] (src/perps/SquawkPerps.sol#468)
-	SquawkPerps._positions (src/perps/SquawkPerps.sol#89) can be used in cross function reentrancies:
-	- SquawkPerps._decrease(uint256,uint256) (src/perps/SquawkPerps.sol#351-401)
-	- SquawkPerps.addMargin(uint256,uint256) (src/perps/SquawkPerps.sol#334-340)
-	- SquawkPerps.close(uint256) (src/perps/SquawkPerps.sol#343-345)
-	- SquawkPerps.isLiquidatable(uint256) (src/perps/SquawkPerps.sol#213-223)
-	- SquawkPerps.liquidate(uint256) (src/perps/SquawkPerps.sol#439-473)
-	- SquawkPerps.open(SquawkPerps.OpenParams) (src/perps/SquawkPerps.sol#261-332)
-	- SquawkPerps.position(uint256) (src/perps/SquawkPerps.sol#183-185)
-	- SquawkPerps.positionOwner(uint256) (src/perps/SquawkPerps.sol#187-189)
-	- SquawkPerps.unrealisedPnl(uint256) (src/perps/SquawkPerps.sol#202-211)
-Reentrancy in SquawkSessionManager.openPerp(address,SquawkPerps.OpenParams) (src/agents/SquawkSessionManager.sol#222-232):
+	- delete _positions[id] (src/perps/BarrowPerps.sol#468)
+	BarrowPerps._positions (src/perps/BarrowPerps.sol#89) can be used in cross function reentrancies:
+	- BarrowPerps._decrease(uint256,uint256) (src/perps/BarrowPerps.sol#351-401)
+	- BarrowPerps.addMargin(uint256,uint256) (src/perps/BarrowPerps.sol#334-340)
+	- BarrowPerps.close(uint256) (src/perps/BarrowPerps.sol#343-345)
+	- BarrowPerps.isLiquidatable(uint256) (src/perps/BarrowPerps.sol#213-223)
+	- BarrowPerps.liquidate(uint256) (src/perps/BarrowPerps.sol#439-473)
+	- BarrowPerps.open(BarrowPerps.OpenParams) (src/perps/BarrowPerps.sol#261-332)
+	- BarrowPerps.position(uint256) (src/perps/BarrowPerps.sol#183-185)
+	- BarrowPerps.positionOwner(uint256) (src/perps/BarrowPerps.sol#187-189)
+	- BarrowPerps.unrealisedPnl(uint256) (src/perps/BarrowPerps.sol#202-211)
+Reentrancy in BarrowSessionManager.openPerp(address,BarrowPerps.OpenParams) (src/agents/BarrowSessionManager.sol#222-232):
 	External calls:
-	- (id,None) = SquawkAccount(account).perpOpen(o,false,bytes32(0)) (src/agents/SquawkSessionManager.sol#229)
+	- (id,None) = BarrowAccount(account).perpOpen(o,false,bytes32(0)) (src/agents/BarrowSessionManager.sol#229)
 	State variables written after the call(s):
-	- _track(sid,id,o.marginUsdg) (src/agents/SquawkSessionManager.sol#230)
-		- realisedLossUsd[sid][block.timestamp / 86400] += fee * 1e12 (src/agents/SquawkSessionManager.sol#213)
-	SquawkSessionManager.realisedLossUsd (src/agents/SquawkSessionManager.sol#58) can be used in cross function reentrancies:
-	- SquawkSessionManager._recordClose(bytes32,SquawkPerps.CloseResult) (src/agents/SquawkSessionManager.sol#216-219)
-	- SquawkSessionManager._track(bytes32,uint256,uint256) (src/agents/SquawkSessionManager.sol#198-214)
-	- SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161)
-	- SquawkSessionManager.realisedLossUsd (src/agents/SquawkSessionManager.sol#58)
+	- _track(sid,id,o.marginUsdg) (src/agents/BarrowSessionManager.sol#230)
+		- realisedLossUsd[sid][block.timestamp / 86400] += fee * 1e12 (src/agents/BarrowSessionManager.sol#213)
+	BarrowSessionManager.realisedLossUsd (src/agents/BarrowSessionManager.sol#58) can be used in cross function reentrancies:
+	- BarrowSessionManager._recordClose(bytes32,BarrowPerps.CloseResult) (src/agents/BarrowSessionManager.sol#216-219)
+	- BarrowSessionManager._track(bytes32,uint256,uint256) (src/agents/BarrowSessionManager.sol#198-214)
+	- BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161)
+	- BarrowSessionManager.realisedLossUsd (src/agents/BarrowSessionManager.sol#58)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
 
 Detector: uninitialized-local
-SquawkFeeRouter.queueSplits(uint8,uint16[7]).sum (src/core/SquawkFeeRouter.sol#104) is a local variable never initialized
-SquawkRouter.unlockCallback(bytes).paidIn (src/spot/SquawkRouter.sol#170) is a local variable never initialized
-SquawkFeeRouter.credit(uint8,address,uint256,bytes32,bool).distributed (src/core/SquawkFeeRouter.sol#165) is a local variable never initialized
-SquawkPerps.open(SquawkPerps.OpenParams).copyFeeUsdg (src/perps/SquawkPerps.sol#289) is a local variable never initialized
-SquawkRouter.swap(SwapRequest).copyFee (src/spot/SquawkRouter.sol#129) is a local variable never initialized
+BarrowFeeRouter.queueSplits(uint8,uint16[7]).sum (src/core/BarrowFeeRouter.sol#104) is a local variable never initialized
+BarrowRouter.unlockCallback(bytes).paidIn (src/spot/BarrowRouter.sol#170) is a local variable never initialized
+BarrowFeeRouter.credit(uint8,address,uint256,bytes32,bool).distributed (src/core/BarrowFeeRouter.sol#165) is a local variable never initialized
+BarrowPerps.open(BarrowPerps.OpenParams).copyFeeUsdg (src/perps/BarrowPerps.sol#289) is a local variable never initialized
+BarrowRouter.swap(SwapRequest).copyFee (src/spot/BarrowRouter.sol#129) is a local variable never initialized
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
 
 Detector: unused-return
-SquawkSessionManager._perpChecks(SquawkSessionManager.Session,bytes32,bool,uint256,uint256) (src/agents/SquawkSessionManager.sol#187-196) ignores return value by (None,None,premiumBps,None) = perps.quoteOpen(market,isLong,sizeUsd) (src/agents/SquawkSessionManager.sol#194)
-SquawkSessionManager.openPerp(address,SquawkPerps.OpenParams) (src/agents/SquawkSessionManager.sol#222-232) ignores return value by (id,None) = SquawkAccount(account).perpOpen(o,false,bytes32(0)) (src/agents/SquawkSessionManager.sol#229)
-SquawkSessionManager.swap(address,SwapRequest) (src/agents/SquawkSessionManager.sol#290-304) ignores return value by (px,None) = oracle.price(t.feed,t.maxAgeSec) (src/agents/SquawkSessionManager.sol#298)
-SquawkSessionManager.swap(address,SwapRequest) (src/agents/SquawkSessionManager.sol#290-304) ignores return value by (out,None) = SquawkAccount(account).swap(r,false) (src/agents/SquawkSessionManager.sol#302)
-SquawkAccount._usdValue(address,uint256) (src/core/SquawkAccount.sol#134-139) ignores return value by (px,None) = oracle.price(t.feed,t.maxAgeSec) (src/core/SquawkAccount.sol#137)
-SquawkOracle.price(address,uint256) (src/perps/SquawkOracle.sol#17-27) ignores return value by (roundId,answer,None,upd,answeredInRound) = IAggregatorV3(feed).latestRoundData() (src/perps/SquawkOracle.sol#18)
-SquawkPerps.unrealisedPnl(uint256) (src/perps/SquawkPerps.sol#202-211) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/SquawkPerps.sol#206)
-SquawkPerps.isLiquidatable(uint256) (src/perps/SquawkPerps.sol#213-223) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/SquawkPerps.sol#217)
-SquawkPerps.quoteOpen(bytes32,bool,uint256) (src/perps/SquawkPerps.sol#226-239) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeOpenSec) (src/perps/SquawkPerps.sol#232)
-SquawkPerps.quoteOpen(bytes32,bool,uint256) (src/perps/SquawkPerps.sol#226-239) ignores return value by (None,fill) = VammMath.quote(p,m.params.depthUsd,s,delta) (src/perps/SquawkPerps.sol#238)
-SquawkPerps.pokeFunding(bytes32) (src/perps/SquawkPerps.sol#242-247) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/SquawkPerps.sol#245)
-SquawkPerps.open(SquawkPerps.OpenParams) (src/perps/SquawkPerps.sol#261-332) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeOpenSec) (src/perps/SquawkPerps.sol#267)
-SquawkPerps._decrease(uint256,uint256) (src/perps/SquawkPerps.sol#351-401) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/SquawkPerps.sol#358)
-SquawkPerps._checkUsdgPeg() (src/perps/SquawkPerps.sol#429-435) ignores return value by (px,None) = oracle.price(t.feed,t.maxAgeSec) (src/perps/SquawkPerps.sol#432)
-SquawkPerps.liquidate(uint256) (src/perps/SquawkPerps.sol#439-473) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/SquawkPerps.sol#445)
-SquawkHook.beforeInitialize(address,PoolKey,uint160) (src/spot/SquawkHook.sol#99-103) ignores return value by (allowed,None) = registry.pools(key.toId()) (src/spot/SquawkHook.sol#100)
-SquawkRouter._oracleCheck(address,address,uint256,uint256,uint16) (src/spot/SquawkRouter.sol#154-163) ignores return value by (pIn,None) = oracle.price(a.feed,a.maxAgeSec) (src/spot/SquawkRouter.sol#158)
-SquawkRouter._oracleCheck(address,address,uint256,uint256,uint16) (src/spot/SquawkRouter.sol#154-163) ignores return value by (pOut,None) = oracle.price(b.feed,b.maxAgeSec) (src/spot/SquawkRouter.sol#159)
-SquawkRouter.unlockCallback(bytes) (src/spot/SquawkRouter.sol#165-195) ignores return value by poolManager.settle() (src/spot/SquawkRouter.sol#192)
+BarrowSessionManager._perpChecks(BarrowSessionManager.Session,bytes32,bool,uint256,uint256) (src/agents/BarrowSessionManager.sol#187-196) ignores return value by (None,None,premiumBps,None) = perps.quoteOpen(market,isLong,sizeUsd) (src/agents/BarrowSessionManager.sol#194)
+BarrowSessionManager.openPerp(address,BarrowPerps.OpenParams) (src/agents/BarrowSessionManager.sol#222-232) ignores return value by (id,None) = BarrowAccount(account).perpOpen(o,false,bytes32(0)) (src/agents/BarrowSessionManager.sol#229)
+BarrowSessionManager.swap(address,SwapRequest) (src/agents/BarrowSessionManager.sol#290-304) ignores return value by (px,None) = oracle.price(t.feed,t.maxAgeSec) (src/agents/BarrowSessionManager.sol#298)
+BarrowSessionManager.swap(address,SwapRequest) (src/agents/BarrowSessionManager.sol#290-304) ignores return value by (out,None) = BarrowAccount(account).swap(r,false) (src/agents/BarrowSessionManager.sol#302)
+BarrowAccount._usdValue(address,uint256) (src/core/BarrowAccount.sol#134-139) ignores return value by (px,None) = oracle.price(t.feed,t.maxAgeSec) (src/core/BarrowAccount.sol#137)
+BarrowOracle.price(address,uint256) (src/perps/BarrowOracle.sol#17-27) ignores return value by (roundId,answer,None,upd,answeredInRound) = IAggregatorV3(feed).latestRoundData() (src/perps/BarrowOracle.sol#18)
+BarrowPerps.unrealisedPnl(uint256) (src/perps/BarrowPerps.sol#202-211) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/BarrowPerps.sol#206)
+BarrowPerps.isLiquidatable(uint256) (src/perps/BarrowPerps.sol#213-223) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/BarrowPerps.sol#217)
+BarrowPerps.quoteOpen(bytes32,bool,uint256) (src/perps/BarrowPerps.sol#226-239) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeOpenSec) (src/perps/BarrowPerps.sol#232)
+BarrowPerps.quoteOpen(bytes32,bool,uint256) (src/perps/BarrowPerps.sol#226-239) ignores return value by (None,fill) = VammMath.quote(p,m.params.depthUsd,s,delta) (src/perps/BarrowPerps.sol#238)
+BarrowPerps.pokeFunding(bytes32) (src/perps/BarrowPerps.sol#242-247) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/BarrowPerps.sol#245)
+BarrowPerps.open(BarrowPerps.OpenParams) (src/perps/BarrowPerps.sol#261-332) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeOpenSec) (src/perps/BarrowPerps.sol#267)
+BarrowPerps._decrease(uint256,uint256) (src/perps/BarrowPerps.sol#351-401) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/BarrowPerps.sol#358)
+BarrowPerps._checkUsdgPeg() (src/perps/BarrowPerps.sol#429-435) ignores return value by (px,None) = oracle.price(t.feed,t.maxAgeSec) (src/perps/BarrowPerps.sol#432)
+BarrowPerps.liquidate(uint256) (src/perps/BarrowPerps.sol#439-473) ignores return value by (p,None) = oracle.price(m.feed,m.params.maxAgeCloseSec) (src/perps/BarrowPerps.sol#445)
+BarrowHook.beforeInitialize(address,PoolKey,uint160) (src/spot/BarrowHook.sol#99-103) ignores return value by (allowed,None) = registry.pools(key.toId()) (src/spot/BarrowHook.sol#100)
+BarrowRouter._oracleCheck(address,address,uint256,uint256,uint16) (src/spot/BarrowRouter.sol#154-163) ignores return value by (pIn,None) = oracle.price(a.feed,a.maxAgeSec) (src/spot/BarrowRouter.sol#158)
+BarrowRouter._oracleCheck(address,address,uint256,uint256,uint16) (src/spot/BarrowRouter.sol#154-163) ignores return value by (pOut,None) = oracle.price(b.feed,b.maxAgeSec) (src/spot/BarrowRouter.sol#159)
+BarrowRouter.unlockCallback(bytes) (src/spot/BarrowRouter.sol#165-195) ignores return value by poolManager.settle() (src/spot/BarrowRouter.sol#192)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
 
 Detector: events-access
-SquawkAccount.initialize(address) (src/core/SquawkAccount.sol#71-75) should emit an event for: 
-	- owner = owner_ (src/core/SquawkAccount.sol#74) 
-	- owner = owner_ (src/core/SquawkAccount.sol#74) 
-SquawkVault.setPerps(address) (src/perps/SquawkVault.sol#69-71) should emit an event for: 
-	- perps = p (src/perps/SquawkVault.sol#70) 
+BarrowAccount.initialize(address) (src/core/BarrowAccount.sol#71-75) should emit an event for: 
+	- owner = owner_ (src/core/BarrowAccount.sol#74) 
+	- owner = owner_ (src/core/BarrowAccount.sol#74) 
+BarrowVault.setPerps(address) (src/perps/BarrowVault.sol#69-71) should emit an event for: 
+	- perps = p (src/perps/BarrowVault.sol#70) 
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-events-access-control
 
 Detector: events-maths
-SquawkFeeRouter.setCallerPayoutDelay(uint32) (src/core/SquawkFeeRouter.sol#121-124) should emit an event for: 
-	- callerPayoutDelay = d (src/core/SquawkFeeRouter.sol#123) 
-SquawkPerps.setFunding(uint256,uint256) (src/perps/SquawkPerps.sol#175-180) should emit an event for: 
-	- fundingK = k (src/perps/SquawkPerps.sol#178) 
-	- maxFundingRate = maxRate (src/perps/SquawkPerps.sol#179) 
-SquawkVault.setParams(uint256,uint16,uint32) (src/perps/SquawkVault.sol#73-79) should emit an event for: 
-	- depositCap = cap (src/perps/SquawkVault.sol#76) 
-SquawkRouter.setFees(uint16,uint16) (src/spot/SquawkRouter.sol#93-98) should emit an event for: 
-	- routerFeeBps = routerFee (src/spot/SquawkRouter.sol#96) 
-	- copyFeeBps = copyFee (src/spot/SquawkRouter.sol#97) 
+BarrowFeeRouter.setCallerPayoutDelay(uint32) (src/core/BarrowFeeRouter.sol#121-124) should emit an event for: 
+	- callerPayoutDelay = d (src/core/BarrowFeeRouter.sol#123) 
+BarrowPerps.setFunding(uint256,uint256) (src/perps/BarrowPerps.sol#175-180) should emit an event for: 
+	- fundingK = k (src/perps/BarrowPerps.sol#178) 
+	- maxFundingRate = maxRate (src/perps/BarrowPerps.sol#179) 
+BarrowVault.setParams(uint256,uint16,uint32) (src/perps/BarrowVault.sol#73-79) should emit an event for: 
+	- depositCap = cap (src/perps/BarrowVault.sol#76) 
+BarrowRouter.setFees(uint16,uint16) (src/spot/BarrowRouter.sol#93-98) should emit an event for: 
+	- routerFeeBps = routerFee (src/spot/BarrowRouter.sol#96) 
+	- copyFeeBps = copyFee (src/spot/BarrowRouter.sol#97) 
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-events-arithmetic
 
 Detector: missing-zero-check
 Governed.setGuardian(address).next (src/gov/Governed.sol#40) lacks a zero-check on :
 		- guardian = next (src/gov/Governed.sol#42)
-SquawkAccount.constructor(SquawkRegistry,SquawkRouter,SquawkPerps,SquawkCalls,SquawkOracle,address,address,address).sessionManager_ (src/core/SquawkAccount.sol#56) lacks a zero-check on :
-		- sessionManager = sessionManager_ (src/core/SquawkAccount.sol#65)
-SquawkAccount.constructor(SquawkRegistry,SquawkRouter,SquawkPerps,SquawkCalls,SquawkOracle,address,address,address).factory_ (src/core/SquawkAccount.sol#57) lacks a zero-check on :
-		- factory = factory_ (src/core/SquawkAccount.sol#66)
-SquawkAccount.constructor(SquawkRegistry,SquawkRouter,SquawkPerps,SquawkCalls,SquawkOracle,address,address,address).usdg_ (src/core/SquawkAccount.sol#58) lacks a zero-check on :
-		- usdg = usdg_ (src/core/SquawkAccount.sol#67)
-SquawkAccount.initialize(address).owner_ (src/core/SquawkAccount.sol#71) lacks a zero-check on :
-		- owner = owner_ (src/core/SquawkAccount.sol#74)
-SquawkAccountFactory.initImplementation(address).impl (src/core/SquawkAccountFactory.sol#29) lacks a zero-check on :
-		- implementation = impl (src/core/SquawkAccountFactory.sol#32)
-SquawkCalls.setPerps(address).perps_ (src/core/SquawkCalls.sol#103) lacks a zero-check on :
-		- perps = perps_ (src/core/SquawkCalls.sol#104)
+BarrowAccount.constructor(BarrowRegistry,BarrowRouter,BarrowPerps,BarrowCalls,BarrowOracle,address,address,address).sessionManager_ (src/core/BarrowAccount.sol#56) lacks a zero-check on :
+		- sessionManager = sessionManager_ (src/core/BarrowAccount.sol#65)
+BarrowAccount.constructor(BarrowRegistry,BarrowRouter,BarrowPerps,BarrowCalls,BarrowOracle,address,address,address).factory_ (src/core/BarrowAccount.sol#57) lacks a zero-check on :
+		- factory = factory_ (src/core/BarrowAccount.sol#66)
+BarrowAccount.constructor(BarrowRegistry,BarrowRouter,BarrowPerps,BarrowCalls,BarrowOracle,address,address,address).usdg_ (src/core/BarrowAccount.sol#58) lacks a zero-check on :
+		- usdg = usdg_ (src/core/BarrowAccount.sol#67)
+BarrowAccount.initialize(address).owner_ (src/core/BarrowAccount.sol#71) lacks a zero-check on :
+		- owner = owner_ (src/core/BarrowAccount.sol#74)
+BarrowAccountFactory.initImplementation(address).impl (src/core/BarrowAccountFactory.sol#29) lacks a zero-check on :
+		- implementation = impl (src/core/BarrowAccountFactory.sol#32)
+BarrowCalls.setPerps(address).perps_ (src/core/BarrowCalls.sol#103) lacks a zero-check on :
+		- perps = perps_ (src/core/BarrowCalls.sol#104)
 Guardian.constructor(address).owner_ (src/gov/Guardian.sol#22) lacks a zero-check on :
 		- owner = owner_ (src/gov/Guardian.sol#23)
-SquawkGovernor.execute(address,bytes,bytes32).target (src/gov/SquawkGovernor.sol#58) lacks a zero-check on :
-		- (ok,ret) = target.call(data) (src/gov/SquawkGovernor.sol#65)
-SquawkPerps.constructor(address,address,SquawkRegistry,SquawkOracle,SequencerHeartbeat,ISquawkVault,address,ISquawkAccountFactory).usdg_ (src/perps/SquawkPerps.sol#146) lacks a zero-check on :
-		- usdg = usdg_ (src/perps/SquawkPerps.sol#153)
-SquawkPerps.setWiring(ISquawkFeeRouter,address).calls_ (src/perps/SquawkPerps.sol#158) lacks a zero-check on :
-		- calls = calls_ (src/perps/SquawkPerps.sol#160)
-SquawkVault.constructor(address,address,address).usdg (src/perps/SquawkVault.sol#60) lacks a zero-check on :
-		- asset = usdg (src/perps/SquawkVault.sol#61)
-SquawkVault.setPerps(address).p (src/perps/SquawkVault.sol#69) lacks a zero-check on :
-		- perps = p (src/perps/SquawkVault.sol#70)
-SquawkRouter.setWiring(ISquawkFeeRouter,ISquawkCallsView,address).hook_ (src/spot/SquawkRouter.sol#87) lacks a zero-check on :
-		- squawkHook = hook_ (src/spot/SquawkRouter.sol#90)
+BarrowGovernor.execute(address,bytes,bytes32).target (src/gov/BarrowGovernor.sol#58) lacks a zero-check on :
+		- (ok,ret) = target.call(data) (src/gov/BarrowGovernor.sol#65)
+BarrowPerps.constructor(address,address,BarrowRegistry,BarrowOracle,SequencerHeartbeat,IBarrowVault,address,IBarrowAccountFactory).usdg_ (src/perps/BarrowPerps.sol#146) lacks a zero-check on :
+		- usdg = usdg_ (src/perps/BarrowPerps.sol#153)
+BarrowPerps.setWiring(IBarrowFeeRouter,address).calls_ (src/perps/BarrowPerps.sol#158) lacks a zero-check on :
+		- calls = calls_ (src/perps/BarrowPerps.sol#160)
+BarrowVault.constructor(address,address,address).usdg (src/perps/BarrowVault.sol#60) lacks a zero-check on :
+		- asset = usdg (src/perps/BarrowVault.sol#61)
+BarrowVault.setPerps(address).p (src/perps/BarrowVault.sol#69) lacks a zero-check on :
+		- perps = p (src/perps/BarrowVault.sol#70)
+BarrowRouter.setWiring(IBarrowFeeRouter,IBarrowCallsView,address).hook_ (src/spot/BarrowRouter.sol#87) lacks a zero-check on :
+		- squawkHook = hook_ (src/spot/BarrowRouter.sol#90)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
 
 Detector: calls-loop
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/SquawkSessionManager.sol#157)
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/SquawkSessionManager.sol#158)
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/SquawkSessionManager.sol#157)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/BarrowSessionManager.sol#157)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/BarrowSessionManager.sol#158)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/BarrowSessionManager.sol#157)
 	Calls stack containing the loop:
-		SquawkSessionManager.openPerp(address,SquawkPerps.OpenParams)
-		SquawkSessionManager._riskChecks(SquawkSessionManager.Session,address,bytes32,uint256)
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/SquawkSessionManager.sol#158)
+		BarrowSessionManager.openPerp(address,BarrowPerps.OpenParams)
+		BarrowSessionManager._riskChecks(BarrowSessionManager.Session,address,bytes32,uint256)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/BarrowSessionManager.sol#158)
 	Calls stack containing the loop:
-		SquawkSessionManager.openPerp(address,SquawkPerps.OpenParams)
-		SquawkSessionManager._riskChecks(SquawkSessionManager.Session,address,bytes32,uint256)
-SquawkSessionManager._track(bytes32,uint256,uint256) (src/agents/SquawkSessionManager.sol#198-214) has external calls inside a loop: perps.positionOwner(ids[i]) == address(0) (src/agents/SquawkSessionManager.sol#202)
+		BarrowSessionManager.openPerp(address,BarrowPerps.OpenParams)
+		BarrowSessionManager._riskChecks(BarrowSessionManager.Session,address,bytes32,uint256)
+BarrowSessionManager._track(bytes32,uint256,uint256) (src/agents/BarrowSessionManager.sol#198-214) has external calls inside a loop: perps.positionOwner(ids[i]) == address(0) (src/agents/BarrowSessionManager.sol#202)
 	Calls stack containing the loop:
-		SquawkSessionManager.openPerp(address,SquawkPerps.OpenParams)
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/SquawkSessionManager.sol#157)
+		BarrowSessionManager.openPerp(address,BarrowPerps.OpenParams)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/BarrowSessionManager.sol#157)
 	Calls stack containing the loop:
-		SquawkSessionManager.copy(address,bytes32,uint256,uint256,uint256)
-		SquawkSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
-		SquawkSessionManager._riskChecks(SquawkSessionManager.Session,address,bytes32,uint256)
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/SquawkSessionManager.sol#158)
+		BarrowSessionManager.copy(address,bytes32,uint256,uint256,uint256)
+		BarrowSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
+		BarrowSessionManager._riskChecks(BarrowSessionManager.Session,address,bytes32,uint256)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/BarrowSessionManager.sol#158)
 	Calls stack containing the loop:
-		SquawkSessionManager.copy(address,bytes32,uint256,uint256,uint256)
-		SquawkSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
-		SquawkSessionManager._riskChecks(SquawkSessionManager.Session,address,bytes32,uint256)
-SquawkSessionManager._track(bytes32,uint256,uint256) (src/agents/SquawkSessionManager.sol#198-214) has external calls inside a loop: perps.positionOwner(ids[i]) == address(0) (src/agents/SquawkSessionManager.sol#202)
+		BarrowSessionManager.copy(address,bytes32,uint256,uint256,uint256)
+		BarrowSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
+		BarrowSessionManager._riskChecks(BarrowSessionManager.Session,address,bytes32,uint256)
+BarrowSessionManager._track(bytes32,uint256,uint256) (src/agents/BarrowSessionManager.sol#198-214) has external calls inside a loop: perps.positionOwner(ids[i]) == address(0) (src/agents/BarrowSessionManager.sol#202)
 	Calls stack containing the loop:
-		SquawkSessionManager.copy(address,bytes32,uint256,uint256,uint256)
-		SquawkSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/SquawkSessionManager.sol#157)
+		BarrowSessionManager.copy(address,bytes32,uint256,uint256,uint256)
+		BarrowSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/BarrowSessionManager.sol#157)
 	Calls stack containing the loop:
-		SquawkSessionManager.fade(address,bytes32,uint256,uint256,uint256)
-		SquawkSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
-		SquawkSessionManager._riskChecks(SquawkSessionManager.Session,address,bytes32,uint256)
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/SquawkSessionManager.sol#158)
+		BarrowSessionManager.fade(address,bytes32,uint256,uint256,uint256)
+		BarrowSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
+		BarrowSessionManager._riskChecks(BarrowSessionManager.Session,address,bytes32,uint256)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/BarrowSessionManager.sol#158)
 	Calls stack containing the loop:
-		SquawkSessionManager.fade(address,bytes32,uint256,uint256,uint256)
-		SquawkSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
-		SquawkSessionManager._riskChecks(SquawkSessionManager.Session,address,bytes32,uint256)
-SquawkSessionManager._track(bytes32,uint256,uint256) (src/agents/SquawkSessionManager.sol#198-214) has external calls inside a loop: perps.positionOwner(ids[i]) == address(0) (src/agents/SquawkSessionManager.sol#202)
+		BarrowSessionManager.fade(address,bytes32,uint256,uint256,uint256)
+		BarrowSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
+		BarrowSessionManager._riskChecks(BarrowSessionManager.Session,address,bytes32,uint256)
+BarrowSessionManager._track(bytes32,uint256,uint256) (src/agents/BarrowSessionManager.sol#198-214) has external calls inside a loop: perps.positionOwner(ids[i]) == address(0) (src/agents/BarrowSessionManager.sol#202)
 	Calls stack containing the loop:
-		SquawkSessionManager.fade(address,bytes32,uint256,uint256,uint256)
-		SquawkSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/SquawkSessionManager.sol#157)
+		BarrowSessionManager.fade(address,bytes32,uint256,uint256,uint256)
+		BarrowSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: perps.positionOwner(ids[i]) != account (src/agents/BarrowSessionManager.sol#157)
 	Calls stack containing the loop:
-		SquawkSessionManager.swap(address,SwapRequest)
-		SquawkSessionManager._riskChecks(SquawkSessionManager.Session,address,bytes32,uint256)
-SquawkSessionManager.dailyLoss(address,address) (src/agents/SquawkSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/SquawkSessionManager.sol#158)
+		BarrowSessionManager.swap(address,SwapRequest)
+		BarrowSessionManager._riskChecks(BarrowSessionManager.Session,address,bytes32,uint256)
+BarrowSessionManager.dailyLoss(address,address) (src/agents/BarrowSessionManager.sol#152-161) has external calls inside a loop: u = perps.unrealisedPnl(ids[i]) (src/agents/BarrowSessionManager.sol#158)
 	Calls stack containing the loop:
-		SquawkSessionManager.swap(address,SwapRequest)
-		SquawkSessionManager._riskChecks(SquawkSessionManager.Session,address,bytes32,uint256)
-SquawkFeeRouter._creditSlot(uint8,address,uint256,bytes32,bool) (src/core/SquawkFeeRouter.sol#176-207) has external calls inside a loop: to = calls.gangOwnerOfCall(callId) (src/core/SquawkFeeRouter.sol#189)
+		BarrowSessionManager.swap(address,SwapRequest)
+		BarrowSessionManager._riskChecks(BarrowSessionManager.Session,address,bytes32,uint256)
+BarrowFeeRouter._creditSlot(uint8,address,uint256,bytes32,bool) (src/core/BarrowFeeRouter.sol#176-207) has external calls inside a loop: to = calls.gangOwnerOfCall(callId) (src/core/BarrowFeeRouter.sol#189)
 	Calls stack containing the loop:
-		SquawkFeeRouter.credit(uint8,address,uint256,bytes32,bool)
-SquawkRouter.swap(SwapRequest) (src/spot/SquawkRouter.sol#112-150) has external calls inside a loop: ! registry.isPoolAllowed(r.path[i]) (src/spot/SquawkRouter.sol#118)
-SquawkRouter._usable(address) (src/spot/SquawkRouter.sol#108-110) has external calls inside a loop: t == address(0) || ! registry.isTokenUsable(t) (src/spot/SquawkRouter.sol#109)
+		BarrowFeeRouter.credit(uint8,address,uint256,bytes32,bool)
+BarrowRouter.swap(SwapRequest) (src/spot/BarrowRouter.sol#112-150) has external calls inside a loop: ! registry.isPoolAllowed(r.path[i]) (src/spot/BarrowRouter.sol#118)
+BarrowRouter._usable(address) (src/spot/BarrowRouter.sol#108-110) has external calls inside a loop: t == address(0) || ! registry.isTokenUsable(t) (src/spot/BarrowRouter.sol#109)
 	Calls stack containing the loop:
-		SquawkRouter.swap(SwapRequest)
-SquawkRouter.unlockCallback(bytes) (src/spot/SquawkRouter.sol#165-195) has external calls inside a loop: d = poolManager.swap(path[i],SwapParams({zeroForOne:zfo[i],amountSpecified:- int256(amt),sqrtPriceLimitX96:HookFlags.MIN_SQRT_PRICE + 1}),hookData) (src/spot/SquawkRouter.sol#172-180)
-SquawkRouter.unlockCallback(bytes) (src/spot/SquawkRouter.sol#165-195) has external calls inside a loop: d = poolManager.swap(path[i],SwapParams({zeroForOne:zfo[i],amountSpecified:- int256(amt),sqrtPriceLimitX96:HookFlags.MAX_SQRT_PRICE - 1}),hookData) (src/spot/SquawkRouter.sol#172-180)
+		BarrowRouter.swap(SwapRequest)
+BarrowRouter.unlockCallback(bytes) (src/spot/BarrowRouter.sol#165-195) has external calls inside a loop: d = poolManager.swap(path[i],SwapParams({zeroForOne:zfo[i],amountSpecified:- int256(amt),sqrtPriceLimitX96:HookFlags.MIN_SQRT_PRICE + 1}),hookData) (src/spot/BarrowRouter.sol#172-180)
+BarrowRouter.unlockCallback(bytes) (src/spot/BarrowRouter.sol#165-195) has external calls inside a loop: d = poolManager.swap(path[i],SwapParams({zeroForOne:zfo[i],amountSpecified:- int256(amt),sqrtPriceLimitX96:HookFlags.MAX_SQRT_PRICE - 1}),hookData) (src/spot/BarrowRouter.sol#172-180)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
 
 Detector: reentrancy-benign
-Reentrancy in SquawkPerps._decrease(uint256,uint256) (src/perps/SquawkPerps.sol#351-401):
+Reentrancy in BarrowPerps._decrease(uint256,uint256) (src/perps/BarrowPerps.sol#351-401):
 	External calls:
-	- heartbeat.beat() (src/perps/SquawkPerps.sol#357)
+	- heartbeat.beat() (src/perps/BarrowPerps.sol#357)
 	State variables written after the call(s):
-	- _updateFunding(pos.market,p,m.params.depthUsd) (src/perps/SquawkPerps.sol#359)
-		- ms.cumFunding += rate * int256(block.timestamp - last) (src/perps/SquawkPerps.sol#254)
-		- ms.lastFunding = uint64(block.timestamp) (src/perps/SquawkPerps.sol#257)
-Reentrancy in SquawkSessionManager.close(address,uint256) (src/agents/SquawkSessionManager.sol#248-253):
+	- _updateFunding(pos.market,p,m.params.depthUsd) (src/perps/BarrowPerps.sol#359)
+		- ms.cumFunding += rate * int256(block.timestamp - last) (src/perps/BarrowPerps.sol#254)
+		- ms.lastFunding = uint64(block.timestamp) (src/perps/BarrowPerps.sol#257)
+Reentrancy in BarrowSessionManager.close(address,uint256) (src/agents/BarrowSessionManager.sol#248-253):
 	External calls:
-	- r = SquawkAccount(account).perpClose(id) (src/agents/SquawkSessionManager.sol#250)
+	- r = BarrowAccount(account).perpClose(id) (src/agents/BarrowSessionManager.sol#250)
 	State variables written after the call(s):
-	- _recordClose(sessionId(account,msg.sender),r) (src/agents/SquawkSessionManager.sol#251)
-		- realisedLossUsd[sid][block.timestamp / 86400] += uint256(- net) (src/agents/SquawkSessionManager.sol#218)
-Reentrancy in SquawkAccountFactory.create(address,uint256) (src/core/SquawkAccountFactory.sol#44-51):
+	- _recordClose(sessionId(account,msg.sender),r) (src/agents/BarrowSessionManager.sol#251)
+		- realisedLossUsd[sid][block.timestamp / 86400] += uint256(- net) (src/agents/BarrowSessionManager.sol#218)
+Reentrancy in BarrowAccountFactory.create(address,uint256) (src/core/BarrowAccountFactory.sol#44-51):
 	External calls:
-	- IAccountInit(account).initialize(owner) (src/core/SquawkAccountFactory.sol#48)
+	- IAccountInit(account).initialize(owner) (src/core/BarrowAccountFactory.sol#48)
 	State variables written after the call(s):
-	- isAccount[account] = true (src/core/SquawkAccountFactory.sol#49)
-Reentrancy in SquawkVault.deposit(uint256,address) (src/perps/SquawkVault.sol#125-135):
+	- isAccount[account] = true (src/core/BarrowAccountFactory.sol#49)
+Reentrancy in BarrowVault.deposit(uint256,address) (src/perps/BarrowVault.sol#125-135):
 	External calls:
-	- asset.safeTransferFrom(msg.sender,address(this),assets) (src/perps/SquawkVault.sol#130)
+	- asset.safeTransferFrom(msg.sender,address(this),assets) (src/perps/BarrowVault.sol#130)
 	State variables written after the call(s):
-	- balanceOf[receiver] += shares (src/perps/SquawkVault.sol#132)
-Reentrancy in SquawkPerps.liquidate(uint256) (src/perps/SquawkPerps.sol#439-473):
+	- balanceOf[receiver] += shares (src/perps/BarrowVault.sol#132)
+Reentrancy in BarrowPerps.liquidate(uint256) (src/perps/BarrowPerps.sol#439-473):
 	External calls:
-	- heartbeat.beat() (src/perps/SquawkPerps.sol#443)
+	- heartbeat.beat() (src/perps/BarrowPerps.sol#443)
 	State variables written after the call(s):
-	- _updateFunding(pos.market,p,m.params.depthUsd) (src/perps/SquawkPerps.sol#446)
-		- ms.cumFunding += rate * int256(block.timestamp - last) (src/perps/SquawkPerps.sol#254)
-		- ms.lastFunding = uint64(block.timestamp) (src/perps/SquawkPerps.sol#257)
-	- ms.skew -= int256(pos.size) (src/perps/SquawkPerps.sol#463)
-	- ms.skew -= - int256(pos.size) (src/perps/SquawkPerps.sol#463)
-	- ms.oiLongUsd = ms.oiLongUsd - en (src/perps/SquawkPerps.sol#465)
-	- ms.oiLongUsd = 0 (src/perps/SquawkPerps.sol#465)
-	- ms.oiShortUsd = ms.oiShortUsd - en (src/perps/SquawkPerps.sol#466)
-	- ms.oiShortUsd = 0 (src/perps/SquawkPerps.sol#466)
-Reentrancy in SquawkPerps.open(SquawkPerps.OpenParams) (src/perps/SquawkPerps.sol#261-332):
+	- _updateFunding(pos.market,p,m.params.depthUsd) (src/perps/BarrowPerps.sol#446)
+		- ms.cumFunding += rate * int256(block.timestamp - last) (src/perps/BarrowPerps.sol#254)
+		- ms.lastFunding = uint64(block.timestamp) (src/perps/BarrowPerps.sol#257)
+	- ms.skew -= int256(pos.size) (src/perps/BarrowPerps.sol#463)
+	- ms.skew -= - int256(pos.size) (src/perps/BarrowPerps.sol#463)
+	- ms.oiLongUsd = ms.oiLongUsd - en (src/perps/BarrowPerps.sol#465)
+	- ms.oiLongUsd = 0 (src/perps/BarrowPerps.sol#465)
+	- ms.oiShortUsd = ms.oiShortUsd - en (src/perps/BarrowPerps.sol#466)
+	- ms.oiShortUsd = 0 (src/perps/BarrowPerps.sol#466)
+Reentrancy in BarrowPerps.open(BarrowPerps.OpenParams) (src/perps/BarrowPerps.sol#261-332):
 	External calls:
-	- heartbeat.beat() (src/perps/SquawkPerps.sol#265)
+	- heartbeat.beat() (src/perps/BarrowPerps.sol#265)
 	State variables written after the call(s):
-	- _updateFunding(o.market,p,m.params.depthUsd) (src/perps/SquawkPerps.sol#270)
-		- ms.cumFunding += rate * int256(block.timestamp - last) (src/perps/SquawkPerps.sol#254)
-		- ms.lastFunding = uint64(block.timestamp) (src/perps/SquawkPerps.sol#257)
-	- ms.oiLongUsd += q (src/perps/SquawkPerps.sol#302)
-	- ms.oiShortUsd += q (src/perps/SquawkPerps.sol#305)
-	- ms.skew += delta (src/perps/SquawkPerps.sol#307)
-Reentrancy in SquawkSessionManager.reduce(address,uint256,uint256) (src/agents/SquawkSessionManager.sol#241-246):
+	- _updateFunding(o.market,p,m.params.depthUsd) (src/perps/BarrowPerps.sol#270)
+		- ms.cumFunding += rate * int256(block.timestamp - last) (src/perps/BarrowPerps.sol#254)
+		- ms.lastFunding = uint64(block.timestamp) (src/perps/BarrowPerps.sol#257)
+	- ms.oiLongUsd += q (src/perps/BarrowPerps.sol#302)
+	- ms.oiShortUsd += q (src/perps/BarrowPerps.sol#305)
+	- ms.skew += delta (src/perps/BarrowPerps.sol#307)
+Reentrancy in BarrowSessionManager.reduce(address,uint256,uint256) (src/agents/BarrowSessionManager.sol#241-246):
 	External calls:
-	- r = SquawkAccount(account).perpReduce(id,sizeDelta) (src/agents/SquawkSessionManager.sol#243)
+	- r = BarrowAccount(account).perpReduce(id,sizeDelta) (src/agents/BarrowSessionManager.sol#243)
 	State variables written after the call(s):
-	- _recordClose(sessionId(account,msg.sender),r) (src/agents/SquawkSessionManager.sol#244)
-		- realisedLossUsd[sid][block.timestamp / 86400] += uint256(- net) (src/agents/SquawkSessionManager.sol#218)
+	- _recordClose(sessionId(account,msg.sender),r) (src/agents/BarrowSessionManager.sol#244)
+		- realisedLossUsd[sid][block.timestamp / 86400] += uint256(- net) (src/agents/BarrowSessionManager.sol#218)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
 
 Detector: reentrancy-events
-Reentrancy in SquawkSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256) (src/agents/SquawkSessionManager.sol#269-287):
+Reentrancy in BarrowSessionManager._copyOrFade(address,bytes32,bool,uint256,uint256,uint256) (src/agents/BarrowSessionManager.sol#269-287):
 	External calls:
-	- id = SquawkAccount(account).copyPerp(callId,isFade,sizeUsd,marginUsdg,limitPrice) (src/agents/SquawkSessionManager.sol#284)
+	- id = BarrowAccount(account).copyPerp(callId,isFade,sizeUsd,marginUsdg,limitPrice) (src/agents/BarrowSessionManager.sol#284)
 	Event emitted after the call(s):
-	- SessionUsed(account,msg.sender,this.fade.selector,c.market,sizeUsd) (src/agents/SquawkSessionManager.sol#286)
-	- SessionUsed(account,msg.sender,this.copy.selector,c.market,sizeUsd) (src/agents/SquawkSessionManager.sol#286)
-Reentrancy in SquawkPerps._decrease(uint256,uint256) (src/perps/SquawkPerps.sol#351-401):
+	- SessionUsed(account,msg.sender,this.fade.selector,c.market,sizeUsd) (src/agents/BarrowSessionManager.sol#286)
+	- SessionUsed(account,msg.sender,this.copy.selector,c.market,sizeUsd) (src/agents/BarrowSessionManager.sol#286)
+Reentrancy in BarrowPerps._decrease(uint256,uint256) (src/perps/BarrowPerps.sol#351-401):
 	External calls:
-	- heartbeat.beat() (src/perps/SquawkPerps.sol#357)
+	- heartbeat.beat() (src/perps/BarrowPerps.sol#357)
 	Event emitted after the call(s):
-	- FundingUpdated(id,rate,ms.cumFunding) (src/perps/SquawkPerps.sol#255)
-		- _updateFunding(pos.market,p,m.params.depthUsd) (src/perps/SquawkPerps.sol#359)
-Reentrancy in SquawkAccount._swap(SwapRequest) (src/core/SquawkAccount.sol#126-132):
+	- FundingUpdated(id,rate,ms.cumFunding) (src/perps/BarrowPerps.sol#255)
+		- _updateFunding(pos.market,p,m.params.depthUsd) (src/perps/BarrowPerps.sol#359)
+Reentrancy in BarrowAccount._swap(SwapRequest) (src/core/BarrowAccount.sol#126-132):
 	External calls:
-	- tIn.safeApprove(address(router),r.amountIn) (src/core/SquawkAccount.sol#128)
-	- out = router.swap(r) (src/core/SquawkAccount.sol#129)
-	- tIn.safeApprove(address(router),0) (src/core/SquawkAccount.sol#130)
+	- tIn.safeApprove(address(router),r.amountIn) (src/core/BarrowAccount.sol#128)
+	- out = router.swap(r) (src/core/BarrowAccount.sol#129)
+	- tIn.safeApprove(address(router),0) (src/core/BarrowAccount.sol#130)
 	Event emitted after the call(s):
-	- Swapped(tIn,_tokenOut(r),r.amountIn,out) (src/core/SquawkAccount.sol#131)
-Reentrancy in SquawkPerps.addMargin(uint256,uint256) (src/perps/SquawkPerps.sol#334-340):
+	- Swapped(tIn,_tokenOut(r),r.amountIn,out) (src/core/BarrowAccount.sol#131)
+Reentrancy in BarrowPerps.addMargin(uint256,uint256) (src/perps/BarrowPerps.sol#334-340):
 	External calls:
-	- usdg.safeTransferFrom(msg.sender,address(this),amountUsdg) (src/perps/SquawkPerps.sol#337)
+	- usdg.safeTransferFrom(msg.sender,address(this),amountUsdg) (src/perps/BarrowPerps.sol#337)
 	Event emitted after the call(s):
-	- MarginAdded(id,amountUsdg) (src/perps/SquawkPerps.sol#339)
-Reentrancy in SquawkSessionManager.addMarginFromAccount(address,uint256,uint256) (src/agents/SquawkSessionManager.sol#234-238):
+	- MarginAdded(id,amountUsdg) (src/perps/BarrowPerps.sol#339)
+Reentrancy in BarrowSessionManager.addMarginFromAccount(address,uint256,uint256) (src/agents/BarrowSessionManager.sol#234-238):
 	External calls:
-	- SquawkAccount(account).perpAddMargin(id,amountUsdg) (src/agents/SquawkSessionManager.sol#236)
+	- BarrowAccount(account).perpAddMargin(id,amountUsdg) (src/agents/BarrowSessionManager.sol#236)
 	Event emitted after the call(s):
-	- SessionUsed(account,msg.sender,this.addMarginFromAccount.selector,bytes32(0),amountUsdg) (src/agents/SquawkSessionManager.sol#237)
-Reentrancy in SquawkHook.afterSwap(address,PoolKey,SwapParams,BalanceDelta,bytes) (src/spot/SquawkHook.sol#125-160):
+	- SessionUsed(account,msg.sender,this.addMarginFromAccount.selector,bytes32(0),amountUsdg) (src/agents/BarrowSessionManager.sol#237)
+Reentrancy in BarrowHook.afterSwap(address,PoolKey,SwapParams,BalanceDelta,bytes) (src/spot/BarrowHook.sol#125-160):
 	External calls:
-	- poolManager.take(cur,address(feeRouter),fee) (src/spot/SquawkHook.sol#153)
-	- feeRouter.credit(1,Currency.unwrap(cur),fee,c,false) (src/spot/SquawkHook.sol#154)
+	- poolManager.take(cur,address(feeRouter),fee) (src/spot/BarrowHook.sol#153)
+	- feeRouter.credit(1,Currency.unwrap(cur),fee,c,false) (src/spot/BarrowHook.sol#154)
 	Event emitted after the call(s):
-	- SwapAttributed(key.toId(),address(uint160(uint256(a))),c,g,delta.amount0(),delta.amount1(),Currency.unwrap(cur),fee) (src/spot/SquawkHook.sol#156-158)
-Reentrancy in SquawkFeeRouter.claim(address,address) (src/core/SquawkFeeRouter.sol#219-226):
+	- SwapAttributed(key.toId(),address(uint160(uint256(a))),c,g,delta.amount0(),delta.amount1(),Currency.unwrap(cur),fee) (src/spot/BarrowHook.sol#156-158)
+Reentrancy in BarrowFeeRouter.claim(address,address) (src/core/BarrowFeeRouter.sol#219-226):
 	External calls:
-	- token.safeTransfer(recipient,amt) (src/core/SquawkFeeRouter.sol#224)
+	- token.safeTransfer(recipient,amt) (src/core/BarrowFeeRouter.sol#224)
 	Event emitted after the call(s):
-	- Claimed(recipient,token,amt) (src/core/SquawkFeeRouter.sol#225)
-Reentrancy in SquawkVault.claim(address) (src/perps/SquawkVault.sol#148-161):
+	- Claimed(recipient,token,amt) (src/core/BarrowFeeRouter.sol#225)
+Reentrancy in BarrowVault.claim(address) (src/perps/BarrowVault.sol#148-161):
 	External calls:
-	- asset.safeTransfer(receiver,assets) (src/perps/SquawkVault.sol#159)
+	- asset.safeTransfer(receiver,assets) (src/perps/BarrowVault.sol#159)
 	Event emitted after the call(s):
-	- Withdraw(msg.sender,receiver,assets,r.shares) (src/perps/SquawkVault.sol#160)
-Reentrancy in SquawkSessionManager.close(address,uint256) (src/agents/SquawkSessionManager.sol#248-253):
+	- Withdraw(msg.sender,receiver,assets,r.shares) (src/perps/BarrowVault.sol#160)
+Reentrancy in BarrowSessionManager.close(address,uint256) (src/agents/BarrowSessionManager.sol#248-253):
 	External calls:
-	- r = SquawkAccount(account).perpClose(id) (src/agents/SquawkSessionManager.sol#250)
+	- r = BarrowAccount(account).perpClose(id) (src/agents/BarrowSessionManager.sol#250)
 	Event emitted after the call(s):
-	- SessionUsed(account,msg.sender,this.close.selector,bytes32(id),0) (src/agents/SquawkSessionManager.sol#252)
-Reentrancy in Guardian.closeOnlyMarket(SquawkRegistry,bytes32) (src/gov/Guardian.sol#36-39):
+	- SessionUsed(account,msg.sender,this.close.selector,bytes32(id),0) (src/agents/BarrowSessionManager.sol#252)
+Reentrancy in Guardian.closeOnlyMarket(BarrowRegistry,bytes32) (src/gov/Guardian.sol#36-39):
 	External calls:
-	- registry.setMarketState(id,SquawkRegistry.MarketState.CLOSE_ONLY) (src/gov/Guardian.sol#37)
+	- registry.setMarketState(id,BarrowRegistry.MarketState.CLOSE_ONLY) (src/gov/Guardian.sol#37)
 	Event emitted after the call(s):
 	- GuardianAction(this.closeOnlyMarket.selector,address(registry),id) (src/gov/Guardian.sol#38)
-Reentrancy in SquawkAccountFactory.create(address,uint256) (src/core/SquawkAccountFactory.sol#44-51):
+Reentrancy in BarrowAccountFactory.create(address,uint256) (src/core/BarrowAccountFactory.sol#44-51):
 	External calls:
-	- IAccountInit(account).initialize(owner) (src/core/SquawkAccountFactory.sol#48)
+	- IAccountInit(account).initialize(owner) (src/core/BarrowAccountFactory.sol#48)
 	Event emitted after the call(s):
-	- AccountCreated(account,owner,salt) (src/core/SquawkAccountFactory.sol#50)
-Reentrancy in SquawkAccount.deposit(address,uint256) (src/core/SquawkAccount.sol#88-92):
+	- AccountCreated(account,owner,salt) (src/core/BarrowAccountFactory.sol#50)
+Reentrancy in BarrowAccount.deposit(address,uint256) (src/core/BarrowAccount.sol#88-92):
 	External calls:
-	- token.safeTransferFrom(msg.sender,address(this),amount) (src/core/SquawkAccount.sol#90)
+	- token.safeTransferFrom(msg.sender,address(this),amount) (src/core/BarrowAccount.sol#90)
 	Event emitted after the call(s):
-	- Deposited(token,msg.sender,amount) (src/core/SquawkAccount.sol#91)
-Reentrancy in SquawkVault.deposit(uint256,address) (src/perps/SquawkVault.sol#125-135):
+	- Deposited(token,msg.sender,amount) (src/core/BarrowAccount.sol#91)
+Reentrancy in BarrowVault.deposit(uint256,address) (src/perps/BarrowVault.sol#125-135):
 	External calls:
-	- asset.safeTransferFrom(msg.sender,address(this),assets) (src/perps/SquawkVault.sol#130)
+	- asset.safeTransferFrom(msg.sender,address(this),assets) (src/perps/BarrowVault.sol#130)
 	Event emitted after the call(s):
-	- Deposit(msg.sender,receiver,assets,shares) (src/perps/SquawkVault.sol#134)
-	- Transfer(address(0),receiver,shares) (src/perps/SquawkVault.sol#133)
-Reentrancy in SquawkGovernor.execute(address,bytes,bytes32) (src/gov/SquawkGovernor.sol#58-69):
+	- Deposit(msg.sender,receiver,assets,shares) (src/perps/BarrowVault.sol#134)
+	- Transfer(address(0),receiver,shares) (src/perps/BarrowVault.sol#133)
+Reentrancy in BarrowGovernor.execute(address,bytes,bytes32) (src/gov/BarrowGovernor.sol#58-69):
 	External calls:
-	- (ok,ret) = target.call(data) (src/gov/SquawkGovernor.sol#65)
+	- (ok,ret) = target.call(data) (src/gov/BarrowGovernor.sol#65)
 	Event emitted after the call(s):
-	- Executed(id,target,data) (src/gov/SquawkGovernor.sol#67)
-Reentrancy in Guardian.haltMarket(SquawkRegistry,bytes32) (src/gov/Guardian.sol#31-34):
+	- Executed(id,target,data) (src/gov/BarrowGovernor.sol#67)
+Reentrancy in Guardian.haltMarket(BarrowRegistry,bytes32) (src/gov/Guardian.sol#31-34):
 	External calls:
-	- registry.setMarketState(id,SquawkRegistry.MarketState.HALTED) (src/gov/Guardian.sol#32)
+	- registry.setMarketState(id,BarrowRegistry.MarketState.HALTED) (src/gov/Guardian.sol#32)
 	Event emitted after the call(s):
 	- GuardianAction(this.haltMarket.selector,address(registry),id) (src/gov/Guardian.sol#33)
-Reentrancy in SquawkPerps.liquidate(uint256) (src/perps/SquawkPerps.sol#439-473):
+Reentrancy in BarrowPerps.liquidate(uint256) (src/perps/BarrowPerps.sol#439-473):
 	External calls:
-	- heartbeat.beat() (src/perps/SquawkPerps.sol#443)
+	- heartbeat.beat() (src/perps/BarrowPerps.sol#443)
 	Event emitted after the call(s):
-	- BadDebt(pos.market,uint256(- eq)) (src/perps/SquawkPerps.sol#460)
-	- FundingUpdated(id,rate,ms.cumFunding) (src/perps/SquawkPerps.sol#255)
-		- _updateFunding(pos.market,p,m.params.depthUsd) (src/perps/SquawkPerps.sol#446)
-Reentrancy in SquawkPerps.liquidate(uint256) (src/perps/SquawkPerps.sol#439-473):
+	- BadDebt(pos.market,uint256(- eq)) (src/perps/BarrowPerps.sol#460)
+	- FundingUpdated(id,rate,ms.cumFunding) (src/perps/BarrowPerps.sol#255)
+		- _updateFunding(pos.market,p,m.params.depthUsd) (src/perps/BarrowPerps.sol#446)
+Reentrancy in BarrowPerps.liquidate(uint256) (src/perps/BarrowPerps.sol#439-473):
 	External calls:
-	- heartbeat.beat() (src/perps/SquawkPerps.sol#443)
-	- vault.release(pos.reservedUsdg) (src/perps/SquawkPerps.sol#467)
-	- usdg.safeTransfer(address(vault),pos.marginUsdg - liqFeeUsdg) (src/perps/SquawkPerps.sol#470)
-	- usdg.safeTransfer(msg.sender,liqFeeUsdg) (src/perps/SquawkPerps.sol#471)
+	- heartbeat.beat() (src/perps/BarrowPerps.sol#443)
+	- vault.release(pos.reservedUsdg) (src/perps/BarrowPerps.sol#467)
+	- usdg.safeTransfer(address(vault),pos.marginUsdg - liqFeeUsdg) (src/perps/BarrowPerps.sol#470)
+	- usdg.safeTransfer(msg.sender,liqFeeUsdg) (src/perps/BarrowPerps.sol#471)
 	Event emitted after the call(s):
-	- Liquidated(id,msg.sender,p,eq,liqFeeUsdg) (src/perps/SquawkPerps.sol#472)
-Reentrancy in SquawkPerps.open(SquawkPerps.OpenParams) (src/perps/SquawkPerps.sol#261-332):
+	- Liquidated(id,msg.sender,p,eq,liqFeeUsdg) (src/perps/BarrowPerps.sol#472)
+Reentrancy in BarrowPerps.open(BarrowPerps.OpenParams) (src/perps/BarrowPerps.sol#261-332):
 	External calls:
-	- heartbeat.beat() (src/perps/SquawkPerps.sol#265)
+	- heartbeat.beat() (src/perps/BarrowPerps.sol#265)
 	Event emitted after the call(s):
-	- FundingUpdated(id,rate,ms.cumFunding) (src/perps/SquawkPerps.sol#255)
-		- _updateFunding(o.market,p,m.params.depthUsd) (src/perps/SquawkPerps.sol#270)
-Reentrancy in SquawkSessionManager.openPerp(address,SquawkPerps.OpenParams) (src/agents/SquawkSessionManager.sol#222-232):
+	- FundingUpdated(id,rate,ms.cumFunding) (src/perps/BarrowPerps.sol#255)
+		- _updateFunding(o.market,p,m.params.depthUsd) (src/perps/BarrowPerps.sol#270)
+Reentrancy in BarrowSessionManager.openPerp(address,BarrowPerps.OpenParams) (src/agents/BarrowSessionManager.sol#222-232):
 	External calls:
-	- (id,None) = SquawkAccount(account).perpOpen(o,false,bytes32(0)) (src/agents/SquawkSessionManager.sol#229)
+	- (id,None) = BarrowAccount(account).perpOpen(o,false,bytes32(0)) (src/agents/BarrowSessionManager.sol#229)
 	Event emitted after the call(s):
-	- SessionUsed(account,msg.sender,this.openPerp.selector,o.market,o.sizeUsd) (src/agents/SquawkSessionManager.sol#231)
+	- SessionUsed(account,msg.sender,this.openPerp.selector,o.market,o.sizeUsd) (src/agents/BarrowSessionManager.sol#231)
 Reentrancy in Guardian.pauseHookFees(IHookPause) (src/gov/Guardian.sol#51-54):
 	External calls:
 	- hook.setFeesPaused(true) (src/gov/Guardian.sol#52)
 	Event emitted after the call(s):
 	- GuardianAction(this.pauseHookFees.selector,address(hook),bytes32(0)) (src/gov/Guardian.sol#53)
-Reentrancy in Guardian.pauseToken(SquawkRegistry,address) (src/gov/Guardian.sol#41-44):
+Reentrancy in Guardian.pauseToken(BarrowRegistry,address) (src/gov/Guardian.sol#41-44):
 	External calls:
 	- registry.setTokenPaused(token,true) (src/gov/Guardian.sol#42)
 	Event emitted after the call(s):
 	- GuardianAction(this.pauseToken.selector,address(registry),bytes32(uint256(uint160(token)))) (src/gov/Guardian.sol#43)
-Reentrancy in SquawkVault.payPerps(uint256) (src/perps/SquawkVault.sol#177-180):
+Reentrancy in BarrowVault.payPerps(uint256) (src/perps/BarrowVault.sol#177-180):
 	External calls:
-	- asset.safeTransfer(perps,amount) (src/perps/SquawkVault.sol#178)
+	- asset.safeTransfer(perps,amount) (src/perps/BarrowVault.sol#178)
 	Event emitted after the call(s):
-	- PaidPerps(amount) (src/perps/SquawkVault.sol#179)
-Reentrancy in SquawkSessionManager.reduce(address,uint256,uint256) (src/agents/SquawkSessionManager.sol#241-246):
+	- PaidPerps(amount) (src/perps/BarrowVault.sol#179)
+Reentrancy in BarrowSessionManager.reduce(address,uint256,uint256) (src/agents/BarrowSessionManager.sol#241-246):
 	External calls:
-	- r = SquawkAccount(account).perpReduce(id,sizeDelta) (src/agents/SquawkSessionManager.sol#243)
+	- r = BarrowAccount(account).perpReduce(id,sizeDelta) (src/agents/BarrowSessionManager.sol#243)
 	Event emitted after the call(s):
-	- SessionUsed(account,msg.sender,this.reduce.selector,bytes32(id),sizeDelta) (src/agents/SquawkSessionManager.sol#245)
-Reentrancy in SquawkFeeRouter.releaseCaller(bytes32,address) (src/core/SquawkFeeRouter.sol#230-245):
+	- SessionUsed(account,msg.sender,this.reduce.selector,bytes32(id),sizeDelta) (src/agents/BarrowSessionManager.sol#245)
+Reentrancy in BarrowFeeRouter.releaseCaller(bytes32,address) (src/core/BarrowFeeRouter.sol#230-245):
 	External calls:
-	- token.safeTransfer(to,pc.amount) (src/core/SquawkFeeRouter.sol#243)
+	- token.safeTransfer(to,pc.amount) (src/core/BarrowFeeRouter.sol#243)
 	Event emitted after the call(s):
-	- CallerReleased(callId,to,token,pc.amount) (src/core/SquawkFeeRouter.sol#244)
-Reentrancy in Guardian.removePool(SquawkRegistry,bytes32) (src/gov/Guardian.sol#46-49):
+	- CallerReleased(callId,to,token,pc.amount) (src/core/BarrowFeeRouter.sol#244)
+Reentrancy in Guardian.removePool(BarrowRegistry,bytes32) (src/gov/Guardian.sol#46-49):
 	External calls:
 	- registry.removePool(poolId) (src/gov/Guardian.sol#47)
 	Event emitted after the call(s):
 	- GuardianAction(this.removePool.selector,address(registry),poolId) (src/gov/Guardian.sol#48)
-Reentrancy in SquawkSessionManager.swap(address,SwapRequest) (src/agents/SquawkSessionManager.sol#290-304):
+Reentrancy in BarrowSessionManager.swap(address,SwapRequest) (src/agents/BarrowSessionManager.sol#290-304):
 	External calls:
-	- (out,None) = SquawkAccount(account).swap(r,false) (src/agents/SquawkSessionManager.sol#302)
+	- (out,None) = BarrowAccount(account).swap(r,false) (src/agents/BarrowSessionManager.sol#302)
 	Event emitted after the call(s):
-	- SessionUsed(account,msg.sender,this.swap.selector,bytes32(0),usd) (src/agents/SquawkSessionManager.sol#303)
-Reentrancy in SquawkRouter.swap(SwapRequest) (src/spot/SquawkRouter.sol#112-150):
+	- SessionUsed(account,msg.sender,this.swap.selector,bytes32(0),usd) (src/agents/BarrowSessionManager.sol#303)
+Reentrancy in BarrowRouter.swap(SwapRequest) (src/spot/BarrowRouter.sol#112-150):
 	External calls:
-	- tokenIn.safeTransferFrom(msg.sender,address(feeRouter),routerFee) (src/spot/SquawkRouter.sol#135)
-	- feeRouter.credit(1,tokenIn,routerFee,r.callId,false) (src/spot/SquawkRouter.sol#136)
-	- tokenIn.safeTransferFrom(msg.sender,address(feeRouter),copyFee) (src/spot/SquawkRouter.sol#139)
-	- feeRouter.credit(2,tokenIn,copyFee,r.callId,false) (src/spot/SquawkRouter.sol#140)
-	- amountOut = abi.decode(poolManager.unlock(abi.encode(msg.sender,r.path,r.zeroForOne,amt,r.callId,r.gangId)),(uint256)) (src/spot/SquawkRouter.sol#144-146)
+	- tokenIn.safeTransferFrom(msg.sender,address(feeRouter),routerFee) (src/spot/BarrowRouter.sol#135)
+	- feeRouter.credit(1,tokenIn,routerFee,r.callId,false) (src/spot/BarrowRouter.sol#136)
+	- tokenIn.safeTransferFrom(msg.sender,address(feeRouter),copyFee) (src/spot/BarrowRouter.sol#139)
+	- feeRouter.credit(2,tokenIn,copyFee,r.callId,false) (src/spot/BarrowRouter.sol#140)
+	- amountOut = abi.decode(poolManager.unlock(abi.encode(msg.sender,r.path,r.zeroForOne,amt,r.callId,r.gangId)),(uint256)) (src/spot/BarrowRouter.sol#144-146)
 	Event emitted after the call(s):
-	- SwapRouted(msg.sender,tokenIn,tokenOut,r.amountIn,amountOut,routerFee,copyFee,r.callId,r.gangId) (src/spot/SquawkRouter.sol#149)
+	- SwapRouted(msg.sender,tokenIn,tokenOut,r.amountIn,amountOut,routerFee,copyFee,r.callId,r.gangId) (src/spot/BarrowRouter.sol#149)
 Reentrancy in Guardian.voidCallerPayout(IFeeVoid,bytes32) (src/gov/Guardian.sol#56-59):
 	External calls:
 	- feeRouter.voidCaller(callId) (src/gov/Guardian.sol#57)
 	Event emitted after the call(s):
 	- GuardianAction(this.voidCallerPayout.selector,address(feeRouter),callId) (src/gov/Guardian.sol#58)
-Reentrancy in SquawkAccount.withdraw(address,uint256) (src/core/SquawkAccount.sol#95-98):
+Reentrancy in BarrowAccount.withdraw(address,uint256) (src/core/BarrowAccount.sol#95-98):
 	External calls:
-	- token.safeTransfer(owner,amount) (src/core/SquawkAccount.sol#96)
+	- token.safeTransfer(owner,amount) (src/core/BarrowAccount.sol#96)
 	Event emitted after the call(s):
-	- Withdrawn(token,owner,amount) (src/core/SquawkAccount.sol#97)
-Reentrancy in SquawkAccount.withdrawTo(address,uint256,address) (src/core/SquawkAccount.sol#101-104):
+	- Withdrawn(token,owner,amount) (src/core/BarrowAccount.sol#97)
+Reentrancy in BarrowAccount.withdrawTo(address,uint256,address) (src/core/BarrowAccount.sol#101-104):
 	External calls:
-	- token.safeTransfer(to,amount) (src/core/SquawkAccount.sol#102)
+	- token.safeTransfer(to,amount) (src/core/BarrowAccount.sol#102)
 	Event emitted after the call(s):
-	- Withdrawn(token,to,amount) (src/core/SquawkAccount.sol#103)
+	- Withdrawn(token,to,amount) (src/core/BarrowAccount.sol#103)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
 
 Detector: timestamp
-SquawkSessionManager.grant(SquawkSessionManager.Session) (src/agents/SquawkSessionManager.sol#108-129) uses timestamp for comparisons
+BarrowSessionManager.grant(BarrowSessionManager.Session) (src/agents/BarrowSessionManager.sol#108-129) uses timestamp for comparisons
 	Dangerous comparisons:
-	- s.expiry <= block.timestamp || s.expiry <= s.validAfter (src/agents/SquawkSessionManager.sol#111)
-	- s.expiry > block.timestamp + maxSessionSec (src/agents/SquawkSessionManager.sol#112)
-SquawkSessionManager._load(address,uint8) (src/agents/SquawkSessionManager.sol#164-169) uses timestamp for comparisons
+	- s.expiry <= block.timestamp || s.expiry <= s.validAfter (src/agents/BarrowSessionManager.sol#111)
+	- s.expiry > block.timestamp + maxSessionSec (src/agents/BarrowSessionManager.sol#112)
+BarrowSessionManager._load(address,uint8) (src/agents/BarrowSessionManager.sol#164-169) uses timestamp for comparisons
 	Dangerous comparisons:
-	- block.timestamp < s.validAfter || block.timestamp > s.expiry (src/agents/SquawkSessionManager.sol#167)
-SquawkCalls.post(SquawkCalls.PostParams) (src/core/SquawkCalls.sol#136-168) uses timestamp for comparisons
+	- block.timestamp < s.validAfter || block.timestamp > s.expiry (src/agents/BarrowSessionManager.sol#167)
+BarrowCalls.post(BarrowCalls.PostParams) (src/core/BarrowCalls.sol#136-168) uses timestamp for comparisons
 	Dangerous comparisons:
-	- hourOf[msg.sender] != hour (src/core/SquawkCalls.sol#139)
-SquawkCalls.registerCopy(bytes32,bool,uint256) (src/core/SquawkCalls.sol#171-184) uses timestamp for comparisons
+	- hourOf[msg.sender] != hour (src/core/BarrowCalls.sol#139)
+BarrowCalls.registerCopy(bytes32,bool,uint256) (src/core/BarrowCalls.sol#171-184) uses timestamp for comparisons
 	Dangerous comparisons:
-	- block.timestamp > s.windowEnds (src/core/SquawkCalls.sol#174)
-SquawkCalls.notifyPositionReduced(uint256) (src/core/SquawkCalls.sol#187-195) uses timestamp for comparisons
+	- block.timestamp > s.windowEnds (src/core/BarrowCalls.sol#174)
+BarrowCalls.notifyPositionReduced(uint256) (src/core/BarrowCalls.sol#187-195) uses timestamp for comparisons
 	Dangerous comparisons:
-	- block.timestamp < _calls[id].postedAt + callerMinHoldSec (src/core/SquawkCalls.sol#191)
-SquawkCalls.isLive(bytes32) (src/core/SquawkCalls.sol#210-213) uses timestamp for comparisons
+	- block.timestamp < _calls[id].postedAt + callerMinHoldSec (src/core/BarrowCalls.sol#191)
+BarrowCalls.isLive(bytes32) (src/core/BarrowCalls.sol#210-213) uses timestamp for comparisons
 	Dangerous comparisons:
-	- s.callerAccount != address(0) && block.timestamp <= s.windowEnds (src/core/SquawkCalls.sol#212)
-SquawkFeeRouter.splits(uint8) (src/core/SquawkFeeRouter.sol#151-154) uses timestamp for comparisons
+	- s.callerAccount != address(0) && block.timestamp <= s.windowEnds (src/core/BarrowCalls.sol#212)
+BarrowFeeRouter.splits(uint8) (src/core/BarrowFeeRouter.sol#151-154) uses timestamp for comparisons
 	Dangerous comparisons:
-	- pendingSplitsFrom != 0 && block.timestamp >= pendingSplitsFrom (src/core/SquawkFeeRouter.sol#152)
-SquawkFeeRouter.credit(uint8,address,uint256,bytes32,bool) (src/core/SquawkFeeRouter.sol#158-174) uses timestamp for comparisons
+	- pendingSplitsFrom != 0 && block.timestamp >= pendingSplitsFrom (src/core/BarrowFeeRouter.sol#152)
+BarrowFeeRouter.credit(uint8,address,uint256,bytes32,bool) (src/core/BarrowFeeRouter.sol#158-174) uses timestamp for comparisons
 	Dangerous comparisons:
-	- IERC20(token).balanceOf(address(this)) < liabilities[token] + amount (src/core/SquawkFeeRouter.sol#160)
-SquawkFeeRouter._applyPending() (src/core/SquawkFeeRouter.sol#209-215) uses timestamp for comparisons
+	- IERC20(token).balanceOf(address(this)) < liabilities[token] + amount (src/core/BarrowFeeRouter.sol#160)
+BarrowFeeRouter._applyPending() (src/core/BarrowFeeRouter.sol#209-215) uses timestamp for comparisons
 	Dangerous comparisons:
-	- from != 0 && block.timestamp >= from (src/core/SquawkFeeRouter.sol#211)
-SquawkFeeRouter.releaseCaller(bytes32,address) (src/core/SquawkFeeRouter.sol#230-245) uses timestamp for comparisons
+	- from != 0 && block.timestamp >= from (src/core/BarrowFeeRouter.sol#211)
+BarrowFeeRouter.releaseCaller(bytes32,address) (src/core/BarrowFeeRouter.sol#230-245) uses timestamp for comparisons
 	Dangerous comparisons:
-	- pc.amount == 0 (src/core/SquawkFeeRouter.sol#232)
-	- block.timestamp < pc.unlockAt (src/core/SquawkFeeRouter.sol#233)
-SquawkGovernor.execute(address,bytes,bytes32) (src/gov/SquawkGovernor.sol#58-69) uses timestamp for comparisons
+	- pc.amount == 0 (src/core/BarrowFeeRouter.sol#232)
+	- block.timestamp < pc.unlockAt (src/core/BarrowFeeRouter.sol#233)
+BarrowGovernor.execute(address,bytes,bytes32) (src/gov/BarrowGovernor.sol#58-69) uses timestamp for comparisons
 	Dangerous comparisons:
-	- block.timestamp < t (src/gov/SquawkGovernor.sol#62)
-	- block.timestamp > t + GRACE (src/gov/SquawkGovernor.sol#63)
+	- block.timestamp < t (src/gov/BarrowGovernor.sol#62)
+	- block.timestamp > t + GRACE (src/gov/BarrowGovernor.sol#63)
 SequencerHeartbeat.beat() (src/perps/SequencerHeartbeat.sol#25-34) uses timestamp for comparisons
 	Dangerous comparisons:
 	- last == block.timestamp (src/perps/SequencerHeartbeat.sol#27)
@@ -524,66 +524,66 @@ SequencerHeartbeat.inGrace() (src/perps/SequencerHeartbeat.sol#36-39) uses times
 SequencerHeartbeat.riskAllowed() (src/perps/SequencerHeartbeat.sol#42-44) uses timestamp for comparisons
 	Dangerous comparisons:
 	- ! inGrace() && block.timestamp - lastBeat <= gapSec (src/perps/SequencerHeartbeat.sol#43)
-SquawkOracle.price(address,uint256) (src/perps/SquawkOracle.sol#17-27) uses timestamp for comparisons
+BarrowOracle.price(address,uint256) (src/perps/BarrowOracle.sol#17-27) uses timestamp for comparisons
 	Dangerous comparisons:
-	- upd > block.timestamp (src/perps/SquawkOracle.sol#21)
-	- age > maxAge (src/perps/SquawkOracle.sol#24)
-SquawkPerps.currentFunding(bytes32,uint256) (src/perps/SquawkPerps.sol#191-199) uses timestamp for comparisons
+	- upd > block.timestamp (src/perps/BarrowOracle.sol#21)
+	- age > maxAge (src/perps/BarrowOracle.sol#24)
+BarrowPerps.currentFunding(bytes32,uint256) (src/perps/BarrowPerps.sol#191-199) uses timestamp for comparisons
 	Dangerous comparisons:
-	- ms.lastFunding != 0 && block.timestamp > ms.lastFunding (src/perps/SquawkPerps.sol#194)
-SquawkPerps.unrealisedPnl(uint256) (src/perps/SquawkPerps.sol#202-211) uses timestamp for comparisons
+	- ms.lastFunding != 0 && block.timestamp > ms.lastFunding (src/perps/BarrowPerps.sol#194)
+BarrowPerps.unrealisedPnl(uint256) (src/perps/BarrowPerps.sol#202-211) uses timestamp for comparisons
 	Dangerous comparisons:
-	- pos.size == 0 (src/perps/SquawkPerps.sol#204)
-	- pnl > int256(cap) (src/perps/SquawkPerps.sol#209)
-SquawkPerps.isLiquidatable(uint256) (src/perps/SquawkPerps.sol#213-223) uses timestamp for comparisons
+	- pos.size == 0 (src/perps/BarrowPerps.sol#204)
+	- pnl > int256(cap) (src/perps/BarrowPerps.sol#209)
+BarrowPerps.isLiquidatable(uint256) (src/perps/BarrowPerps.sol#213-223) uses timestamp for comparisons
 	Dangerous comparisons:
-	- pos.size == 0 (src/perps/SquawkPerps.sol#215)
-SquawkPerps._updateFunding(bytes32,uint256,uint256) (src/perps/SquawkPerps.sol#249-258) uses timestamp for comparisons
+	- pos.size == 0 (src/perps/BarrowPerps.sol#215)
+BarrowPerps._updateFunding(bytes32,uint256,uint256) (src/perps/BarrowPerps.sol#249-258) uses timestamp for comparisons
 	Dangerous comparisons:
-	- last != 0 && block.timestamp > last (src/perps/SquawkPerps.sol#252)
-SquawkPerps._decrease(uint256,uint256) (src/perps/SquawkPerps.sol#351-401) uses timestamp for comparisons
+	- last != 0 && block.timestamp > last (src/perps/BarrowPerps.sol#252)
+BarrowPerps._decrease(uint256,uint256) (src/perps/BarrowPerps.sol#351-401) uses timestamp for comparisons
 	Dangerous comparisons:
-	- pos.account != msg.sender (src/perps/SquawkPerps.sol#353)
-	- sz == 0 || sz > pos.size (src/perps/SquawkPerps.sol#354)
-	- m.state == SquawkRegistry.MarketState.HALTED (src/perps/SquawkPerps.sol#356)
-	- full = sz == pos.size (src/perps/SquawkPerps.sol#362)
-	- block.timestamp - pos.openedAt < minHoldSec && r.pnlUsd > 0 (src/perps/SquawkPerps.sol#378)
-	- r.pnlUsd > int256(reservedPart * USDG_TO_USD) (src/perps/SquawkPerps.sol#379)
-	- ms.oiLongUsd > entryNotional (src/perps/SquawkPerps.sol#388)
-	- ms.oiShortUsd > entryNotional (src/perps/SquawkPerps.sol#389)
-SquawkPerps._settle(bytes32,address,uint256,int256,uint256) (src/perps/SquawkPerps.sol#404-421) uses timestamp for comparisons
+	- pos.account != msg.sender (src/perps/BarrowPerps.sol#353)
+	- sz == 0 || sz > pos.size (src/perps/BarrowPerps.sol#354)
+	- m.state == BarrowRegistry.MarketState.HALTED (src/perps/BarrowPerps.sol#356)
+	- full = sz == pos.size (src/perps/BarrowPerps.sol#362)
+	- block.timestamp - pos.openedAt < minHoldSec && r.pnlUsd > 0 (src/perps/BarrowPerps.sol#378)
+	- r.pnlUsd > int256(reservedPart * USDG_TO_USD) (src/perps/BarrowPerps.sol#379)
+	- ms.oiLongUsd > entryNotional (src/perps/BarrowPerps.sol#388)
+	- ms.oiShortUsd > entryNotional (src/perps/BarrowPerps.sol#389)
+BarrowPerps._settle(bytes32,address,uint256,int256,uint256) (src/perps/BarrowPerps.sol#404-421) uses timestamp for comparisons
 	Dangerous comparisons:
-	- grossUsd <= 0 (src/perps/SquawkPerps.sol#408)
-	- grossUsd < 0 (src/perps/SquawkPerps.sol#409)
-	- fee > grossUsdg (src/perps/SquawkPerps.sol#413)
-	- out > marginPart (src/perps/SquawkPerps.sol#417)
-	- marginPart > out (src/perps/SquawkPerps.sol#418)
-	- payout != 0 (src/perps/SquawkPerps.sol#419)
-SquawkPerps._payFee(uint8,uint256,bytes32,bool) (src/perps/SquawkPerps.sol#423-427) uses timestamp for comparisons
+	- grossUsd <= 0 (src/perps/BarrowPerps.sol#408)
+	- grossUsd < 0 (src/perps/BarrowPerps.sol#409)
+	- fee > grossUsdg (src/perps/BarrowPerps.sol#413)
+	- out > marginPart (src/perps/BarrowPerps.sol#417)
+	- marginPart > out (src/perps/BarrowPerps.sol#418)
+	- payout != 0 (src/perps/BarrowPerps.sol#419)
+BarrowPerps._payFee(uint8,uint256,bytes32,bool) (src/perps/BarrowPerps.sol#423-427) uses timestamp for comparisons
 	Dangerous comparisons:
-	- amountUsdg == 0 (src/perps/SquawkPerps.sol#424)
-SquawkPerps.liquidate(uint256) (src/perps/SquawkPerps.sol#439-473) uses timestamp for comparisons
+	- amountUsdg == 0 (src/perps/BarrowPerps.sol#424)
+BarrowPerps.liquidate(uint256) (src/perps/BarrowPerps.sol#439-473) uses timestamp for comparisons
 	Dangerous comparisons:
-	- pos.size == 0 (src/perps/SquawkPerps.sol#441)
-	- eq >= int256(VammMath.maintenance(pos.size,p,m.params.mmrBps)) (src/perps/SquawkPerps.sol#452)
-	- eq > 0 (src/perps/SquawkPerps.sol#454)
-	- feeUsd > uint256(eq) (src/perps/SquawkPerps.sol#456)
-	- liqFeeUsdg > pos.marginUsdg (src/perps/SquawkPerps.sol#458)
-	- eq < 0 (src/perps/SquawkPerps.sol#459)
-	- pos.marginUsdg > liqFeeUsdg (src/perps/SquawkPerps.sol#470)
-	- liqFeeUsdg != 0 (src/perps/SquawkPerps.sol#471)
-	- ms.oiLongUsd > en (src/perps/SquawkPerps.sol#465)
-	- ms.oiShortUsd > en (src/perps/SquawkPerps.sol#466)
-SquawkVault.deposit(uint256,address) (src/perps/SquawkVault.sol#125-135) uses timestamp for comparisons
+	- pos.size == 0 (src/perps/BarrowPerps.sol#441)
+	- eq >= int256(VammMath.maintenance(pos.size,p,m.params.mmrBps)) (src/perps/BarrowPerps.sol#452)
+	- eq > 0 (src/perps/BarrowPerps.sol#454)
+	- feeUsd > uint256(eq) (src/perps/BarrowPerps.sol#456)
+	- liqFeeUsdg > pos.marginUsdg (src/perps/BarrowPerps.sol#458)
+	- eq < 0 (src/perps/BarrowPerps.sol#459)
+	- pos.marginUsdg > liqFeeUsdg (src/perps/BarrowPerps.sol#470)
+	- liqFeeUsdg != 0 (src/perps/BarrowPerps.sol#471)
+	- ms.oiLongUsd > en (src/perps/BarrowPerps.sol#465)
+	- ms.oiShortUsd > en (src/perps/BarrowPerps.sol#466)
+BarrowVault.deposit(uint256,address) (src/perps/BarrowVault.sol#125-135) uses timestamp for comparisons
 	Dangerous comparisons:
-	- shares == 0 (src/perps/SquawkVault.sol#129)
-SquawkVault.claim(address) (src/perps/SquawkVault.sol#148-161) uses timestamp for comparisons
+	- shares == 0 (src/perps/BarrowVault.sol#129)
+BarrowVault.claim(address) (src/perps/BarrowVault.sol#148-161) uses timestamp for comparisons
 	Dangerous comparisons:
-	- r.shares == 0 (src/perps/SquawkVault.sol#150)
-	- block.timestamp < r.readyAt (src/perps/SquawkVault.sol#151)
-	- assets > freeAssets() (src/perps/SquawkVault.sol#153)
-SquawkRouter.swap(SwapRequest) (src/spot/SquawkRouter.sol#112-150) uses timestamp for comparisons
+	- r.shares == 0 (src/perps/BarrowVault.sol#150)
+	- block.timestamp < r.readyAt (src/perps/BarrowVault.sol#151)
+	- assets > freeAssets() (src/perps/BarrowVault.sol#153)
+BarrowRouter.swap(SwapRequest) (src/spot/BarrowRouter.sol#112-150) uses timestamp for comparisons
 	Dangerous comparisons:
-	- block.timestamp > r.deadline (src/spot/SquawkRouter.sol#113)
+	- block.timestamp > r.deadline (src/spot/BarrowRouter.sol#113)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
 . analyzed (39 contracts with 76 detectors), 144 result(s) found

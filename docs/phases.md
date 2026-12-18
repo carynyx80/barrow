@@ -17,10 +17,10 @@ reported from what is in the tree and its README, not re-tested here.
 ## P1 — core contracts, KATs, fork tests — 🟡 (code + fork proven; nothing deployed)
 - ✅ Registry + constant deny list, account + factory, router, hook, calls, fee router (`contracts/src`), 120 unit / fuzz /
   invariant tests + KATs green.
-- ✅ Fork tests at block 140,237,646 (11/11 green): real feeds through `SquawkOracle`, real token facts, whole system
+- ✅ Fork tests at block 140,237,646 (11/11 green): real feeds through `BarrowOracle`, real token facts, whole system
   deployed by `script/Deploy.s.sol`, **hook mined (0x20C4) and deployed through the CREATE2 proxy, pool initialised
   and swapped on the real PoolManager**, real swaps through V8 pools (WETH/USDG 200/4, SPY/USDG 3000/60) from a
-  `SquawkAccount`. Evidence: `docs/evidence/fork-tests.md`.
+  `BarrowAccount`. Evidence: `docs/evidence/fork-tests.md`.
 - ✅ Deploy dry-run (simulation only): `docs/evidence/deploy-simulation.md`.
 - ✅ Gas snapshot committed (`contracts/.gas-snapshot`, unit + fuzz with fixed seed; CI checks ±10 %).
 - ❌ Testnet (46630) deployment and testnet swap — not done (testnet RPC unreachable from this sandbox).
@@ -28,12 +28,12 @@ reported from what is in the tree and its README, not re-tested here.
 ## P2 — web shell, api, indexer, realtime — 🟡 (other workstream)
 - Per the root README: web + api run on Railway; live feed reads, /proof, Gangs chat with SIWE. Pages exist for
   /spot, /gangs, /portfolio, /proof and others (`apps/web/src/app`).
-- ❌ Trades cannot execute: Squawk contracts are not deployed (the UI says so).
-- ❌ **Stage 1 DoD not met**: needs a testnet swap from a SquawkAccount, copy within/after window on testnet,
+- ❌ Trades cannot execute: Barrow contracts are not deployed (the UI says so).
+- ❌ **Stage 1 DoD not met**: needs a testnet swap from a BarrowAccount, copy within/after window on testnet,
   Lighthouse scores, the no-fabrication manual review list.
 
 ## P3 — perps contracts — 🟡
-- ✅ Oracle + `SequencerHeartbeat`, perps vAMM (`VammMath`, `SquawkPerps`), vault, profit-cap reserve, KATs vs Python,
+- ✅ Oracle + `SequencerHeartbeat`, perps vAMM (`VammMath`, `BarrowPerps`), vault, profit-cap reserve, KATs vs Python,
   oracle failure matrix (`docs/oracle-matrix.md`), invariant suite (vault solvency, conservation).
 - ❌ cbBTC collateral (haircut + depeg guard, matrix row O12) not built — USDG only.
 - ❌ Insurance fund contract beyond the fee-router bucket; V25 stress backtest; vault solvency at 10M runs (CI runs
@@ -48,11 +48,11 @@ reported from what is in the tree and its README, not re-tested here.
   STT provider (V17) not verified.
 
 ## P6 — sessions, MCP, /agents — 🟡
-- ✅ `SquawkSessionManager` + invariant "session key never receives funds".
+- ✅ `BarrowSessionManager` + invariant "session key never receives funds".
 - 🟡 MCP packages exist (`packages/mcp-local`, `packages/mcp-tools`) — other workstream.
 - ❌ KMS-held hosted key (V19), real-client MCP connection record — **Stage 3 DoD not met**.
 
-## P7 — $SQUAWK side — ❌
+## P7 — $BARROW side — ❌
 Blocked on V22 (token address, decimals, burn, pool) — owner decision.
 
 ## P8 — hardening — 🟡

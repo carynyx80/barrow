@@ -1,8 +1,8 @@
-# Squawk
+# Barrow
 
 **Hear the call. Make the trade.** A self-custodial social trading floor on Robinhood Chain (chain 4663): Gangs where every trade becomes a live call you can Copy or Fade inside three minutes, perps priced off live Chainlink index feeds, voice orders, an AI consensus panel and agent session keys that can trade but never withdraw.
 
-Squawk is an independent project, not affiliated with Robinhood or any issuer. Not advice.
+Barrow is an independent project, not affiliated with Robinhood or any issuer. Not advice.
 
 ## Layout
 ```
@@ -18,7 +18,7 @@ docs/                 api contract, verification notes, screenshots
 
 ## Status
 - Live: web + api on Railway, live Chainlink index reads from Robinhood Chain, /proof live verification, Gangs with real-time chat (SIWE sign-in), voice grammar, AI panel (offline until provider keys are set).
-- Not deployed: Squawk contracts. Every trade/copy/fade button says so. Mainnet deploy needs an audit, the V-checks in the spec, and `docs/legal-signoff.md`.
+- Not deployed: Barrow contracts. Every trade/copy/fade button says so. Mainnet deploy needs an audit, the V-checks in the spec, and `docs/legal-signoff.md`.
 
 ## Dev
 ```

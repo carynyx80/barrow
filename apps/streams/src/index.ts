@@ -29,7 +29,7 @@ const notConfigured = (reply: FastifyReply) => reply.code(503).send({ error: "no
 const session = (req: FastifyRequest) => verifySession(req.headers.cookie, req.headers["x-squawk-session"] as string | undefined);
 
 app.get("/healthz", async () => ({ ok: true, livekit: livekitConfigured(), enabled: env.streamsEnabled, db: dbReady() }));
-app.get("/", async () => ({ name: "squawk-streams", ok: true }));
+app.get("/", async () => ({ name: "barrow-streams", ok: true }));
 
 // Public list of rooms that are on air right now. 503 until video credentials exist.
 app.get("/v1/streams", async (_req, reply) => {

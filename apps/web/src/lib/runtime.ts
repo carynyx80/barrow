@@ -1,5 +1,5 @@
 // Runtime config: values are baked at build time (NEXT_PUBLIC_*), and the root layout
-// also injects the server's current env into window.__SQUAWK__ so a Railway variable
+// also injects the server's current env into window.__BARROW__ so a Railway variable
 // change works after a restart without a rebuild.
 export interface RuntimeConfig {
   apiUrl: string;
@@ -13,7 +13,7 @@ export interface RuntimeConfig {
 }
 
 declare global {
-  interface Window { __SQUAWK__?: Partial<RuntimeConfig> }
+  interface Window { __BARROW__?: Partial<RuntimeConfig> }
 }
 
 const strip = (u: string) => u.replace(/\/+$/, "");
@@ -42,7 +42,7 @@ let cached: RuntimeConfig | null = null;
 export function runtime(): RuntimeConfig {
   if (typeof window === "undefined") return serverRuntimeConfig();
   if (cached) return cached;
-  const w = window.__SQUAWK__ ?? {};
+  const w = window.__BARROW__ ?? {};
   const baked = {
     apiUrl: strip(process.env.NEXT_PUBLIC_API_URL ?? ""),
     wsUrl: strip(process.env.NEXT_PUBLIC_WS_URL ?? ""),

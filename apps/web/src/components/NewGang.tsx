@@ -43,7 +43,7 @@ export function NewGang() {
         <label htmlFor="gname" className="tf-n">Room name</label>
         <input id="gname" className="newg-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="Night desk" maxLength={40} aria-invalid={!!err} aria-describedby="gname-n" autoComplete="off" />
         <p className="newg-meta" id="gname-n"><span className="mono">{name.trim().length}/40</span> · 3 characters minimum · public room</p>
-        <p className="body-s">Invite-only rooms come with $SQUAWK tiers later. Rooms are moderated: seed-phrase requests, &quot;send me&quot; pitches and unknown links are filtered server-side. There are no DMs on Squawk.</p>
+        <p className="body-s">Invite-only rooms come with $BARROW tiers later. Rooms are moderated: seed-phrase requests, &quot;send me&quot; pitches and unknown links are filtered server-side. There are no DMs on Barrow.</p>
       </div>
       <div className="newg-act">
         <h2 className="lbl">Four steps</h2>

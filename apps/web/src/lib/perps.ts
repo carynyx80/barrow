@@ -1,4 +1,4 @@
-// Ticket preview built on @squawk/perps-math (bigint, the same fixed-point rules as SquawkPerps.open):
+// Ticket preview built on @squawk/perps-math (bigint, the same fixed-point rules as BarrowPerps.open):
 //   size = sizeUsd × 1e18 / P; fill from the vAMM; open fee = ceil(q × feeBps / 1e4) in USDG (rounded up);
 //   margin after fees backs the position; reserved profit = marginNet × profitCapMultiple;
 //   liquidation when equity < notional × mmr at the index.

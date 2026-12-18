@@ -22,14 +22,14 @@ function Row({ p, index }: { p: Position; index: string | null }) {
   return (
     <>
       <tr className={`pos-r ${p.side === "long" ? "pos-l" : "pos-s"}`}>
-        <td><Link href={p.spot ? "/spot" : `/trade/${p.marketId}`} className="pos-m"><b>{p.marketId}</b></Link><span className="pos-k">{kindTag(p)}</span></td>
-        <td><span className={`mono ${p.side === "long" ? "t-ok" : "t-bad"}`}>{p.spot ? "Hold" : p.side === "long" ? "▲ Long" : "▼ Short"}</span>{!p.spot && <span className="mono t-muted"> {p.leverage}×</span>}</td>
-        <td className="r mono">{usdg(p.notional)}</td>
-        <td className="r mono">{fmtPrice(p.entry, { max: 4 })}</td>
-        <td className="r mono">{index ? fmtPrice(index, { max: 4 }) : "—"}</td>
-        <td className="r mono t-muted">{p.liqPrice ? fmtPrice(p.liqPrice, { max: 4 }) : "none"}</td>
-        <td className="r mono">{usdg(p.margin)}</td>
-        <td className={`r mono pos-pnl ${pnl === null ? "" : pnl >= 0 ? "t-ok" : "t-bad"}`}>{signedUsdg(p.pnl)}</td>
+        <td data-label="Market"><Link href={p.spot ? "/spot" : `/trade/${p.marketId}`} className="pos-m"><b>{p.marketId}</b></Link><span className="pos-k">{kindTag(p)}</span></td>
+        <td data-label="Side"><span className={`mono ${p.side === "long" ? "t-ok" : "t-bad"}`}>{p.spot ? "Hold" : p.side === "long" ? "▲ Long" : "▼ Short"}</span>{!p.spot && <span className="mono t-muted"> {p.leverage}×</span>}</td>
+        <td data-label="Notional" className="r mono">{usdg(p.notional)}</td>
+        <td data-label="Entry" className="r mono">{fmtPrice(p.entry, { max: 4 })}</td>
+        <td data-label="Index" className="r mono">{index ? fmtPrice(index, { max: 4 }) : "—"}</td>
+        <td data-label="Liq." className="r mono t-muted">{p.liqPrice ? fmtPrice(p.liqPrice, { max: 4 }) : "none"}</td>
+        <td data-label="Margin" className="r mono">{usdg(p.margin)}</td>
+        <td data-label="PnL" className={`r mono pos-pnl ${pnl === null ? "" : pnl >= 0 ? "t-ok" : "t-bad"}`}>{signedUsdg(p.pnl)}</td>
         <td className="r pos-act">
           <button className="btn btn-sm" aria-expanded={open === "close"} onClick={() => setOpen(open === "close" ? null : "close")}>Close<span className="sr-only"> {label}</span></button>
           {!p.spot && <button className="btn btn-sm" aria-expanded={open === "margin"} onClick={() => setOpen(open === "margin" ? null : "margin")}>+ Margin<span className="sr-only"> for {label}</span></button>}
@@ -68,13 +68,13 @@ export function OpenPositions({ marketId, spot }: { marketId?: string; spot?: bo
   const idx = (id: string) => mk.data?.markets.find((m) => m.id === id)?.index ?? null;
   return (
     <div className="tbl-wrap" tabIndex={0}>
-      <table className="tbl pos-t">
+      <table className="tbl pos-t stack">
         <caption className="sr-only">Open positions</caption>
         <thead><tr><th scope="col">Market</th><th scope="col">Side</th><th scope="col" className="r">Notional</th><th scope="col" className="r">Entry</th><th scope="col" className="r">Index</th><th scope="col" className="r">Liq.</th><th scope="col" className="r">Margin</th><th scope="col" className="r">PnL</th><th scope="col" className="r"><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>
           {!q.signedIn ? <tr><td colSpan={9} className="tnone">Sign in to see your positions. <SignInKey inline /></td></tr>
             : q.isLoading ? <tr><td colSpan={9}><Skel w="100%" h={14} /></td></tr>
-            : q.isError ? <tr><td colSpan={9} className="tnone">Positions come from the Squawk API, which is unreachable.</td></tr>
+            : q.isError ? <tr><td colSpan={9} className="tnone">Positions come from the Barrow API, which is unreachable.</td></tr>
             : rows.length === 0 ? <tr><td colSpan={9} className="tnone">No open {marketId ? `${marketId} ` : ""}{spot ? "spot holdings" : "positions"}.</td></tr>
             : rows.map((p) => <Row key={p.id} p={p} index={idx(p.marketId)} />)}
         </tbody>
@@ -88,25 +88,25 @@ export function ClosedPositions() {
   const rows = q.data?.positions ?? [];
   return (
     <div className="tbl-wrap" tabIndex={0}>
-      <table className="tbl pos-t">
+      <table className="tbl pos-t stack">
         <caption className="sr-only">Closed positions</caption>
         <thead><tr><th scope="col">Market</th><th scope="col">Side</th><th scope="col" className="r">Notional</th><th scope="col" className="r">Entry</th><th scope="col">Result</th><th scope="col" className="r">Realized</th><th scope="col" className="r">Closed</th></tr></thead>
         <tbody>
           {!q.signedIn ? <tr><td colSpan={7} className="tnone">Sign in to see your history.</td></tr>
             : q.isLoading ? <tr><td colSpan={7}><Skel w="100%" h={14} /></td></tr>
-            : q.isError ? <tr><td colSpan={7} className="tnone">History comes from the Squawk API, which is unreachable.</td></tr>
+            : q.isError ? <tr><td colSpan={7} className="tnone">History comes from the Barrow API, which is unreachable.</td></tr>
             : rows.length === 0 ? <tr><td colSpan={7} className="tnone">No closed positions yet.</td></tr>
             : rows.map((p) => {
               const r = Number(p.realizedPnl);
               return (
                 <tr key={p.id}>
-                  <td><b>{p.marketId}</b> <span className="pos-k">{kindTag(p)}</span></td>
-                  <td className={`mono ${p.side === "long" ? "t-ok" : "t-bad"}`}>{p.side === "long" ? "▲ Long" : "▼ Short"} <span className="t-muted">{p.leverage}×</span></td>
-                  <td className="r mono">{usdg(p.notional)}</td>
-                  <td className="r mono">{fmtPrice(p.entry, { max: 4 })}</td>
-                  <td className={`mono ${p.status === "liquidated" ? "t-bad" : "t-muted"}`}>{p.status}</td>
-                  <td className={`r mono ${p.realizedPnl === null ? "" : r >= 0 ? "t-ok" : "t-bad"}`}>{signedUsdg(p.realizedPnl)}</td>
-                  <td className="r mono t-muted">{fmtAgo(p.closedAt)}</td>
+                  <td data-label="Market"><b>{p.marketId}</b> <span className="pos-k">{kindTag(p)}</span></td>
+                  <td data-label="Side" className={`mono ${p.side === "long" ? "t-ok" : "t-bad"}`}>{p.side === "long" ? "▲ Long" : "▼ Short"} <span className="t-muted">{p.leverage}×</span></td>
+                  <td data-label="Notional" className="r mono">{usdg(p.notional)}</td>
+                  <td data-label="Entry" className="r mono">{fmtPrice(p.entry, { max: 4 })}</td>
+                  <td data-label="Result" className={`mono ${p.status === "liquidated" ? "t-bad" : "t-muted"}`}>{p.status}</td>
+                  <td data-label="Realized" className={`r mono ${p.realizedPnl === null ? "" : r >= 0 ? "t-ok" : "t-bad"}`}>{signedUsdg(p.realizedPnl)}</td>
+                  <td data-label="Closed" className="r mono t-muted">{fmtAgo(p.closedAt)}</td>
                 </tr>
               );
             })}

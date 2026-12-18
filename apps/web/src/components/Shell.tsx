@@ -50,7 +50,7 @@ function TopBalance() {
   const a = useAccountData();
   if (!a.signedIn) return null;
   return (
-    <Link href="/portfolio" className="topbal" title="Your Squawk balance. Open the account desk">
+    <Link href="/portfolio" className="topbal" title="Your Barrow balance. Open the account desk">
       <span className="lbl">Balance</span>
       <b className="mono">{a.data ? usdg(a.data.balance) : a.isError ? "—" : "…"}</b>
       <span className="topbal-u">USDG</span>
@@ -126,7 +126,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <div className="wrap mast-main">
-          <Link className="wordmark" href="/" aria-label={`${brand.name}, the floor`}>Squawk</Link>
+          <Link className="wordmark" href="/" aria-label={`${brand.name}, the floor`}>Barrow</Link>
           <nav className="mast-navwrap" aria-label="Sections"><Nav /></nav>
           <div className="mast-acct">
             <TopBalance />
@@ -143,7 +143,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {menu && (
         <div className="menu" role="dialog" aria-modal="true" aria-label="Sections">
           <div className="menu-h">
-            <Link className="wordmark" href="/" onClick={() => setMenu(false)}>Squawk</Link>
+            <Link className="wordmark" href="/" onClick={() => setMenu(false)}>Barrow</Link>
             <button className="menubtn" onClick={() => setMenu(false)} autoFocus>Close</button>
           </div>
           <nav aria-label="All sections"><Nav big onNav={() => setMenu(false)} /></nav>
@@ -167,14 +167,14 @@ export function Footer() {
     <footer className="colophon">
       <div className="wrap colo-g">
         <div className="colo-brand">
-          <span className="wordmark wordmark-sm">Squawk</span>
+          <span className="wordmark wordmark-sm">Barrow</span>
           <p className="colo-tag">{brand.tagline}</p>
           <p className="colo-legal">{brand.legal.notAffiliated}</p>
         </div>
         <div>
           <h2 className="lbl">Disclosures</h2>
           <p className="colo-tags"><Custodial /><NotAdvice /></p>
-          <p className="colo-fine">Deposits are held in Squawk&apos;s company wallet. Squawk never DMs you and will never ask for a seed phrase.</p>
+          <p className="colo-fine">Deposits are held in Barrow&apos;s company wallet. Barrow never DMs you and will never ask for a seed phrase.</p>
         </div>
         <div>
           <h2 className="lbl">Read</h2>
@@ -193,7 +193,7 @@ export function Footer() {
             <li><Link href="/admin">Desk admin</Link></li>
             {brand.socials.github && (
               <li>
-                <a href={brand.socials.github} target="_blank" rel="noopener noreferrer" className="colo-gh" aria-label="Squawk on GitHub (opens in a new tab)">
+                <a href={brand.socials.github} target="_blank" rel="noopener noreferrer" className="colo-gh" aria-label="Barrow on GitHub (opens in a new tab)">
                   <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
                   GitHub
                 </a>

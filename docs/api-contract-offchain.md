@@ -1,8 +1,8 @@
-# Squawk off-chain engine — API contract (v2)
+# Barrow off-chain engine — API contract (v2)
 
-Squawk now runs **off-chain and custodial**: users deposit USDG on Robinhood Chain to the company wallet; balances, positions, calls, copies/fades, fees and payouts live in Postgres; prices are live Chainlink index reads. Company wallet: `0x54d6a3c2ced47946cd7659c9adc28e6239370d16` (env `COMPANY_WALLET`, also in `@squawk/config` as `companyWallet`). All money values are **strings of USDG with 6 decimals stored as integer micro-USDG (numeric) in DB**; API returns decimal strings like "12.345678". Prices are decimal strings.
+Barrow now runs **off-chain and custodial**: users deposit USDG on Robinhood Chain to the company wallet; balances, positions, calls, copies/fades, fees and payouts live in Postgres; prices are live Chainlink index reads. Company wallet: `0x54d6a3c2ced47946cd7659c9adc28e6239370d16` (env `COMPANY_WALLET`, also in `@squawk/config` as `companyWallet`). All money values are **strings of USDG with 6 decimals stored as integer micro-USDG (numeric) in DB**; API returns decimal strings like "12.345678". Prices are decimal strings.
 
-Everything in docs/api-contract.md still applies (markets, proof, auth, gangs, ws, ai, voice) except where replaced below. All write endpoints require the SIWE session cookie (`credentials: "include"`) unless an API key is used (`Authorization: Bearer sqk_...`, trade-only scope).
+Everything in docs/api-contract.md still applies (markets, proof, auth, gangs, ws, ai, voice) except where replaced below. All write endpoints require the SIWE session cookie (`credentials: "include"`) unless an API key is used (`Authorization: Bearer brw_...`, trade-only scope).
 
 ## Account
 `GET /v1/account` → `{ address, handle, balance, held, equity, unrealizedPnl, deposits: Deposit[], withdrawals: Withdrawal[] }`

@@ -15,7 +15,7 @@ const warmOf = (g: Gang) => { const t = g.lastMessageAt ? toMs(g.lastMessageAt) 
 export function GangList({ limit, activeId, dense = false }: { limit?: number; activeId?: string; dense?: boolean }) {
   const { data, isLoading, isError, refetch } = useGangs();
   if (isLoading) return <ul className="gl-list">{Array.from({ length: 3 }, (_, i) => <li key={i} className="gl"><Skel w="60%" h={14} /></li>)}</ul>;
-  if (isError) return <Offline what="API offline">Gangs load from the Squawk API, which is unreachable right now. <button className="linkbtn" onClick={() => void refetch()}>Retry</button></Offline>;
+  if (isError) return <Offline what="API offline">Gangs load from the Barrow API, which is unreachable right now. <button className="linkbtn" onClick={() => void refetch()}>Retry</button></Offline>;
   const gangs = data?.gangs ?? [];
   if (!gangs.length) return <Empty title="No Gangs yet." code="Rooms" action={<Link className="btn btn-primary btn-sm" href="/gangs/new">Open the first room</Link>}>A Gang is a room where every member trade becomes a live call.</Empty>;
   return (

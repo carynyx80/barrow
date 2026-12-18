@@ -1,5 +1,5 @@
 /**
- * @squawk/voice-grammar — deterministic order grammar for Squawk Mic (spec §9.1).
+ * @squawk/voice-grammar — deterministic order grammar for Barrow Mic (spec §9.1).
  *
  * parseUtterance("long btc 5x 100 dollars")
  *   → { ok: true, ticket: { action: "long", marketId: "BTC-USD", side: "long", leverage: 5, sizeUsd: 100 } }
@@ -56,7 +56,7 @@ const LEV_UNITS = new Set(["x", "times", "leverage", "lev"]);
 const FILLER = new Set([
   "my", "the", "of", "on", "in", "with", "for", "please", "position", "positions", "a", "an", "go", "going",
   "and", "to", "by", "size", "worth", "market", "now", "order", "me", "i", "want", "wanna", "lets", "let's",
-  "it", "this", "that", "call", "trade", "some", "using", "squawk", "hey", "ok", "okay", "yo", "just", "get",
+  "it", "this", "that", "call", "trade", "some", "using", "squawk", "barrow", "hey", "ok", "okay", "yo", "just", "get",
   "put", "open", "up", "out", "all", "entire", "whole", "at", "is", "be", "would", "like", "can", "you",
   "mind", "never", "uh", "um", "erm", "hmm", "leverage", "lev", "times", "x", "dollars", "dollar", "bucks", "usd", "usdg",
 ]);

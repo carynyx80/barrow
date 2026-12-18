@@ -41,7 +41,7 @@ node scripts/verify/v1-chain.mjs          # block 140,224,033 (ts 1797501700)
 | `PUSH0` | supported (init code `5f5ff3` executed) |
 | `TSTORE`/`TLOAD` | **supported** — init code stored 0x2a in transient slot 1 and returned it |
 | `MCOPY` | supported |
-| `BLOBBASEFEE` | **not supported** ("BLOBBASEFEE is not supported on Arbitrum") — irrelevant to Squawk; `evm_version = cancun` compiles fine because no contract uses it |
+| `BLOBBASEFEE` | **not supported** ("BLOBBASEFEE is not supported on Arbitrum") — irrelevant to Barrow; `evm_version = cancun` compiles fine because no contract uses it |
 | `eth_estimateGas` of a TSTORE creation tx | 60,678 |
 | CREATE2 proxy `0x4e59…956C` | 69 bytes, codehash `0x2fa86add…7e4989` (pinned in `Deploy.s.sol`) |
 | Multicall3 | 3,808 bytes |
@@ -89,13 +89,13 @@ node scripts/verify/v6-bytecode-diff.mjs <v4-core> <v4-periphery>
 |---|---|---|---|
 | PoolManager `0x8366…0951` | 24,009 | `0xbd388118…5626` | **identical** to v4-core@`bea7f6d` after masking its one immutable (= its own address, NoDelegateCall) |
 | StateView `0xf333…673b` | 3,531 | `0x7d9c591e…78a6` | **identical** to v4-periphery@`1e1d8e9` after masking immutables |
-| V4Quoter `0x8Dc1…8F94` | 6,118 | see json | same size, 4,654 bytes differ vs periphery HEAD — **not verified** (deployed from an earlier commit; not needed on-chain by Squawk) |
+| V4Quoter `0x8Dc1…8F94` | 6,118 | see json | same size, 4,654 bytes differ vs periphery HEAD — **not verified** (deployed from an earlier commit; not needed on-chain by Barrow) |
 | PositionManager `0x58da…4fA7` | 23,877 | see json | 20,013 bytes at HEAD — **not verified** (older commit; treasury-only use) |
 | Permit2 `0x0000…8BA3` | 9,152 | `0x5208783f…7fca` | `DOMAIN_SEPARATOR()` equals the canonical EIP-712 domain for ("Permit2", 4663, address) |
 
 Wiring: StateView, V4Quoter, PositionManager, PositionDescriptor and both Universal Routers all report `poolManager()` = `0x8366…0951`; PositionManager `permit2()` = canonical Permit2. `Deploy.s.sol` now refuses to run unless `POOL_MANAGER.codehash` equals the V6 value.
 
-**V7:** both Universal Routers are live (24,546 / 24,380 bytes) and point at the same PoolManager. Squawk has no router dependency; the Uniswap page itself was not re-read (not reachable from the sandbox).
+**V7:** both Universal Routers are live (24,546 / 24,380 bytes) and point at the same PoolManager. Barrow has no router dependency; the Uniswap page itself was not re-read (not reachable from the sandbox).
 
 ## V8 — live v4 pool inventory
 
@@ -108,7 +108,7 @@ USDG, WETH, cbBTC, native ETH, USDC, USDT, TSLA, NVDA, AAPL, SPY, QQQ, COIN, MST
 valued at the feeds — a depth proxy for concentrated liquidity, **not TVL**. Deviation = pool price vs feed ratio.
 
 Result: **3,734** pools found, **523** with in-range liquidity, 3,211 empty. Hookless pools passing the listing rule
-(≥ $25k in-range, |dev| ≤ 150 bps) for Squawk's spot pairs (selection; full list in the json):
+(≥ $25k in-range, |dev| ≤ 150 bps) for Barrow's spot pairs (selection; full list in the json):
 
 | Pair | Fee | Tick sp. | Hooks | In-range virtual $ | Dev (bps) | PoolId |
 |---|---|---|---|---|---|---|
@@ -125,12 +125,12 @@ Result: **3,734** pools found, **523** with in-range liquidity, 3,211 empty. Hoo
 | USDG / cbBTC | 1500 | 15 | none | 89k | −30 | `0x94c62eeb…e48a` |
 
 Notes:
-- The deepest ETH/USDG pools use **native ETH** (e.g. dynamic-fee hooked pool `0xbac3…` ≈ $25.8M; hookless 100/1 ≈ $544k). `SquawkRouter` rejects native currency by design, so WETH/USDG 200/4 is the WETH route.
+- The deepest ETH/USDG pools use **native ETH** (e.g. dynamic-fee hooked pool `0xbac3…` ≈ $25.8M; hookless 100/1 ≈ $544k). `BarrowRouter` rejects native currency by design, so WETH/USDG 200/4 is the WETH route.
 - **QQQ/USDG and GLD/USDG exist only as hooked dynamic-fee pools** (hooks `0x08E5…A080`, `0xB608…`). Hooked third-party pools need source review before listing (V8 rule) — not done.
 - Some hooked pools are far off-feed (e.g. a USDG/NVDA pool at −3,737 bps, SPY/USDG `0xcb41…` at +799 bps) — exactly what the deviation guard is for.
 - Fork tests swap for real through the WETH/USDG 200/4 pool and the SPY/USDG 3000/60 pool (see evidence).
 
-## V9 — SquawkHook mining (fork)
+## V9 — BarrowHook mining (fork)
 
 `Deploy.s.sol` mines a CREATE2 salt against the deterministic proxy `0x4e59…956C` until the address's low 14 bits
 equal `0x20C4`. On the fork at block 140,237,646 the anvil-key-0 deployer produced hook `0xB6f631cE7f77CBF9f9Be8F576Fb816a5536Ee0C4`

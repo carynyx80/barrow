@@ -44,8 +44,8 @@ export function LiveView() {
   const svc = probe.url === null || probe.isLoading ? "Checking" : !probe.url || p?.state === "off" ? "Not deployed" : p?.state === "down" ? "Unreachable" : p?.state === "unconfigured" ? "No credentials" : up ? "Online" : "—";
   return (
     <div className="wrap">
-      <PageHead ch="05" kicker="Streams" title="Live" sub="Traders stream their desk. Every call they post rides on the video as a caption you can copy or fade, driven by Squawk's ledger, so editing the video can't fake one."
-        right={<><NotAdvice>Not advice · Squawk pays streamers when you copy</NotAdvice><span className="tag">18+</span></>}
+      <PageHead ch="05" kicker="Streams" title="Live" sub="Traders stream their desk. Every call they post rides on the video as a caption you can copy or fade, driven by Barrow's ledger, so editing the video can't fake one."
+        right={<><NotAdvice>Not advice · Barrow pays streamers when you copy</NotAdvice><span className="tag">18+</span></>}
         meta={<StageNote stage={2} live={false}>Live streams stay off until legal sign-off.</StageNote>} />
       <section className="balblock live-block" aria-labelledby="live-h">
         <div className="bal-main">

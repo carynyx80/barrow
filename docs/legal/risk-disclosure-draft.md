@@ -1,13 +1,13 @@
-# Squawk — Risk Disclosure
+# Barrow — Risk Disclosure
 
 > **DRAFT FOR COUNSEL — NOT REVIEWED, NOT IN FORCE.** Prepared by the build team from the spec (§23) and the on-chain
 > verification log. Counsel must review before any user sees it.
 
-Trading on Squawk can lose you some or all of the money you put in. Read this before you deposit.
+Trading on Barrow can lose you some or all of the money you put in. Read this before you deposit.
 
 ## Smart-contract risk
-- Bugs in Squawk's software can cause loss of funds. Caps are kept small on purpose.
-- Squawk depends on contracts it does not control: the Uniswap v4 PoolManager on Robinhood Chain (its bytecode was
+- Bugs in Barrow's software can cause loss of funds. Caps are kept small on purpose.
+- Barrow depends on contracts it does not control: the Uniswap v4 PoolManager on Robinhood Chain (its bytecode was
   checked against the published source on 2026-12-17), token contracts and price feeds.
 
 ## Market risk
@@ -25,18 +25,18 @@ Trading on Squawk can lose you some or all of the money you put in. Read this be
 - Profits are capped at 9× margin per position and are reduced if you close very soon after opening.
 
 ## Oracle and network risk
-- Prices come from third-party feeds. Feeds can be late, wrong or paused. Squawk refuses stale or invalid prices, which
+- Prices come from third-party feeds. Feeds can be late, wrong or paused. Barrow refuses stale or invalid prices, which
   can block trading.
 - Robinhood Chain is a layer-2 network run by a single sequencer. If it stops, nothing can trade; after it restarts
-  Squawk waits a grace period before allowing new risk or liquidations.
+  Barrow waits a grace period before allowing new risk or liquidations.
 
 ## Issuer and token risk
-- **USDG** is issued by Paxos and can be frozen or paused by its issuer. A freeze affecting Squawk contracts would halt
+- **USDG** is issued by Paxos and can be frozen or paused by its issuer. A freeze affecting Barrow contracts would halt
   them.
 - **cbBTC** is issued by Coinbase; its contract on Robinhood Chain has pause and freeze functions (verified on-chain
   2026-12-17). Its official listing for this chain was not confirmed at build time.
 - Stock tokens are issued by a third party; their price feeds can be paused by the issuer.
-- Look-alike tokens exist. Squawk only trades tokens on its allow-list and blocks known impostors, but check addresses
+- Look-alike tokens exist. Barrow only trades tokens on its allow-list and blocks known impostors, but check addresses
   yourself.
 
 ## Agent and AI risk
@@ -48,4 +48,4 @@ Trading on Squawk can lose you some or all of the money you put in. Read this be
 - Rules for perps, copy trading and live finance streams differ by country and may change. Features may be unavailable
   where you live.
 
-Squawk is not advice and is not affiliated with Robinhood, Coinbase, Paxos, Chainlink or Uniswap.
+Barrow is not advice and is not affiliated with Robinhood, Coinbase, Paxos, Chainlink or Uniswap.

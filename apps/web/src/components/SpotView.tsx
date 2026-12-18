@@ -25,13 +25,13 @@ export function SpotView() {
 
   return (
     <div className="wrap">
-      <PageHead ch="03" kicker="Spot · synthetic" title="Spot" sub="Buy exposure to a market at its live Chainlink index, 1× with no liquidation. It settles in USDG on Squawk's books. You don't own the token."
+      <PageHead ch="03" kicker="Spot · synthetic" title="Spot" sub="Buy exposure to a market at its live Chainlink index, 1× with no liquidation. It settles in USDG on Barrow's books. You don't own the token."
         right={<><span className="tag tag-brand">Synthetic · settles in USDG</span><Custodial /></>} />
       <div className="cols cols-5-7 spot-g">
         <section className="ticket" id="spot-ticket" aria-labelledby="spot-h">
           <div className="ticket-h"><h2 id="spot-h">Spot ticket</h2><span className="mono">1× · no liquidation</span></div>
           <div className="tf">
-            <div className="tf-head"><label htmlFor="spend" className="tf-n"><span>1</span>Spend</label><span className="tf-aux">{acct.signedIn ? <>free <span className="mono">{acct.data ? usdg(acct.data.balance) : "…"}</span> USDG</> : "from your Squawk balance"}</span></div>
+            <div className="tf-head"><label htmlFor="spend" className="tf-n"><span>1</span>Spend</label><span className="tf-aux">{acct.signedIn ? <>free <span className="mono">{acct.data ? usdg(acct.data.balance) : "…"}</span> USDG</> : "from your Barrow balance"}</span></div>
             <div className="amt">
               <span className="amt-cur" aria-hidden="true">$</span>
               <input id="spend" className="amt-in" placeholder="0" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} autoComplete="off" />
@@ -51,7 +51,7 @@ export function SpotView() {
               <Spec k="Leverage" v="1×, no liquidation" />
               <Spec k="State" v={<StateTag state={live?.state ?? null} reason={live?.stateReason} />} />
             </SpecSheet>
-            <p className="capline"><b>Synthetic</b>: Squawk records the holding on its books at the index. It settles in USDG; you don&apos;t own the token.</p>
+            <p className="capline"><b>Synthetic</b>: Barrow records the holding on its books at the index. It settles in USDG; you don&apos;t own the token.</p>
           </div>
           <div className="ticket-submit">
             <Submit spot marketId={sel.id} side="long" margin={amt} leverage={1} state={live?.state ?? null} rejected={null} />

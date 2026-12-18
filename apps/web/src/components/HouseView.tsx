@@ -45,9 +45,9 @@ export function HouseView() {
   );
   return (
     <div className="wrap">
-      <PageHead ch="07" kicker="Counterparty" title="House book" sub="Squawk's house takes the other side of every trade. Reserves are the live USDG balance of the company wallet; liabilities are every user balance plus what is owed on open positions. New risk is refused when reserved profit would not fit."
+      <PageHead ch="07" kicker="Counterparty" title="House book" sub="Barrow's house takes the other side of every trade. Reserves are the live USDG balance of the company wallet; liabilities are every user balance plus what is owed on open positions. New risk is refused when reserved profit would not fit."
         right={<Custodial />} meta={d?.checkedAt ? <span className="t-muted">Read {fmtAgo(d.checkedAt)}{d.block ? ` · block ${fmtInt(d.block)}` : ""}</span> : null} />
-      {r.isError && <Offline what="Reserves offline">The house book is read from the chain and the ledger by the Squawk API, which is unreachable. Nothing is shown rather than a guess.</Offline>}
+      {r.isError && <Offline what="Reserves offline">The house book is read from the chain and the ledger by the Barrow API, which is unreachable. Nothing is shown rather than a guess.</Offline>}
       <section className="balblock house-block" aria-labelledby="hb-h">
         <div className="bal-main">
           <h2 id="hb-h" className="bal-k">Coverage</h2>
@@ -94,7 +94,7 @@ export function HouseView() {
         </Section>
         <Section n="4" title="How the house stays good" id="good-h">
           <SpecSheet>
-            <Spec k="Custody" v="Squawk company wallet" />
+            <Spec k="Custody" v="Barrow company wallet" />
             <Spec k="Wallet" v={<a className="xlink mono" href={explorerAddr(wallet)} target="_blank" rel="noopener noreferrer">{short(wallet)}</a>} />
             <Spec k="Profit cap" v={`${params.profitCapMultiple.value}× margin after fee`} />
             <Spec k="New risk allowed while" v="reserved ≤ 80% of free" />

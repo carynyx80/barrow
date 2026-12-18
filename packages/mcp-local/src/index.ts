@@ -1,25 +1,25 @@
 /**
- * Squawk MCP tools over stdio, running on your own machine.
- * Same tools as the hosted server. Squawk's server never sees anything you configure here.
+ * Barrow MCP tools over stdio, running on your own machine.
+ * Same tools as the hosted server. Barrow's server never sees anything you configure here.
  * stdout carries the MCP protocol, so all logging goes to stderr.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { createToolRuntime, registerSquawkTools, SERVER_INFO, SERVER_INSTRUCTIONS } from "@squawk/mcp-tools";
+import { createToolRuntime, registerBarrowTools, SERVER_INFO, SERVER_INSTRUCTIONS } from "@squawk/mcp-tools";
 
 const str = (k: string) => (process.env[k]?.trim() ? process.env[k]!.trim() : undefined);
 
 const runtime = createToolRuntime({
-  apiUrl: str("SQUAWK_API_URL") ?? str("API_URL") ?? "https://api-production-4f5a1fdd.up.railway.app",
+  apiUrl: str("BARROW_API_URL") ?? str("API_URL") ?? "https://api-production-4f5a1fdd.up.railway.app",
   rpcPrimary: str("RPC_URL_PRIMARY"),
   rpcSecondary: str("RPC_URL_SECONDARY"),
   mode: "local",
 });
 
 const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS });
-registerSquawkTools(server, runtime, { apiKey: str("SQUAWK_API_KEY") });
+registerBarrowTools(server, runtime, { apiKey: str("BARROW_API_KEY") });
 await server.connect(new StdioServerTransport());
-process.stderr.write(`squawk-mcp-local: ready on stdio (read tools live; write tools ${str("SQUAWK_API_KEY") ? "enabled with SQUAWK_API_KEY" : "need SQUAWK_API_KEY"})\n`);
+process.stderr.write(`squawk-mcp-local: ready on stdio (read tools live; write tools ${str("BARROW_API_KEY") ? "enabled with BARROW_API_KEY" : "need BARROW_API_KEY"})\n`);
 
 const stop = async () => {
   await server.close().catch(() => undefined);

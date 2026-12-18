@@ -10,7 +10,7 @@
 ## A. Preview post (usable today — the contracts are not deployed)
 **Precondition:** none beyond the app being reachable.
 
-> Building Squawk: a trading floor where every trade is a call.
+> Building Barrow: a trading floor where every trade is a call.
 >
 > Join a Gang. When someone trades, it shows up as a live call. You get three minutes to copy it or fade it — your
 > wallet, your account, your choice.
@@ -22,9 +22,9 @@
 > {LINK}
 
 ## B. Thread — how it works (post only after Stage 1 mainnet deploy + `/proof` shows the addresses)
-1. Squawk is live on Robinhood Chain. Hear the call, make the trade. (thread)
-2. Every Squawk account is a contract you own. It can swap, post a call, copy or fade. Only you can move funds
-   out of it — not Squawk, not an agent key. There is no "execute anything" function in it.
+1. Barrow is live on Robinhood Chain. Hear the call, make the trade. (thread)
+2. Every Barrow account is a contract you own. It can swap, post a call, copy or fade. Only you can move funds
+   out of it — not Barrow, not an agent key. There is no "execute anything" function in it.
 3. A call is a real trade, posted on-chain with its fill price. Copies land at the price *now*, and you see the gap
    before you confirm.
 4. Copy window: three minutes. After that the contract refuses the copy. You can't copy yourself, even from a second
@@ -40,13 +40,13 @@
 **Precondition:** copy fees enabled — requires `docs/legal-signoff.md` (§0.10). Until then, drop the second sentence.
 
 ## D. Builder / agent post (Stage 3 only)
-> Give an agent a Squawk session key: it can trade inside the limits you set — size, leverage, markets, daily loss,
+> Give an agent a Barrow session key: it can trade inside the limits you set — size, leverage, markets, daily loss,
 > expiry — and nothing else. No withdrawals, ever. Revoke it and it stops next block. {LINK}/agents
 > Not advice.
 
 **Precondition:** Stage 3 DoD (session-key e2e, revoke-next-block evidence, hosted key in KMS).
 
 ## E. Footer lines (reuse everywhere)
-- Squawk is an independent project and is not affiliated with Robinhood, Coinbase, Paxos, Chainlink or Uniswap.
+- Barrow is an independent project and is not affiliated with Robinhood, Coinbase, Paxos, Chainlink or Uniswap.
 - Not advice. Copying carries the same risk as trading.
-- Squawk will never DM you. Support happens in public channels only.
+- Barrow will never DM you. Support happens in public channels only.

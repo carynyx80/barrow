@@ -81,11 +81,11 @@ function DepositPanel() {
     <Section n="2" title="Deposit" id="dep-h" className="dep" aside={<span>USDG · chain {info.data?.chainId ?? robinhoodChain.id} · {need} confirmations</span>}>
       <div className="dep-g" id="deposit">
         <div className="dep-qr">
-          <QR value={wallet} label={`QR code of the Squawk company wallet address ${wallet}`} />
+          <QR value={wallet} label={`QR code of the Barrow company wallet address ${wallet}`} />
           <span className="cap">Address only · USDG on Robinhood Chain</span>
         </div>
         <div className="dep-b">
-          <span className="lbl">Squawk company wallet</span>
+          <span className="lbl">Barrow company wallet</span>
           <code className="dep-addr mono">{wallet}</code>
           <div className="btnrow">
             <CopyKey value={wallet} label="Copy address" />
@@ -94,7 +94,7 @@ function DepositPanel() {
           <ul className="rules-l">
             <li>Send <b>USDG only</b> ({short(USDG.address, 6, 4)}). Other tokens are not credited.</li>
             <li>Credits the address that sent it, after {need} confirmations. Minimum {min} USDG.</li>
-            <li>Funds sit in Squawk&apos;s company wallet. Squawk holds them for you.</li>
+            <li>Funds sit in Barrow&apos;s company wallet. Barrow holds them for you.</li>
           </ul>
         </div>
       </div>
@@ -196,7 +196,7 @@ function Ledger() {
   }, [acct.data]);
   return (
     <div className="tbl-wrap" tabIndex={0}>
-      <table className="tbl ledg">
+      <table className="tbl ledg stack">
         <caption className="sr-only">Deposits and withdrawals</caption>
         <thead><tr><th scope="col">Dir.</th><th scope="col" className="r">Amount</th><th scope="col">Status</th><th scope="col">Transaction</th><th scope="col" className="r">When</th></tr></thead>
         <tbody>
@@ -205,11 +205,11 @@ function Ledger() {
             : rows.length === 0 ? <tr><td colSpan={5} className="tnone">No deposits or withdrawals yet.</td></tr>
             : rows.map((r) => (
               <tr key={r.k + r.id}>
-                <td><span className="lbl">{r.k === "IN" ? "In" : "Out"}</span></td>
-                <td className={`r mono ${r.k === "IN" ? "t-ok" : ""}`}>{r.k === "IN" ? "+" : "−"}{usdg(r.amount)}</td>
-                <td className={`${r.status === "rejected" || r.status === "orphaned" ? "t-bad" : r.status === "pending" || r.status === "queued" ? "t-warn" : "t-muted"}`}>{r.status}{r.note ? <span className="t-muted"> · {r.note}</span> : null}</td>
-                <td className="mono">{r.tx ? <a className="addr" href={explorerTx(r.tx)} target="_blank" rel="noopener noreferrer">{short(r.tx, 10, 6)}</a> : <span className="t-muted">{r.k === "OUT" && r.status === "queued" ? "awaiting payment" : "—"}</span>}</td>
-                <td className="r mono t-muted">{fmtAgo(r.at)}</td>
+                <td data-label="Dir."><span className="lbl">{r.k === "IN" ? "In" : "Out"}</span></td>
+                <td data-label="Amount" className={`r mono ${r.k === "IN" ? "t-ok" : ""}`}>{r.k === "IN" ? "+" : "−"}{usdg(r.amount)}</td>
+                <td data-label="Status" className={`${r.status === "rejected" || r.status === "orphaned" ? "t-bad" : r.status === "pending" || r.status === "queued" ? "t-warn" : "t-muted"}`}>{r.status}{r.note ? <span className="t-muted"> · {r.note}</span> : null}</td>
+                <td data-label="Transaction" className="mono">{r.tx ? <a className="addr" href={explorerTx(r.tx)} target="_blank" rel="noopener noreferrer">{short(r.tx, 10, 6)}</a> : <span className="t-muted">{r.k === "OUT" && r.status === "queued" ? "awaiting payment" : "—"}</span>}</td>
+                <td data-label="When" className="r mono t-muted">{fmtAgo(r.at)}</td>
               </tr>
             ))}
         </tbody>
@@ -232,7 +232,7 @@ export function AccountDesk() {
   );
   return (
     <div className="wrap">
-      <PageHead ch="ME" kicker="Account desk" title="Portfolio" sub="Your USDG balance on Squawk's books. Deposits go to the company wallet and credit here; trades settle at live Chainlink index prices; withdrawals are paid from the company wallet after review." right={<Custodial />} />
+      <PageHead ch="ME" kicker="Account desk" title="Portfolio" sub="Your USDG balance on Barrow's books. Deposits go to the company wallet and credit here; trades settle at live Chainlink index prices; withdrawals are paid from the company wallet after review." right={<Custodial />} />
       {signedIn ? (
         <section className="balblock" aria-labelledby="bal-h">
           <div className="bal-main">
@@ -255,7 +255,7 @@ export function AccountDesk() {
           </div>
         </section>
       )}
-      {signedIn && acct.isError && <Offline what="Account offline">Balances come from the Squawk API, which is unreachable. Nothing is estimated.</Offline>}
+      {signedIn && acct.isError && <Offline what="Account offline">Balances come from the Barrow API, which is unreachable. Nothing is estimated.</Offline>}
       <div className="cols cols-7-5">
         <DepositPanel />
         <WithdrawPanel />

@@ -17,7 +17,7 @@ function makeWagmi() {
     connectors.push(walletConnect({
       projectId: rt.wcProjectId,
       showQrModal: true,
-      metadata: { name: "Squawk", description: "Social trading floor", url: window.location.origin, icons: [`${window.location.origin}/brand/mark.svg`] },
+      metadata: { name: "Barrow", description: "Social trading floor", url: window.location.origin, icons: [`${window.location.origin}/brand/mark.svg`] },
     }));
   }
   return createConfig({ chains: [chain], connectors, transports: { [chain.id]: http(chain.rpcUrls.default.http[0]) }, ssr: true });

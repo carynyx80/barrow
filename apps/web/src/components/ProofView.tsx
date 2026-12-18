@@ -38,7 +38,7 @@ function Row({ s, name, addr, value, v }: { s: St; name: ReactNode; addr: string
 
 const uniNames: Record<string, string> = { poolManager: "PoolManager", positionManager: "PositionManager", v4Quoter: "V4Quoter", stateView: "StateView", permit2: "Permit2", positionDescriptor: "PositionDescriptor" };
 
-/** Proof of reserves: the company wallet's live USDG balance set against everything Squawk owes. */
+/** Proof of reserves: the company wallet's live USDG balance set against everything Barrow owes. */
 function Reserves() {
   const r = useReserves();
   const d = r.data;
@@ -97,7 +97,7 @@ export function ProofView() {
 
   return (
     <div className="wrap">
-      <PageHead ch="09" kicker="Verification" title="Proof" sub="Reserves first: the company wallet's live USDG balance against what Squawk owes. Then every address the app knows, checked against the live chain. The API reads it from Robinhood Chain and this page shows exactly what came back." />
+      <PageHead ch="09" kicker="Verification" title="Proof" sub="Reserves first: the company wallet's live USDG balance against what Barrow owes. Then every address the app knows, checked against the live chain. The API reads it from Robinhood Chain and this page shows exactly what came back." />
       <Reserves />
       <div className="chkbar">
         <dl className="figs">

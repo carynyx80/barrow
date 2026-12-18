@@ -39,7 +39,7 @@ export function SettingsView() {
           </Row>
         </Section>
         <Section n="2" title="Display" id="disp-h">
-          <Row t="Motion" d="Squawk has almost none: price changes get a brief underlay and the copy window bar empties. System follows your reduced-motion setting.">
+          <Row t="Motion" d="Barrow has almost none: price changes get a brief underlay and the copy window bar empties. System follows your reduced-motion setting.">
             <div className="seg" role="group" aria-label="Motion">{(["system", "reduced", "full"] as MotionPref[]).map((m) => <button key={m} className={p.motion === m ? "on" : ""} aria-pressed={p.motion === m} onClick={() => p.setMotion(m)}>{m}</button>)}</div>
           </Row>
           <Row t="Keyboard" d="Keys 1 to 9 and 0 jump to the sections in the masthead. Press / to type an order, hold Space to say one." />

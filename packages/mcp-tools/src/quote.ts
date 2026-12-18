@@ -23,7 +23,7 @@ export function perpQuote(m: MarketView, q: PerpQuoteInput) {
   if (q.leverage > lev.tier) {
     return { ok: false as const, market: m.id, state: m.state, reason: `Leverage ${q.leverage}× exceeds the ${cfg.kind} maximum of ${lev.tier}× (base ${lev.base}×, hard bound ${lev.hard}×)` };
   }
-  if (q.leverage > lev.base) warnings.push(`Leverage above ${lev.base}× needs a $SQUAWK staking tier (max ${lev.tier}×).`);
+  if (q.leverage > lev.base) warnings.push(`Leverage above ${lev.base}× needs a $BARROW staking tier (max ${lev.tier}×).`);
   if (m.state !== "OPEN") warnings.push(`Market is ${m.state}${m.stateReason ? ` (${m.stateReason})` : ""}: new positions would be rejected.`);
   if (cfg.launch !== "stage2") warnings.push("Equity/ETF markets trade only while the feed is fresh and the stock oracle is not paused.");
 
@@ -78,11 +78,11 @@ export function perpQuote(m: MarketView, q: PerpQuoteInput) {
     maxPayoutUsd: usd(cap + margin),
     profitCap: `Max payout: ${params.profitCapMultiple.value + 1}× margin back (profit capped at ${params.profitCapMultiple.value}× margin)`,
     assumptions: [
-      "Estimated at zero net skew; the Squawk engine fills against live skew. No borrow fee in the off-chain engine.",
+      "Estimated at zero net skew; the Barrow engine fills against live skew. No borrow fee in the off-chain engine.",
       "PnL, equity and liquidation use the Chainlink index, never the vAMM mark.",
       "Open fee is counted against margin in the liquidation price (conservative).",
     ],
     warnings,
-    notAdvice: "Not advice. Quotes are estimates from the live index; the Squawk engine fill is the source of truth.",
+    notAdvice: "Not advice. Quotes are estimates from the live index; the Barrow engine fill is the source of truth.",
   };
 }

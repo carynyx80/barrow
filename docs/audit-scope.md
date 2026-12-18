@@ -12,27 +12,27 @@ Prepared 2026-12-17. Firm, budget and dates: **not chosen** (V24, owner). Bug-bo
 ## In scope — stage 1 (spot + social) — audit first
 | File | nSLOC | Notes |
 |---|---|---|
-| `src/core/SquawkRegistry.sol` | 218 | constant deny list, token/pool/market listing with code-hash and decimals checks |
-| `src/core/SquawkAccount.sol` | 198 | EIP-1167 clone; typed API only; custody boundary (§4.3 A1–A3) |
-| `src/core/SquawkAccountFactory.sol` | 37 | CREATE2 clones |
-| `src/core/SquawkCalls.sol` | 181 | call posting, copy window, self-copy block, rate limit |
-| `src/core/SquawkFeeRouter.sol` | 208 | bucket splits, escrow, caller payout delay / forfeit / void, conservation |
-| `src/spot/SquawkRouter.sol` | 167 | `unlock` / `unlockCallback`, multi-hop, fees, oracle-deviation guard |
-| `src/spot/SquawkHook.sol` | 134 | v4 hook (flags 0x20C4), transient attribution, afterSwapReturnDelta fee |
-| `src/perps/SquawkOracle.sol` | 32 | used by stage 1 for the spot oracle guard |
+| `src/core/BarrowRegistry.sol` | 218 | constant deny list, token/pool/market listing with code-hash and decimals checks |
+| `src/core/BarrowAccount.sol` | 198 | EIP-1167 clone; typed API only; custody boundary (§4.3 A1–A3) |
+| `src/core/BarrowAccountFactory.sol` | 37 | CREATE2 clones |
+| `src/core/BarrowCalls.sol` | 181 | call posting, copy window, self-copy block, rate limit |
+| `src/core/BarrowFeeRouter.sol` | 208 | bucket splits, escrow, caller payout delay / forfeit / void, conservation |
+| `src/spot/BarrowRouter.sol` | 167 | `unlock` / `unlockCallback`, multi-hop, fees, oracle-deviation guard |
+| `src/spot/BarrowHook.sol` | 134 | v4 hook (flags 0x20C4), transient attribution, afterSwapReturnDelta fee |
+| `src/perps/BarrowOracle.sol` | 32 | used by stage 1 for the spot oracle guard |
 | `src/gov/*` | 147 | governor-lite timelock, guardian (pause-only), `Governed` base |
 | `src/lib/*`, `src/interfaces/*` | 234 | FullMath, SafeTransfer, Clones, v4 subset |
 | `script/Deploy.s.sol` | — | deploy order, hook mining, governor handover, codehash pins |
 
 ## In scope — stage 2/3 (second engagement, before perps or agents ship)
-`src/perps/SquawkPerps.sol` (407), `src/perps/VammMath.sol` (102), `src/perps/SquawkVault.sol` (141),
-`src/perps/SequencerHeartbeat.sol` (38), `src/agents/SquawkSessionManager.sol` (255). Cross-language KATs
+`src/perps/BarrowPerps.sol` (407), `src/perps/VammMath.sol` (102), `src/perps/BarrowVault.sol` (141),
+`src/perps/SequencerHeartbeat.sol` (38), `src/agents/BarrowSessionManager.sol` (255). Cross-language KATs
 (`packages/perps-ref`, `packages/perps-math`) are reference material for the vAMM math.
 
 Total in-tree nSLOC ≈ 2,500.
 
 ## Invariants the auditor should try to break
-1. Only the account owner can move tokens out of a `SquawkAccount`; session manager / router / hook / guardian never can (A1–A3).
+1. Only the account owner can move tokens out of a `BarrowAccount`; session manager / router / hook / guardian never can (A1–A3).
 2. Router and hook hold zero balance between transactions; router output goes only to `msg.sender`.
 3. Fee router: `balanceOf(token) ≥ liabilities[token]`; bucket splits sum exactly; caller payouts only after delay and
    only if not forfeited/voided.
@@ -46,7 +46,7 @@ Total in-tree nSLOC ≈ 2,500.
 
 ## Known issues / design choices to disclose up front
 - Slither triage in `docs/static-analysis.md` (2 High false positives; CEI re-ordering suggested in
-  `SquawkPerps.addMargin` and `SquawkVault.deposit`; missing events on several governor setters).
+  `BarrowPerps.addMargin` and `BarrowVault.deposit`; missing events on several governor setters).
 - Vault NAV = USDG balance (unrealised trader PnL not marked into NAV) — documented simplification.
 - cbBTC collateral not implemented.
 - Spot oracle guard compares input *net of* router/copy fees with output *net of* the hook fee — so the hook fee counts

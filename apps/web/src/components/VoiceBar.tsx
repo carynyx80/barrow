@@ -156,7 +156,7 @@ export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
   const pop = open && (
     <div className="vpop" role="dialog" aria-label="Voice order ticket">
       <div className="vpop-h">
-        <span className="lbl">Squawk Mic</span>
+        <span className="lbl">Barrow Mic</span>
         <button className="iconbtn" onClick={() => setSt({ k: "idle" })} aria-label="Close"><Icon name="close" size={14} /></button>
       </div>
       {st.k === "listening" && <div className="vpop-live" aria-live="polite"><span className="rec-dot" />Listening… <em>{st.interim || "say “long BTC 5x 100 dollars”"}</em></div>}
@@ -178,7 +178,7 @@ export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
     return (
       <div className="fab-wrap">
         {pop}
-        <button className={`fab ${st.k === "listening" ? "rec" : ""}`} onClick={listen} aria-label={st.k === "listening" ? "Stop listening" : "Squawk an order"}><Icon name="mic" size={22} /></button>
+        <button className={`fab ${st.k === "listening" ? "rec" : ""}`} onClick={listen} aria-label={st.k === "listening" ? "Stop listening" : "Barrow an order"}><Icon name="mic" size={22} /></button>
       </div>
     );
   }

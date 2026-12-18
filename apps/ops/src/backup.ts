@@ -63,7 +63,7 @@ main().then(
   async (e) => {
     const msg = scrub((e as Error).message);
     log("error", "backup FAILED", { err: msg });
-    await alert(`🔴 Squawk nightly database backup FAILED: ${msg}`);
+    await alert(`🔴 Barrow nightly database backup FAILED: ${msg}`);
     process.exit(1);
   },
 );

@@ -1,5 +1,5 @@
 /**
- * zod input schemas for the Squawk MCP tools (spec §9.4).
+ * zod input schemas for the Barrow MCP tools (spec §9.4).
  * Shapes are ZodRawShapes so they plug straight into McpServer.registerTool; `z.object(shape)` gives the full schema.
  */
 import { z } from "zod";
@@ -18,8 +18,8 @@ export const MarketId = z
 export const Side = z.enum(["long", "short"]).describe("Position side");
 const UsdAmount = z.number().positive().max(10_000_000).describe("USD amount (whole dollars, decimals allowed)");
 const Leverage = z.number().min(1).max(10).describe("Leverage multiple (server max per market kind: crypto 10×, equity/ETF 3×; your API key may set lower)");
-const PositionId = z.string().regex(/^\d{1,18}$/, "positionId must be a decimal integer").describe("Squawk position id");
-const CallId = z.string().regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/, "callId must be a call UUID").describe("Squawk call id (UUID from list_open_calls)");
+const PositionId = z.string().regex(/^\d{1,18}$/, "positionId must be a decimal integer").describe("Barrow position id");
+const CallId = z.string().regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/, "callId must be a call UUID").describe("Barrow call id (UUID from list_open_calls)");
 
 export const shapes = {
   list_markets: {},

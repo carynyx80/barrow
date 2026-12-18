@@ -1,7 +1,7 @@
 // Every user-visible brand value lives here. Palette follows the owner's uniference.app system.
 export const brand = {
-  name: "Squawk",
-  ticker: "$SQUAWK",
+  name: "Barrow",
+  ticker: "$BARROW",
   tagline: "Hear the call. Make the trade.",
   taglineAlts: ["The floor is live.", "Copy it or fade it. Three minutes.", "Your desk, on air."],
   socials: { github: "https://github.com/carynyx80/squawk", x: "", telegram: "" },
@@ -15,7 +15,7 @@ export const brand = {
   chain: { id: 4663, name: "Robinhood Chain" },
   audit: { reportUrl: "" },
   legal: {
-    notAffiliated: "Squawk is an independent project, not affiliated with Robinhood or any issuer.",
+    notAffiliated: "Barrow is an independent project, not affiliated with Robinhood or any issuer.",
     riskUrl: "/docs/risk", termsUrl: "/docs/terms",
   },
   intro: { durationMs: 4500, showOncePerSession: true },

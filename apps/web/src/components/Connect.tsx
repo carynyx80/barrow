@@ -63,7 +63,7 @@ export function ConnectPill() {
               ))}
               {!hasInjected && <p className="dd-note">No browser wallet found. Install one, or use a wallet app's built-in browser.</p>}
               {error && <p className="dd-note bad">{error.message.split("\n")[0]}</p>}
-              <p className="dd-fine">Your wallet signs you in. Deposits you send are held in Squawk&apos;s company wallet.</p>
+              <p className="dd-fine">Your wallet signs you in. Deposits you send are held in Barrow&apos;s company wallet.</p>
             </>
           ) : (
             <>

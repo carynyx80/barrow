@@ -100,7 +100,7 @@ export function registerTradingRoutes(app: FastifyInstance) {
     chainId: robinhoodChain.id,
     minDeposit: "1",
     confirmations: env.depositConfirmations,
-    note: "Send USDG on Robinhood Chain from the wallet you sign in with. The sending address is credited after confirmations. Other tokens are not credited. Custodial: Squawk holds deposits in the company wallet.",
+    note: "Send USDG on Robinhood Chain from the wallet you sign in with. The sending address is credited after confirmations. Other tokens are not credited. Custodial: Barrow holds deposits in the company wallet.",
     watcher: { lastScanAt: depositStatus.lastScanAt ? new Date(depositStatus.lastScanAt).toISOString() : null, cursor: depositStatus.cursor, ok: depositStatus.lastError === null },
   }));
 
@@ -288,7 +288,7 @@ export function registerTradingRoutes(app: FastifyInstance) {
 }
 
 export const LEADERBOARD_FORMULA =
-  "Computed from Squawk's ledger only, at Chainlink index prices: calls posted in the window; copied volume = Σ notional of copies and fades of those calls; " +
+  "Computed from Barrow's ledger only, at Chainlink index prices: calls posted in the window; copied volume = Σ notional of copies and fades of those calls; " +
   "hit rate = share of calls older than 1 h where the index moved in the call's direction 1 h after posting; copier median PnL = median realised PnL ÷ initial margin of closed copies; " +
   "earnings = caller copy-fee share released from 24 h escrow. Ranked by copied volume. No self-reported numbers.";
 

@@ -9,7 +9,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 
 function HowItWorks() {
   const steps = [
-    { h: "Someone trades", p: "A member opens a position from their Squawk balance and ticks Post to Gang." },
+    { h: "Someone trades", p: "A member opens a position from their Barrow balance and ticks Post to Gang." },
     { h: "The call posts", p: "The fill and the call are recorded together on the ledger. Chat can never fake one." },
     { h: "Copy or fade", p: `For ${mmss(W)} you can act at the price now, at your size, from $${params.minCopyUsd.value} up.` },
     { h: "The window shuts", p: "The caller earns 45% of each copy fee, released to their balance after a 24 h hold." },
@@ -18,7 +18,7 @@ function HowItWorks() {
     <section className="how" aria-labelledby="how-h">
       <div className="how-h">
         <h2 id="how-h">How a call works</h2>
-        <p>One call, {mmss(W)} on the clock. Custodial: deposits sit in Squawk&apos;s company wallet and trades settle on its books at the index. <Link className="xlink" href="/proof">Proof of reserves</Link></p>
+        <p>One call, {mmss(W)} on the clock. Custodial: deposits sit in Barrow&apos;s company wallet and trades settle on its books at the index. <Link className="xlink" href="/proof">Proof of reserves</Link></p>
       </div>
       <ol className="how-l">
         {steps.map((s, i) => (

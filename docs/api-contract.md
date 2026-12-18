@@ -1,4 +1,4 @@
-# Squawk API contract (apps/api ⇄ apps/web)
+# Barrow API contract (apps/api ⇄ apps/web)
 
 Base: `${NEXT_PUBLIC_API_URL}/v1` (JSON). WebSocket: `${NEXT_PUBLIC_WS_URL}` = api origin with `wss://…/ws`.
 All numbers that are money/prices are **strings** (decimal, already scaled for display) plus raw where noted. Never invent data: empty arrays when nothing exists.

@@ -75,7 +75,7 @@ app.get("/healthz", async () => {
     deposits: { lastScanAt: depositStatus.lastScanAt ? new Date(depositStatus.lastScanAt).toISOString() : null, cursor: depositStatus.cursor, error: depositStatus.lastError },
   };
 });
-app.get("/", async () => ({ name: "squawk-api", ok: true, mode: "offchain-custodial", docs: "/v1/markets, /v1/reserves, /v1/deposit-info, /healthz" }));
+app.get("/", async () => ({ name: "barrow-api", ok: true, mode: "offchain-custodial", docs: "/v1/markets, /v1/reserves, /v1/deposit-info, /healthz" }));
 
 // ───────── markets ─────────
 app.get("/v1/markets", async (_req, reply) => {

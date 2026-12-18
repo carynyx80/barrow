@@ -79,7 +79,7 @@ export function LeadStory() {
       <p className="kicker">The lead · Calls</p>
       <h1 className="lead-h">{headline}</h1>
       <p className="lead-dek">Every call is a member&apos;s real trade, recorded on the ledger the moment it fills. Copy it or fade it at the live index before its three minutes run out.</p>
-      {isError ? <Offline what="Calls offline">Calls come from the Squawk API, which is unreachable. Nothing is shown rather than something made up.</Offline>
+      {isError ? <Offline what="Calls offline">Calls come from the Barrow API, which is unreachable. Nothing is shown rather than something made up.</Offline>
         : isLoading ? <Skel w="100%" h={220} />
         : n === 0 ? <GhostCard lead />
         : (

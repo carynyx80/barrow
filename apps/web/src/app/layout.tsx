@@ -17,15 +17,18 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], 
 
 export const metadata: Metadata = {
   title: { default: `${brand.name} · ${brand.tagline}`, template: `%s · ${brand.name}` },
-  description: "A social trading floor on Robinhood Chain. Deposit USDG, trade perps and synthetic spot at live Chainlink index prices, copy or fade live calls in three minutes. Custodial: deposits are held in Squawk's company wallet.",
-  icons: { icon: "/brand/mark.svg" },
-  openGraph: { title: brand.name, description: brand.tagline, type: "website" },
+  description: "A social trading floor on Robinhood Chain. Deposit USDG, trade perps and synthetic spot at live Chainlink index prices, copy or fade live calls in three minutes. Custodial: deposits are held in Barrow's company wallet.",
+  metadataBase: new URL("https://barrow.work"),
+  alternates: { canonical: "/" },
+  icons: { icon: "/brand/mark.svg", apple: "/brand/mark.svg" },
+  openGraph: { title: brand.name, description: brand.tagline, type: "website", url: "https://barrow.work", siteName: brand.name },
+  twitter: { card: "summary", title: brand.name, description: brand.tagline },
 };
-export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const rt = serverRuntimeConfig();
-  const boot = `window.__SQUAWK__=${JSON.stringify(rt).replace(/</g, "\\u003c")};
+  const boot = `window.__BARROW__=${JSON.stringify(rt).replace(/</g, "\\u003c")};
 try{var mo=localStorage.getItem("sq_motion");if(mo==='"reduced"'||(mo!=='"full"'&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.dataset.motion="reduced";}catch(e){}`;
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>

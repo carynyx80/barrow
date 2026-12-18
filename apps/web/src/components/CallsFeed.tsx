@@ -48,7 +48,7 @@ export function liveCalls(calls: Call[] | undefined) {
 export function CallsFeed({ gangId, emptyText, skipFirst = false }: { gangId?: string; emptyText?: string; skipFirst?: boolean }) {
   const { data, isLoading, isError } = useCalls(gangId);
   if (isLoading) return <div className="cues"><Skel w="100%" h={120} /></div>;
-  if (isError) return <div className="cues"><Offline what="Calls offline">Calls come from the Squawk API, which is unreachable. Nothing is shown rather than something made up.</Offline></div>;
+  if (isError) return <div className="cues"><Offline what="Calls offline">Calls come from the Barrow API, which is unreachable. Nothing is shown rather than something made up.</Offline></div>;
   const calls = liveCalls(data?.calls).slice(skipFirst ? 1 : 0);
   if (!calls.length) return skipFirst ? <p className="cues-none">No other call is open.</p> : <div className="cues"><GhostCard text={emptyText} /></div>;
   return <div className="cues">{calls.map((c) => <TradeCard key={c.id} call={c} />)}</div>;

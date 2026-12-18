@@ -108,19 +108,18 @@ export async function handleOf(address: string): Promise<string | null> {
   return r.rows[0]?.handle ?? null;
 }
 
-function expectedDomain(): string | null {
-  if (env.siweDomain) return env.siweDomain;
-  if (env.webOrigin) {
-    try {
-      return new URL(env.webOrigin.split(",")[0].trim()).host;
-    } catch {
-      return null;
-    }
+/** Hosts a sign-in message may name: SIWE_DOMAIN (comma-separated), else every WEB_ORIGIN host. */
+function expectedDomains(): string[] {
+  const list = (env.siweDomain ?? "").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
+  if (list.length) return list;
+  const out: string[] = [];
+  for (const o of (env.webOrigin ?? "").split(",")) {
+    try { if (o.trim()) out.push(new URL(o.trim()).host.toLowerCase()); } catch { /* skip bad origin */ }
   }
-  return null;
+  return out;
 }
 
-const RESERVED = new Set(["squawk", "admin", "system", "support", "mod", "mods", "moderator", "official", "staff", "team", "robinhood", "help", "security"]);
+const RESERVED = new Set(["barrow", "squawk", "admin", "system", "support", "mod", "mods", "moderator", "official", "staff", "team", "robinhood", "help", "security"]);
 
 const VerifyBody = z.object({ message: z.string().min(20).max(4000), signature: z.string().regex(/^0x[0-9a-fA-F]+$/) });
 const HandleBody = z.object({ handle: z.string() });
@@ -143,11 +142,12 @@ export function registerAuthRoutes(app: FastifyInstance) {
     if (!parsed.address || !parsed.nonce || !parsed.domain) {
       return reply.code(400).send({ error: "bad-message", message: "Not a valid sign-in message." });
     }
-    const domain = expectedDomain();
-    if (domain && parsed.domain !== domain) {
+    const domains = expectedDomains();
+    const domain = parsed.domain.toLowerCase();
+    if (domains.length && !domains.includes(domain)) {
       return reply.code(400).send({ error: "bad-domain", message: "Sign-in message is for a different site." });
     }
-    if (!validateSiweMessage({ message: parsed, nonce: parsed.nonce, time: new Date(), ...(domain ? { domain } : {}) })) {
+    if (!validateSiweMessage({ message: parsed, nonce: parsed.nonce, time: new Date(), ...(domains.length ? { domain: parsed.domain } : {}) })) {
       return reply.code(400).send({ error: "bad-message", message: "Sign-in message expired or invalid." });
     }
     if (!(await consumeNonce(parsed.nonce))) {

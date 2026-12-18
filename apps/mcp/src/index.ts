@@ -1,7 +1,7 @@
 import Fastify, { type FastifyBaseLogger } from "fastify";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { createToolRuntime, READ_TOOLS, registerSquawkTools, SERVER_INFO, SERVER_INSTRUCTIONS, WRITE_TOOLS } from "@squawk/mcp-tools";
+import { createToolRuntime, READ_TOOLS, registerBarrowTools, SERVER_INFO, SERVER_INSTRUCTIONS, WRITE_TOOLS } from "@squawk/mcp-tools";
 import { env } from "./env";
 import { logger } from "./log";
 
@@ -32,11 +32,11 @@ function limited(ip: string): number {
 }
 
 const info = () => ({
-  name: "squawk-mcp",
+  name: "barrow-mcp",
   transport: "streamable-http (stateless)",
   endpoint: "/mcp",
-  auth: "Read tools are public. Write tools and get_account/get_positions use your Squawk API key sent as `Authorization: Bearer sqk_...` on each MCP request; the key is forwarded to the Squawk api and never stored here.",
-  engine: "off-chain custodial (Squawk USDG ledger); limits are enforced by the api per key",
+  auth: "Read tools are public. Write tools and get_account/get_positions use your Barrow API key sent as `Authorization: Bearer brw_...` on each MCP request; the key is forwarded to the Barrow api and never stored here.",
+  engine: "off-chain custodial (Barrow USDG ledger); limits are enforced by the api per key",
   readTools: READ_TOOLS,
   writeTools: { names: WRITE_TOOLS, enabled: "with an API key" },
   rateLimit: `${env.rateLimitPerMin} requests per minute per IP`,
@@ -55,8 +55,8 @@ app.post("/mcp", async (req, reply) => {
   // Stateless: a fresh server + transport per request (no session state to leak between clients).
   const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS });
   const authz = req.headers.authorization;
-  const apiKey = authz && /^Bearer\s+sqk_/i.test(authz) ? authz.replace(/^Bearer\s+/i, "").trim() : undefined;
-  registerSquawkTools(server, runtime, { apiKey });
+  const apiKey = authz && /^Bearer\s+(?:brw|sqk)_/i.test(authz) ? authz.replace(/^Bearer\s+/i, "").trim() : undefined;
+  registerBarrowTools(server, runtime, { apiKey });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   reply.hijack();
   reply.raw.on("close", () => {
@@ -84,7 +84,7 @@ app.get("/mcp", notAllowed);
 app.delete("/mcp", notAllowed);
 
 await app.listen({ port: env.port, host: env.host });
-logger.info({ apiUrl: env.apiUrl }, "squawk mcp listening");
+logger.info({ apiUrl: env.apiUrl }, "barrow mcp listening");
 void runtime.reader.snapshot(); // warm the market cache
 
 let shuttingDown = false;

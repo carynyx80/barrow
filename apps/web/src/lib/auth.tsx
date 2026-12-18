@@ -37,7 +37,7 @@ export function useSiwe() {
       const message = createSiweMessage({
         domain: window.location.host,
         address,
-        statement: "Sign in to Squawk. This signature costs nothing and moves no funds.",
+        statement: "Sign in to Barrow. This signature costs nothing and moves no funds.",
         uri: window.location.origin,
         version: "1",
         chainId: robinhoodChain.id,

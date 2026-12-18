@@ -20,20 +20,20 @@ export function CallReceipt({ id }: { id: string }) {
   const mk = useMarkets();
   const call = q.data?.call;
   const copies = q.data?.copies ?? [];
-  const head = (meta?: React.ReactNode) => <PageHead kicker="Call receipt" title={<>Receipt <span className="rx-id mono">{short(id, 8, 6)}</span></>} sub="Printed from Squawk's ledger. Never edited, never back-filled." right={<NotAdvice />} meta={meta} />;
+  const head = (meta?: React.ReactNode) => <PageHead kicker="Call receipt" title={<>Receipt <span className="rx-id mono">{short(id, 8, 6)}</span></>} sub="Printed from Barrow's ledger. Never edited, never back-filled." right={<NotAdvice />} meta={meta} />;
 
   if (q.isLoading) return <div className="wrap">{head()}<Skel w="100%" h={160} /></div>;
 
   if (q.isError) {
     if (isOffline(q.error)) {
-      return <div className="wrap">{head()}<Offline what="API offline">Receipts come from Squawk&apos;s ledger through the API, which is unreachable right now. <button className="linkbtn" onClick={() => void q.refetch()}>Retry</button></Offline></div>;
+      return <div className="wrap">{head()}<Offline what="API offline">Receipts come from Barrow&apos;s ledger through the API, which is unreachable right now. <button className="linkbtn" onClick={() => void q.refetch()}>Retry</button></Offline></div>;
     }
     return (
       <div className="wrap">
         {head()}
         <div className="cols cols-6-6 rx-none">
           <div className="receipt" role="group" aria-label="Receipt">
-            <p className="receipt-h">Squawk · call receipt</p>
+            <p className="receipt-h">Barrow · call receipt</p>
             <p className="receipt-big">No record</p>
             <dl className="receipt-dl">
               <div><dt>Call id</dt><dd className="mono">{short(id, 10, 6)}</dd></div>
@@ -44,7 +44,7 @@ export function CallReceipt({ id }: { id: string }) {
           </div>
           <div className="rx-side">
             <p className="empty-t">Call not found.</p>
-            <p className="body-s">No call with this id exists on Squawk&apos;s books. Receipts are never invented or back-filled.</p>
+            <p className="body-s">No call with this id exists on Barrow&apos;s books. Receipts are never invented or back-filled.</p>
             <Link className="btn btn-sm" href="/gangs">Go to the Gangs</Link>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function CallReceipt({ id }: { id: string }) {
         <div>
           {open && <div className="rx-live"><TradeCard call={call} /></div>}
           <Section n="3" id="how-rx-h" title="How this is built">
-            <p className="body-s">Calls, copies and fills are recorded on Squawk&apos;s ledger the moment they happen, priced at the Chainlink index. The window can&apos;t be extended and a call can&apos;t be edited. Nothing here is self-reported.</p>
+            <p className="body-s">Calls, copies and fills are recorded on Barrow&apos;s ledger the moment they happen, priced at the Chainlink index. The window can&apos;t be extended and a call can&apos;t be edited. Nothing here is self-reported.</p>
           </Section>
         </div>
       </div>

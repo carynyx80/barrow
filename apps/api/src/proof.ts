@@ -4,9 +4,9 @@ import { aggregatorAbi, client, codeSize, erc20Abi, getBlockNumber, getChainId, 
 import { logger } from "./log";
 
 const CORE_CONTRACTS = [
-  "SquawkRegistry", "SquawkAccountFactory", "SquawkRouter", "SquawkHook", "SquawkCalls", "SquawkFeeRouter",
-  "SquawkPerps", "SquawkVault", "SquawkOracle", "SequencerHeartbeat", "SquawkInsurance", "SquawkSessionManager",
-  "SquawkGovernor", "Guardian",
+  "BarrowRegistry", "BarrowAccountFactory", "BarrowRouter", "BarrowHook", "BarrowCalls", "BarrowFeeRouter",
+  "BarrowPerps", "BarrowVault", "BarrowOracle", "SequencerHeartbeat", "BarrowInsurance", "BarrowSessionManager",
+  "BarrowGovernor", "Guardian",
 ];
 
 const CACHE_MS = 5 * 60_000;

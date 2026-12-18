@@ -25,7 +25,7 @@ export function LeaderboardView() {
   const maxVol = Math.max(1, ...rows.map((r) => Number(r.copiedVolume) || 0));
   return (
     <div className="wrap">
-      <PageHead ch="06" kicker={`Callers · ${win}`} title="Leaderboard" sub="Ranked only from fills and closes on Squawk's ledger, priced at the Chainlink index. No self-reported PnL, no screenshots. Flagged sybil activity is excluded."
+      <PageHead ch="06" kicker={`Callers · ${win}`} title="Leaderboard" sub="Ranked only from fills and closes on Barrow's ledger, priced at the Chainlink index. No self-reported PnL, no screenshots. Flagged sybil activity is excluded."
         right={<NotAdvice />} />
       <div className="cols cols-8-4">
         <Section n="1" title="Standings" id="stand-h" aside={

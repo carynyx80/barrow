@@ -82,7 +82,7 @@ function KeyList() {
         <thead><tr><th scope="col">Key</th><th scope="col">Limits</th><th scope="col">Markets</th><th scope="col">Expires</th><th scope="col" className="r">Status</th></tr></thead>
         <tbody>
           {q.isLoading ? <tr><td colSpan={5}><Skel w="100%" h={14} /></td></tr>
-            : q.isError ? <tr><td colSpan={5} className="tnone">Keys load from the Squawk API, which is unreachable.</td></tr>
+            : q.isError ? <tr><td colSpan={5} className="tnone">Keys load from the Barrow API, which is unreachable.</td></tr>
             : keys.length === 0 ? <tr><td colSpan={5} className="tnone">No keys yet. Create one to let an agent trade inside your limits.</td></tr>
             : keys.map((k) => (
               <tr key={k.id}>
@@ -132,7 +132,7 @@ export function AgentsView() {
               <span className="lbl">Shown once · copy it now</span>
               <code className="mono kshow-v">{fresh}</code>
               <div className="btnrow"><CopyKey value={fresh} label="Copy key" className="btn btn-primary btn-sm" /><button className="btn btn-sm" onClick={() => setFresh(null)}>I saved it</button></div>
-              <p className="body-s">Squawk stores only a hash. If you lose it, revoke it and make a new one.</p>
+              <p className="body-s">Barrow stores only a hash. If you lose it, revoke it and make a new one.</p>
             </div>
           ) : <KeyForm onKey={setFresh} />}
           <SpecSheet className="kspec">

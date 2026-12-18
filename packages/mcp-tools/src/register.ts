@@ -6,14 +6,14 @@ import { perpQuote } from "./quote";
 import { shapes, type ToolName } from "./schemas";
 
 export interface ToolContext extends ChainOptions {
-  /** Squawk api base URL (for calls, positions). */
+  /** Barrow api base URL (for calls, positions). */
   apiUrl: string;
-  /** Where these tools run: "hosted" (Squawk server) or "local" (npx on the user's machine). */
+  /** Where these tools run: "hosted" (Barrow server) or "local" (npx on the user's machine). */
   mode: "hosted" | "local";
 }
 
 export const NO_KEY =
-  "This tool needs a Squawk API key. Create one at Squawk → Agents (trade-only: it can place and close orders, never withdraw), then send it as `Authorization: Bearer sqk_...` on the MCP connection. No order was placed.";
+  "This tool needs a Barrow API key. Create one at Barrow → Agents (trade-only: it can place and close orders, never withdraw), then send it as `Authorization: Bearer brw_...` on the MCP connection. No order was placed.";
 
 /** Per-connection auth: the user's API key from the MCP request's Authorization header (never stored by this server). */
 export interface ToolAuth {
@@ -32,18 +32,18 @@ const fail = (message: string, extra: Record<string, unknown> = {}): Content => 
 });
 
 const DESCRIPTIONS: Record<ToolName, string> = {
-  list_markets: "List Squawk perp markets with the live Chainlink index on Robinhood Chain, its age and the market state (OPEN / CLOSE_ONLY / HALTED / GATED).",
+  list_markets: "List Barrow perp markets with the live Chainlink index on Robinhood Chain, its age and the market state (OPEN / CLOSE_ONLY / HALTED / GATED).",
   get_market: "One market: live index from its Chainlink feed, round id, age, state and reason, stock-token oracle pause flag.",
-  get_quote: "Quote a perp trade: estimated vAMM fill, premium, open fee, liquidation price and profit cap, from the live index and Squawk's exact perps math. Spot quotes are unavailable until SquawkRouter is deployed.",
-  get_account: "Your Squawk balance, held margin, equity and unrealised PnL (needs your API key).",
-  get_positions: "Your open Squawk positions with PnL at index, liquidation price and funding owed (needs your API key).",
+  get_quote: "Quote a perp trade: estimated vAMM fill, premium, open fee, liquidation price and profit cap, from the live index and Barrow's exact perps math. Spot quotes are unavailable until BarrowRouter is deployed.",
+  get_account: "Your Barrow balance, held margin, equity and unrealised PnL (needs your API key).",
+  get_positions: "Your open Barrow positions with PnL at index, liquidation price and funding owed (needs your API key).",
   place_order: "Open a perp position (USDG-settled, off-chain ledger) within your API key's limits. sizeUsd is notional; margin = sizeUsd / leverage.",
   reduce_position: "Reduce a position by a USD notional amount at index (needs your API key).",
   close_position: "Close a position fully at the index-anchored vAMM price (needs your API key).",
   list_open_calls: "Open calls (trade ideas posted in Gangs) that can still be copied or faded.",
   copy_call: "Copy an open call with your own size and leverage, inside its 3-minute window. Copying carries the same risk as trading.",
   fade_call: "Take the opposite side of an open call inside its window. Fading carries the same risk as trading.",
-  get_session_limits: "Limits that apply to this agent connection: API key scope enforced by the Squawk server and rate limits.",
+  get_session_limits: "Limits that apply to this agent connection: API key scope enforced by the Barrow server and rate limits.",
 };
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: true } as const;
@@ -64,7 +64,7 @@ async function api(ctx: ToolContext, path: string, opts: { method?: "GET" | "POS
     method: opts.method ?? "GET", headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), signal: AbortSignal.timeout(15_000),
   });
   const data = (await res.json().catch(() => null)) as { error?: string; message?: string } | null;
-  if (!res.ok) throw new ApiCallError(res.status, data?.error ?? "error", data?.message ?? `Squawk api answered ${res.status} for ${url.pathname}`);
+  if (!res.ok) throw new ApiCallError(res.status, data?.error ?? "error", data?.message ?? `Barrow api answered ${res.status} for ${url.pathname}`);
   return data;
 }
 const apiGet = (ctx: ToolContext, path: string, apiKey?: string) => api(ctx, path, { apiKey });
@@ -77,12 +77,12 @@ export function createToolRuntime(ctx: ToolContext) {
 }
 export type ToolRuntime = ReturnType<typeof createToolRuntime>;
 
-export function registerSquawkTools(server: McpServer, rt: ToolRuntime, auth: ToolAuth = {}): void {
+export function registerBarrowTools(server: McpServer, rt: ToolRuntime, auth: ToolAuth = {}): void {
   const { ctx, reader } = rt;
-  const apiKey = auth.apiKey && /^sqk_[A-Za-z0-9_-]{20,80}$/.test(auth.apiKey) ? auth.apiKey : undefined;
+  const apiKey = auth.apiKey && /^(?:brw|sqk)_[A-Za-z0-9_-]{20,80}$/.test(auth.apiKey) ? auth.apiKey : undefined;
   const refused = (e: unknown, what: string): Content =>
     e instanceof ApiCallError
-      ? fail(`${what} refused by Squawk (${e.code}): ${e.message}`, { placed: false, code: e.code, status: e.status })
+      ? fail(`${what} refused by Barrow (${e.code}): ${e.message}`, { placed: false, code: e.code, status: e.status })
       : fail(`${what} failed: ${(e as Error).message}`, { placed: false });
 
   server.registerTool("list_markets", { title: "List markets", description: DESCRIPTIONS.list_markets, inputSchema: shapes.list_markets, annotations: READ_ONLY }, async () => {
@@ -100,14 +100,14 @@ export function registerSquawkTools(server: McpServer, rt: ToolRuntime, auth: To
     if (m.state === "HALTED" && m.stateReason === "Feed read failed") return fail("Could not read the feed from Robinhood Chain right now; try again.", { market: m.id });
     return json({
       ...m,
-      engine: "off-chain custodial (USDG ledger on Squawk's server; prices are live Chainlink reads)",
+      engine: "off-chain custodial (USDG ledger on Barrow's server; prices are live Chainlink reads)",
       explorer: m.feed ? `${robinhoodChain.explorer}/address/${m.feed.address}` : null,
     });
   });
 
   server.registerTool("get_quote", { title: "Get quote", description: DESCRIPTIONS.get_quote, inputSchema: shapes.get_quote, annotations: READ_ONLY }, async (a) => {
     if (a.venue === "spot") {
-      return fail("Spot on Squawk is a synthetic 1× long (perp venue with leverage 1); use venue=perp with leverage 1. No AMM spot quote is produced.");
+      return fail("Spot on Barrow is a synthetic 1× long (perp venue with leverage 1); use venue=perp with leverage 1. No AMM spot quote is produced.");
     }
     if (!a.market || !a.side || a.sizeUsd === undefined || a.leverage === undefined) {
       return fail("Perp quotes need market, side, sizeUsd and leverage.");

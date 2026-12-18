@@ -142,7 +142,7 @@ async function notify(results: Result[]) {
       [r.name, r.status, r.detail, d === "alert" || d === "recovered"],
     );
   }
-  if (lines.length) await alert(`Squawk health\n${lines.join("\n")}`);
+  if (lines.length) await alert(`Barrow health\n${lines.join("\n")}`);
 }
 
 async function main() {

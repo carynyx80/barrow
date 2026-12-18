@@ -17,7 +17,7 @@ export function deploymentPaths(): string[] {
   ];
 }
 
-/** Returns the parsed deployment record for chain 4663, or null if Squawk contracts are not deployed. */
+/** Returns the parsed deployment record for chain 4663, or null if Barrow contracts are not deployed. */
 export function loadDeployments(): Deployments | null {
   for (const p of deploymentPaths()) {
     if (!existsSync(p)) continue;

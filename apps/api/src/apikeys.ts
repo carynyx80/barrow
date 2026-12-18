@@ -1,5 +1,5 @@
 /**
- * Agent API keys (replace on-chain session keys). Format `sqk_<43 base64url chars>`, shown once, stored as sha256.
+ * Agent API keys (replace on-chain session keys). Format `brw_<43 base64url chars>`, shown once, stored as sha256.
  * Keys may only place orders, close/reduce positions and read account/positions/calls. Never withdrawals, keys or chat.
  */
 import { createHash, randomBytes } from "node:crypto";
@@ -59,7 +59,7 @@ export class AuthFail extends Error {
 }
 
 async function keyFromBearer(raw: string): Promise<ApiKey> {
-  if (!/^sqk_[A-Za-z0-9_-]{20,80}$/.test(raw)) throw new AuthFail(401, "bad-key", "Malformed API key.");
+  if (!/^(?:brw|sqk)_[A-Za-z0-9_-]{20,80}$/.test(raw)) throw new AuthFail(401, "bad-key", "Malformed API key.");
   const r = await db().query<Row>("SELECT * FROM api_keys WHERE key_hash = $1", [hashKey(raw)]);
   const row = r.rows[0];
   if (!row) throw new AuthFail(401, "bad-key", "Unknown API key.");
@@ -78,7 +78,7 @@ async function keyFromBearer(raw: string): Promise<ApiKey> {
  */
 export async function requireActor(req: FastifyRequest, reply: FastifyReply, opts: { allowKey: boolean }): Promise<Actor | null> {
   const auth = req.headers.authorization;
-  if (auth && /^Bearer\s+sqk_/i.test(auth)) {
+  if (auth && /^Bearer\s+(?:brw|sqk)_/i.test(auth)) {
     if (!opts.allowKey) {
       void reply.code(403).send({ error: "key-scope", message: "API keys can only place orders, close positions and read account, positions and calls." });
       return null;
@@ -132,13 +132,13 @@ export function registerApiKeyRoutes(app: FastifyInstance) {
     }
     const active = await db().query<{ n: number }>("SELECT count(*)::int AS n FROM api_keys WHERE owner = $1 AND revoked_at IS NULL AND expires_at > now()", [actor.address]);
     if (active.rows[0].n >= 10) return reply.code(400).send({ error: "too-many-keys", message: "At most 10 active API keys. Revoke one first." });
-    const raw = `sqk_${randomBytes(32).toString("base64url")}`;
+    const raw = `brw_${randomBytes(32).toString("base64url")}`;
     const r = await db().query<Row>(
       `INSERT INTO api_keys (owner, label, key_hash, key_prefix, max_order_usd, max_leverage, max_daily_loss_usd, markets, expires_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now() + make_interval(days => $9)) RETURNING *`,
       [actor.address, b.data.label, hashKey(raw), raw.slice(0, 10), maxOrder.toString(), b.data.maxLeverage, maxLoss.toString(), mk, b.data.expiresInDays],
     );
-    return { key: raw, ...keyView(toKey(r.rows[0])), note: "Shown once. Squawk stores only a hash. This key can trade and read; it can never withdraw." };
+    return { key: raw, ...keyView(toKey(r.rows[0])), note: "Shown once. Barrow stores only a hash. This key can trade and read; it can never withdraw." };
   });
 
   app.get("/v1/api-keys", async (req, reply) => {

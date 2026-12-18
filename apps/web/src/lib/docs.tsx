@@ -7,53 +7,53 @@ const lev = params.leverage;
 const wallet = companyWallet;
 
 const trustRows: [string, string, string, string][] = [
-  ["Your deposited USDG", "Squawk: held in the company wallet " + wallet, "Squawk is hacked, loses the key, or fails", "One published wallet. Proof of reserves compares its live USDG balance with what is owed, on /proof."],
-  ["Your balance and positions", "Squawk's off-chain ledger (Postgres)", "A bug or a bad entry in the ledger", "Every deposit, fill, fee and payout is a ledger row with a time and, where money moves on chain, a transaction hash."],
-  ["The other side of your trade", "The house: Squawk is the counterparty", "Traders win more than the house holds", "Profit is capped per position and reserved at open. New risk is refused when reserved profit would not fit in free reserves."],
-  ["Withdrawals", "Squawk staff review each one, then pay from the company wallet", "Delay, or a withdrawal is refused", "Pays only to the address you signed in with. You can cancel while queued. Rejections return funds and show the reason."],
+  ["Your deposited USDG", "Barrow: held in the company wallet " + wallet, "Barrow is hacked, loses the key, or fails", "One published wallet. Proof of reserves compares its live USDG balance with what is owed, on /proof."],
+  ["Your balance and positions", "Barrow's off-chain ledger (Postgres)", "A bug or a bad entry in the ledger", "Every deposit, fill, fee and payout is a ledger row with a time and, where money moves on chain, a transaction hash."],
+  ["The other side of your trade", "The house: Barrow is the counterparty", "Traders win more than the house holds", "Profit is capped per position and reserved at open. New risk is refused when reserved profit would not fit in free reserves."],
+  ["Withdrawals", "Barrow staff review each one, then pay from the company wallet", "Delay, or a withdrawal is refused", "Pays only to the address you signed in with. You can cancel while queued. Rejections return funds and show the reason."],
   ["Prices", "Chainlink feeds on Robinhood Chain", "Stale or paused feed", "The market goes close-only: no new risk. Unrealized PnL and liquidations use the index; fills are pegged to it."],
-  ["Agent API keys", "You create and revoke them; Squawk stores a hash", "A key leaks", "Trade-only: per-order, leverage, daily-loss and market limits. Never withdrawals. Revoke from /agents."],
+  ["Agent API keys", "You create and revoke them; Barrow stores a hash", "A key leaks", "Trade-only: per-order, leverage, daily-loss and market limits. Never withdrawals. Revoke from /agents."],
   ["USDG", "Paxos (issuer, can freeze)", "Freeze or depeg", "Deposits are credited only for the real USDG contract. Look-alike tokens are never credited."],
-  ["Gang chat, streams", "Squawk servers", "Moderation, outages", "Chat is not a source of truth: call cards come from the ledger."],
+  ["Gang chat, streams", "Barrow servers", "Moderation, outages", "Chat is not a source of truth: call cards come from the ledger."],
   ["AI panel", "Third-party models", "Wrong or biased output", "Labeled Not advice. Never places orders on its own."],
 ];
 
 export const docs: Doc[] = [
   {
-    slug: "why", title: "Why Squawk", blurb: "Why the call, the trade and the receipt belong in one place.",
+    slug: "why", title: "Why Barrow", blurb: "Why the call, the trade and the receipt belong in one place.",
     body: <>
       <p>Trading is already social. People trade off calls in group chats and on streams. But the call, the trade and the payout live in different apps, the proof is a screenshot, and copying someone means trusting their word.</p>
-      <p>Squawk puts all three on one floor. A call is recorded the moment the caller&apos;s trade fills. A copy is your own trade that references it. The caller&apos;s cut of the copy fee is credited by the ledger, and everything is priced at the live Chainlink index.</p>
+      <p>Barrow puts all three on one floor. A call is recorded the moment the caller&apos;s trade fills. A copy is your own trade that references it. The caller&apos;s cut of the copy fee is credited by the ledger, and everything is priced at the live Chainlink index.</p>
       <h2>How it runs</h2>
       <ul>
-        <li><b>Custodial.</b> You deposit USDG on Robinhood Chain to Squawk&apos;s company wallet. Squawk holds it and credits your balance.</li>
-        <li><b>Off-chain book.</b> Balances, positions, calls, copies, fades and fees live on Squawk&apos;s ledger. Trades settle there at the index price, instantly and without gas.</li>
+        <li><b>Custodial.</b> You deposit USDG on Robinhood Chain to Barrow&apos;s company wallet. Barrow holds it and credits your balance.</li>
+        <li><b>Off-chain book.</b> Balances, positions, calls, copies, fades and fees live on Barrow&apos;s ledger. Trades settle there at the index price, instantly and without gas.</li>
         <li><b>Paid out on chain.</b> Withdrawals are reviewed and paid from the company wallet, with the transaction hash on your account desk.</li>
-        <li><b>Checkable.</b> Proof of reserves shows the company wallet&apos;s live USDG balance next to what Squawk owes its users.</li>
+        <li><b>Checkable.</b> Proof of reserves shows the company wallet&apos;s live USDG balance next to what Barrow owes its users.</li>
       </ul>
       <h2>What we won&apos;t build</h2>
       <ul><li>Auto-copy that trades without you or a key you made.</li><li>Follow-forever mirror vaults: every copy is one call, one window.</li><li>DMs. Rooms only.</li><li>Promises about returns.</li></ul>
     </>,
   },
   {
-    slug: "trust", title: "Trust model", blurb: "Who holds what, what can go wrong, and what Squawk does about it.",
+    slug: "trust", title: "Trust model", blurb: "Who holds what, what can go wrong, and what Barrow does about it.",
     body: <>
-      <p>Squawk is custodial. When you deposit, your USDG sits in Squawk&apos;s company wallet and your balance is an entry on Squawk&apos;s books. You are trusting Squawk to keep that wallet safe, keep the ledger right and pay withdrawals. This page says exactly where that trust sits.</p>
+      <p>Barrow is custodial. When you deposit, your USDG sits in Barrow&apos;s company wallet and your balance is an entry on Barrow&apos;s books. You are trusting Barrow to keep that wallet safe, keep the ledger right and pay withdrawals. This page says exactly where that trust sits.</p>
       <div className="tbl-wrap tbl-gap" tabIndex={0}>
         <table className="tbl">
-          <thead><tr><th>Thing</th><th>Who controls it</th><th>What can go wrong</th><th>What Squawk does</th></tr></thead>
+          <thead><tr><th>Thing</th><th>Who controls it</th><th>What can go wrong</th><th>What Barrow does</th></tr></thead>
           <tbody>{trustRows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} className={i === 0 ? "td-k" : undefined}>{c}</td>)}</tr>)}</tbody>
         </table>
       </div>
       <h2>Company wallet</h2>
       <p className="mono wrapany">{wallet}</p>
-      <p>This is the only address Squawk takes deposits on and pays withdrawals from. Anyone can read its USDG balance on the explorer.</p>
+      <p>This is the only address Barrow takes deposits on and pays withdrawals from. Anyone can read its USDG balance on the explorer.</p>
     </>,
   },
   {
     slug: "spot", title: "Spot", blurb: "Synthetic spot: exposure at the index, settled in USDG.",
     body: <>
-      <p>Spot on Squawk is synthetic. When you buy, Squawk records a 1× long with no liquidation on its books at the live Chainlink index price. It settles in USDG. You don&apos;t own the token, and nothing is swapped on chain.</p>
+      <p>Spot on Barrow is synthetic. When you buy, Barrow records a 1× long with no liquidation on its books at the live Chainlink index price. It settles in USDG. You don&apos;t own the token, and nothing is swapped on chain.</p>
       <h2>What that means</h2>
       <ul>
         <li>Your gain or loss follows the index from your entry. Sell any time the market is open or close-only.</li>
@@ -66,7 +66,7 @@ export const docs: Doc[] = [
   {
     slug: "perps", title: "Perps", blurb: "Index-priced, isolated margin, profit caps, the house on the other side.",
     body: <>
-      <p>Perps are linear, USD-quoted and settled in USDG on Squawk&apos;s books. The house is the counterparty. Your entry and exit fills move slightly with the market&apos;s skew, pegged to the index, so a round trip at an unchanged index costs only fees. Unrealized PnL, equity and liquidation are measured at the Chainlink index.</p>
+      <p>Perps are linear, USD-quoted and settled in USDG on Barrow&apos;s books. The house is the counterparty. Your entry and exit fills move slightly with the market&apos;s skew, pegged to the index, so a round trip at an unchanged index costs only fees. Unrealized PnL, equity and liquidation are measured at the Chainlink index.</p>
       <h2>Prices</h2>
       <ul>
         <li>Orders that would push skew past 2% of virtual depth, or the price past {params.maxPremiumBps.value} bps from index, are refused.</li>
@@ -84,16 +84,16 @@ export const docs: Doc[] = [
   {
     slug: "risk", title: "Risk disclosure", blurb: "Read this before you deposit, trade or copy.",
     body: <>
-      <p>Trading with leverage can lose your whole margin quickly. Copying a call carries exactly the same risk as placing the trade yourself. Nothing on Squawk is advice.</p>
+      <p>Trading with leverage can lose your whole margin quickly. Copying a call carries exactly the same risk as placing the trade yourself. Nothing on Barrow is advice.</p>
       <h2>Specific risks</h2>
       <ul>
-        <li><b>Custody.</b> Squawk holds your deposits in its company wallet. If that wallet is compromised, or Squawk fails, you can lose what you deposited. Only deposit what you can afford to lose.</li>
+        <li><b>Custody.</b> Barrow holds your deposits in its company wallet. If that wallet is compromised, or Barrow fails, you can lose what you deposited. Only deposit what you can afford to lose.</li>
         <li><b>Counterparty.</b> The house takes the other side of your trades. Your winnings are paid from its reserves, which are capped and can run low; then new trades are refused.</li>
         <li><b>Withdrawal delay.</b> Withdrawals are reviewed by a person before they are paid. That takes time and a withdrawal can be rejected, with funds returned to your balance.</li>
         <li><b>Software risk.</b> A bug in the ledger or trading engine can lose funds.</li>
         <li><b>Oracle latency.</b> Feeds update on a heartbeat or a deviation threshold. A position closed within {params.minHoldSec.value} seconds of opening keeps losses but not gains, to blunt front-running.</li>
         <li><b>Stock gaps.</b> Stock and ETF feeds follow market hours. Weekends and holidays are close-only, and prices can gap at the open.</li>
-        <li><b>Issuer risk.</b> USDG can be frozen by its issuer, including in Squawk&apos;s company wallet.</li>
+        <li><b>Issuer risk.</b> USDG can be frozen by its issuer, including in Barrow&apos;s company wallet.</li>
         <li><b>Caller incentives.</b> Callers and streamers earn when you copy. A caller who exits within 10 minutes forfeits their payout and the card says so, but incentives still differ from yours.</li>
       </ul>
     </>,
@@ -117,7 +117,7 @@ export const docs: Doc[] = [
   {
     slug: "leaderboard", title: "Leaderboard", blurb: "How callers are ranked, from the ledger only.",
     body: <>
-      <p>Every stat comes from fills and closes on Squawk&apos;s ledger, priced at the Chainlink index. No self-reported PnL. No screenshots. No paid placement.</p>
+      <p>Every stat comes from fills and closes on Barrow&apos;s ledger, priced at the Chainlink index. No self-reported PnL. No screenshots. No paid placement.</p>
       <h2>Measures</h2>
       <ul>
         <li><b>Copied volume</b> over 7 or 30 days.</li>
@@ -133,8 +133,8 @@ export const docs: Doc[] = [
       <p>An agent key is a secret you create on /agents. It can place, close, copy and fade inside limits you set: markets, max order size, max leverage, max daily loss and expiry (30 days at most). It can read your account and positions. It can never request withdrawals, create keys or post in chat.</p>
       <h2>Connecting</h2>
       <ul>
-        <li>Add Squawk&apos;s MCP endpoint to an MCP client with the header <code>Authorization: Bearer &lt;key&gt;</code>.</li>
-        <li>Squawk stores only a hash of the key. It is shown once when you create it.</li>
+        <li>Add Barrow&apos;s MCP endpoint to an MCP client with the header <code>Authorization: Bearer &lt;key&gt;</code>.</li>
+        <li>Barrow stores only a hash of the key. It is shown once when you create it.</li>
       </ul>
       <p>Revoke one key from /agents. The next request with it fails.</p>
     </>,
@@ -144,13 +144,13 @@ export const docs: Doc[] = [
     body: <>
       <p><b>This is a draft written for legal review. It has not been reviewed.</b></p>
       <ul>
-        <li>Squawk is a custodial service. USDG you deposit is held in Squawk&apos;s company wallet and recorded as a balance on Squawk&apos;s books.</li>
-        <li>Trades settle on Squawk&apos;s books at live Chainlink index prices. Squawk&apos;s house is the counterparty to every trade.</li>
-        <li>Withdrawals are paid from the company wallet to the address you signed in with, after review. Squawk may delay or reject a withdrawal, returning the funds to your balance.</li>
-        <li>You are responsible for your wallet, your keys, your API keys and your trades, including copies. Squawk does not give advice.</li>
+        <li>Barrow is a custodial service. USDG you deposit is held in Barrow&apos;s company wallet and recorded as a balance on Barrow&apos;s books.</li>
+        <li>Trades settle on Barrow&apos;s books at live Chainlink index prices. Barrow&apos;s house is the counterparty to every trade.</li>
+        <li>Withdrawals are paid from the company wallet to the address you signed in with, after review. Barrow may delay or reject a withdrawal, returning the funds to your balance.</li>
+        <li>You are responsible for your wallet, your keys, your API keys and your trades, including copies. Barrow does not give advice.</li>
         <li>Perps, copy trading and live streams may be restricted where you live. Don&apos;t use them where they aren&apos;t allowed.</li>
         <li>The software is provided as is, without warranties.</li>
-        <li>Squawk is an independent project, not affiliated with Robinhood or any issuer.</li>
+        <li>Barrow is an independent project, not affiliated with Robinhood or any issuer.</li>
       </ul>
     </>,
   },

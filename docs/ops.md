@@ -1,4 +1,4 @@
-# Squawk operations: backups and health checks
+# Barrow operations: backups and health checks
 
 The workspace is not on Railway Pro, so Railway's own volume backups and dashboard monitors are unavailable.
 These two cron services in the `triumphant` project do the same job instead. Both build from `apps/ops`.
@@ -45,6 +45,6 @@ it stays bad, and once when it recovers. Without a webhook the results are only 
 ## House funding addresses
 
 `HOUSE_FUNDING_ADDRESSES` on `api` (comma-separated) lists company-owned wallets. USDG they send to the company wallet
-is booked to `@house` (house capital, ledger kind `house-funding`) instead of a user balance, and any Squawk balance
+is booked to `@house` (house capital, ledger kind `house-funding`) instead of a user balance, and any Barrow balance
 such an address already holds is moved to `@house` on the next deposit scan. Use one of these to add reserves.
 Never list an address a customer controls.

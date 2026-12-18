@@ -54,7 +54,7 @@ export function TradeView({ marketId }: { marketId: string }) {
       <div className="wrap nf">
         <p className="kicker">Not listed</p>
         <h1 className="head-t">No market called {marketId}</h1>
-        <p className="lead-dek">Squawk lists markets only when a verified price feed exists.</p>
+        <p className="lead-dek">Barrow lists markets only when a verified price feed exists.</p>
         <Link className="btn btn-primary" href="/trade/BTC-USD">Go to BTC–USD</Link>
       </div>
     );
@@ -165,7 +165,7 @@ export function TradeView({ marketId }: { marketId: string }) {
           <div className="ticket-submit">
             <Submit marketId={cfg.id} side={side} margin={margin} leverage={leverage} state={state} rejected={q?.rejected ?? null} />
           </div>
-          <p className="ticket-fine">Trades settle on Squawk&apos;s books. Entry and exit fill at a price pegged to the live Chainlink index; unrealized PnL and liquidation use the index itself. A position closed within {params.minHoldSec.value}s of opening keeps losses but not gains.</p>
+          <p className="ticket-fine">Trades settle on Barrow&apos;s books. Entry and exit fill at a price pegged to the live Chainlink index; unrealized PnL and liquidation use the index itself. A position closed within {params.minHoldSec.value}s of opening keeps losses but not gains.</p>
         </aside>
       </div>
     </div>
@@ -246,7 +246,7 @@ function RiskColumn({ q, margin, base, side, index }: { q: TicketQuote | null; m
             {q.liqDistancePct !== null && <Spec k={`A ${q.liqDistancePct.toFixed(2)}% move ${side === "long" ? "down" : "up"} in ${base}`} v="liquidates" tone="bad" />}
             <Spec k="Maintenance margin" v={`${(q.mmr * 100).toFixed(1)}% of notional`} />
             <Spec k="Profit cap" v={`${fmtUsd(q.maxGain)} max gain`} />
-            <Spec k="Math" v="@squawk/perps-math" />
+            <Spec k="Math" v="same formulas as the engine" />
           </SpecSheet>
         </>
       )}
@@ -256,7 +256,7 @@ function RiskColumn({ q, margin, base, side, index }: { q: TicketQuote | null; m
 
 function FreeBal() {
   const a = useAccountData();
-  if (!a.signedIn) return <span className="tf-aux">from your Squawk balance</span>;
+  if (!a.signedIn) return <span className="tf-aux">from your Barrow balance</span>;
   return <span className="tf-aux">free <span className="mono">{a.data ? usdg(a.data.balance) : "…"}</span> USDG</span>;
 }
 

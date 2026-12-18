@@ -1,4 +1,4 @@
-/* Squawk — broadsheet. White paper, ink type, one deep purple. Square corners, hairline rules, no shadows,
+/* Barrow — broadsheet. White paper, ink type, one deep purple. Square corners, hairline rules, no shadows,
    no gradients, no entrance motion. */
 
 :root {
@@ -1052,3 +1052,19 @@ h3.tf-n { margin-bottom: 8px; }
 }
 .dd-sub { display: block; margin-top: 6px; font: 400 13px/1.4 var(--f-sans); letter-spacing: 0; }
 .bal-fig .dd-sub { color: var(--on-brand-2); }
+
+/* Phones: wide money tables become labelled cards (no sideways scrolling for PnL or actions). */
+@media (max-width: 600px) {
+  .tbl.stack thead { display: none; }
+  .tbl.stack, .tbl.stack tbody, .tbl.stack tr { display: block; width: 100%; }
+  .tbl.stack tr { border-bottom: 1px solid var(--ink); padding: 10px 0; }
+  .tbl.stack td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 0; padding: 4px 0; text-align: right; }
+  .tbl.stack td[data-label]::before { content: attr(data-label); font: 600 11px/1.6 var(--f-sans); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); text-align: left; flex: none; }
+  .tbl.stack td.tnone, .tbl.stack tr.pos-x td { display: block; text-align: left; }
+  .tbl.stack td.pos-act { justify-content: flex-end; padding-top: 8px; }
+  .tbl.stack tbody tr:hover td { background: none; }
+}
+/* Phones: keep the end of every page clear of the fixed bottom bar (64px + home-indicator inset). */
+@media (max-width: 600px) {
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}

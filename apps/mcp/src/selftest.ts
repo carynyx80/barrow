@@ -1,9 +1,9 @@
-/** Connects to a running Squawk MCP server with the official SDK client and exercises the tools. Usage: MCP_URL=http://localhost:8080/mcp tsx src/selftest.ts */
+/** Connects to a running Barrow MCP server with the official SDK client and exercises the tools. Usage: MCP_URL=http://localhost:8080/mcp tsx src/selftest.ts */
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 const url = new URL(process.env.MCP_URL ?? "http://localhost:8080/mcp");
-const client = new Client({ name: "squawk-selftest", version: "0.1.0" });
+const client = new Client({ name: "barrow-selftest", version: "0.1.0" });
 await client.connect(new StreamableHTTPClientTransport(url));
 const tools = await client.listTools();
 console.log("tools:", tools.tools.map((t) => t.name).join(", "));
