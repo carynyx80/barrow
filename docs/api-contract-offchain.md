@@ -1,4 +1,4 @@
-# Barrow off-chain engine — API contract (v2)
+# Barrow off-chain engine: API contract (v2)
 
 Barrow now runs **off-chain and custodial**: users deposit USDG on Robinhood Chain to the company wallet; balances, positions, calls, copies/fades, fees and payouts live in Postgres; prices are live Chainlink index reads. Company wallet: `0x54d6a3c2ced47946cd7659c9adc28e6239370d16` (env `COMPANY_WALLET`, also in `@squawk/config` as `companyWallet`). All money values are **strings of USDG with 6 decimals stored as integer micro-USDG (numeric) in DB**; API returns decimal strings like "12.345678". Prices are decimal strings.
 
@@ -33,14 +33,14 @@ Markets with launch "stage2" or "after-checks" whose state is OPEN can open; CLO
  - Checks: balance ≥ margin; leverage ≤ base max for kind (CRYPTO 10, EQUITY/ETF 3); skew/premium bounds; reserved profit (9× margin after fee) must fit in freeReserves × 0.8; per-market OI caps vs reserves; feed fresh for open.
  - Fee: open fee bps (crypto 6, equity 10) + copy/fade fee 10 bps when callId present; fees split per §10.2 COPY bucket: caller 45% credited to caller's balance, gang owner 10%, rest house.
  - `postToGangId` → creates a Call (3:00 window) and broadcasts `{t:"call", call}` on WS to that gang and to `floor`.
-`POST /v1/positions/:id/close` body `{ fraction?: number (0<f≤1, default 1) }` → `{ position, pnl, fee }` — PnL at index P (never mark); `minHoldSec` 60 clamp: closes within 60 s keep losses only; profit capped at reservedProfit.
+`POST /v1/positions/:id/close` body `{ fraction?: number (0<f≤1, default 1) }` → `{ position, pnl, fee }`. PnL at index P (never mark); `minHoldSec` 60 clamp: closes within 60 s keep losses only; profit capped at reservedProfit.
 `POST /v1/positions/:id/margin` body `{ amount }` → add margin.
 `GET /v1/positions?status=open|closed` → `{ positions: Position[] }`
 `Position = { id, marketId, side, size, entry, margin, leverage, notional, liqPrice, pnl (at index now), fundingOwed, openedAt, closedAt|null, status: "open"|"closed"|"liquidated", callId|null, kind: "own"|"copy"|"fade", realizedPnl|null }`
 - Engine loop (in api): every 15 s funding accrual (premium-based) and liquidation scan at index; liquidations close at index, fee 50 bps to house; events on WS `{t:"position", position}` to the owner.
 
 ## Spot (synthetic, off-chain)
-Spot is a 1× long with no liquidation on any market with a feed: `POST /v1/orders` with `{ ..., leverage: 1, spot: true }`. UI labels it "Synthetic — settles in USDG, you don't own the token".
+Spot is a 1× long with no liquidation on any market with a feed: `POST /v1/orders` with `{ ..., leverage: 1, spot: true }`. UI labels it "Synthetic: settles in USDG, you don't own the token".
 
 ## Calls / Copy / Fade (off-chain, server-enforced)
 `GET /v1/calls?gangId=&status=open|all` → `{ calls: Call[] }`; `GET /v1/calls/:id` → `{ call, copies: {owner, handle, kind, sizeUsd, fill, createdAt}[] }`
@@ -56,7 +56,7 @@ Copy = POST /v1/orders with `callId` + `kind:"copy"` (same side) / `"fade"` (opp
 ## WS additions
 Server → `{t:"call", call}`, `{t:"call-update", call}`, `{t:"position", position}` (owner only), `{t:"balance", balance, held}` (owner only), `{t:"deposit", deposit}` (owner only).
 
-## Implementation notes and changes (api v2.1 — read these; they refine the sections above)
+## Implementation notes and changes (api v2.1: read these; they refine the sections above)
 1. **Close price:** `POST /v1/positions/:id/close` settles at the **vAMM exit fill** (re-pegged to the index, so a round trip at an unchanged index costs only fees). Unrealised `pnl`, equity and liquidations use the index. Close response = `{ position, pnl, fee, funding, payout, exitPrice }`.
 2. **Order response:** `{ position, fill: { price, index, markAfter, premiumBpsAfter }, fee: { open, copy, total }, call? }`. Fees are taken out of `marginUsd` (position margin = marginUsd − fees). Min margin 1 USDG. `maxSlippageBps` default 100 (|fill − index|). `spot: true` requires `side:"long"`, `leverage:1`, no callId/postToGangId.
 3. **Position** adds `spot, owner, reservedProfit, closePrice, viaApiKey`. Closed positions keep `size`/`margin` as they were at the final close; partial closes reduce them. `GET /v1/positions?status=open|closed|all`.
@@ -69,5 +69,5 @@ Server → `{t:"call", call}`, `{t:"call-update", call}`, `{t:"position", positi
 10. **Admin overview** adds `reservesSource`, `houseFlows` (house ledger by kind), `reconciliation { ok, ledgerTotal, mismatches }`; `fees` buckets are `PERP (open, close, liquidation)`, `COPY`, `CALLER_ESCROWED`, `CALLER_RELEASED`, `CALLER_FORFEITED`.
 11. **Reserves** adds `source: "override (non-production)"` when `HOUSE_RESERVES_OVERRIDE_USDG` is used (ignored when `NODE_ENV=production`).
 12. **API keys:** `maxLeverage` ≤ 10; at most 10 active keys; 60 requests/min and 30 orders/hour per key; `POST /v1/positions/:id/margin`, deposits notify, withdrawals and api-keys routes reject keys with `403 key-scope`. Errors: `key-scope`, `key-daily-loss`, `bad-key`, `key-revoked`, `key-expired`.
-13. **Leaderboard row:** `{ rank, address, handle, calls, copiedVolume, hitRate1h (0–1 or null), copierMedianPnlPct (or null), earnings }`, ranked by copied volume.
+13. **Leaderboard row:** `{ rank, address, handle, calls, copiedVolume, hitRate1h (0 to 1 or null), copierMedianPnlPct (or null), earnings }`, ranked by copied volume.
 14. `GET /healthz` adds `mode: "offchain-custodial"` and `deposits { lastScanAt, cursor, error }`. `GET /v1/vault` → `{ contractsDeployed:false, mode:"offchain", reserves:"/v1/reserves" }`. CORS allows `DELETE` and the `authorization` header.

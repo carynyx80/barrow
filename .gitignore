@@ -9,3 +9,5 @@ contracts/cache
 contracts/lib
 *.log
 .turbo
+film/out/
+film/audio/__pycache__/

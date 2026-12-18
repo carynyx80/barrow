@@ -112,10 +112,10 @@ export function GangRoom({ id }: { id: string }) {
           <h1 className="head-t">{g ? g.name : <><Skel w={260} h={56} /><span className="sr-only">Loading room</span></>}</h1>
         </div>
         <dl className="figs figs-room">
-          <div><dt>Here now</dt><dd>{presence ?? "—"}</dd></div>
-          <div><dt>Members</dt><dd>{g ? fmtInt(g.memberCount) : "—"}</dd></div>
-          <div><dt>Lines</dt><dd>{g ? fmtInt(g.messageCount + extra.length) : "—"}</dd></div>
-          <div><dt>Open calls</dt><dd>{calls.data ? openCalls : "—"}</dd></div>
+          <div><dt>Here now</dt><dd>{presence ?? "…"}</dd></div>
+          <div><dt>Members</dt><dd>{g ? fmtInt(g.memberCount) : "…"}</dd></div>
+          <div><dt>Lines</dt><dd>{g ? fmtInt(g.messageCount + extra.length) : "…"}</dd></div>
+          <div><dt>Open calls</dt><dd>{calls.data ? openCalls : "…"}</dd></div>
         </dl>
         <div className="room-act">
           <Wire />

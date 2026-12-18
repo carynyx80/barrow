@@ -55,7 +55,7 @@ export function TradeView({ marketId }: { marketId: string }) {
         <p className="kicker">Not listed</p>
         <h1 className="head-t">No market called {marketId}</h1>
         <p className="lead-dek">Barrow lists markets only when a verified price feed exists.</p>
-        <Link className="btn btn-primary" href="/trade/BTC-USD">Go to BTC–USD</Link>
+        <Link className="btn btn-primary" href="/trade/BTC-USD">Go to BTC/USD</Link>
       </div>
     );
   }
@@ -78,7 +78,7 @@ export function TradeView({ marketId }: { marketId: string }) {
       <header className="tv-head">
         <div className="tv-id">
           <p className="head-k"><span className="head-ch">Section 02</span><span className="kicker">Perpetual · {kind.toLowerCase()}</span></p>
-          <h1 className="tv-sym">{cfg.base}<span>–USD</span></h1>
+          <h1 className="tv-sym">{cfg.base}<span>/USD</span></h1>
           <p className="tv-name">{cfg.label} · {feed ? `priced by Chainlink ${feed.description}` : "no verified feed"}</p>
           <p className="tv-tags">{kind !== "CRYPTO" && <Synthetic />}<Custodial /></p>
         </div>
@@ -148,15 +148,15 @@ export function TradeView({ marketId }: { marketId: string }) {
           <div className="tf">
             <h3 className="tf-n"><span>4</span>Check the figures</h3>
             <SpecSheet className="ticket-specs" label="Order preview">
-              <Spec k="Notional" v={q ? fmtUsd(q.notional) : "—"} />
-              <Spec k="Size" v={q ? `${q.size.toPrecision(5)} ${cfg.base}` : "—"} />
-              <Spec k="Est. fill at zero skew" v={q ? fmtPrice(q.fill, { max: 4 }) : "—"} />
-              <Spec k="Premium after fill" v={q ? `${q.premiumBps > 0 ? "+" : ""}${q.premiumBps.toFixed(2)} bps` : "—"} tone={q && Math.abs(q.premiumBps) > params.maxPremiumBps.value * 0.7 ? "warn" : undefined} />
-              <Spec k={`Open fee, ${q?.feeBps ?? feeBpsFor(kind)} bps`} v={q ? fmtUsd(q.openFee, 6) : "—"} />
-              <Spec k="Margin after fee" v={q ? fmtUsd(q.marginNet, 6) : "—"} />
+              <Spec k="Notional" v={q ? fmtUsd(q.notional) : "…"} />
+              <Spec k="Size" v={q ? `${q.size.toPrecision(5)} ${cfg.base}` : "…"} />
+              <Spec k="Est. fill at zero skew" v={q ? fmtPrice(q.fill, { max: 4 }) : "…"} />
+              <Spec k="Premium after fill" v={q ? `${q.premiumBps > 0 ? "+" : ""}${q.premiumBps.toFixed(2)} bps` : "…"} tone={q && Math.abs(q.premiumBps) > params.maxPremiumBps.value * 0.7 ? "warn" : undefined} />
+              <Spec k={`Open fee, ${q?.feeBps ?? feeBpsFor(kind)} bps`} v={q ? fmtUsd(q.openFee, 6) : "…"} />
+              <Spec k="Margin after fee" v={q ? fmtUsd(q.marginNet, 6) : "…"} />
               <Spec k="Funding" v="premium-based, every 15 s" tone="muted" />
-              <Spec k="Liquidation" v={q ? (q.liqPrice === null ? "none" : fmtPrice(q.liqPrice, { max: 4 })) : "—"} tone="bad" />
-              <Spec k="Your impact" v={q ? `${Math.abs(q.premiumBps).toFixed(2)} of ${params.maxPremiumBps.value} bps` : "—"} />
+              <Spec k="Liquidation" v={q ? (q.liqPrice === null ? "none" : fmtPrice(q.liqPrice, { max: 4 })) : "…"} tone="bad" />
+              <Spec k="Your impact" v={q ? `${Math.abs(q.premiumBps).toFixed(2)} of ${params.maxPremiumBps.value} bps` : "…"} />
             </SpecSheet>
             <p className="capline">Profit cap {params.profitCapMultiple.value}× margin after fee{q ? (q.capPrice > 0 ? `: payout up to ${fmtUsd(q.maxPayout)}, reached at ${fmtPrice(q.capPrice, { max: 4 })}.` : `: ${fmtUsd(q.maxGain)}; a short this size can't reach it before ${cfg.base} hits 0.`) : "."}</p>
             {q?.rejected && <p className="note bad" role="alert">{q.rejected}. Lower the size.</p>}

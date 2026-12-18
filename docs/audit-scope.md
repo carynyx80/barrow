@@ -9,11 +9,11 @@ Prepared 2026-12-17. Firm, budget and dates: **not chosen** (V24, owner). Bug-bo
   (`src/interfaces/IV4.sol`); compatibility is proven by fork tests against the real PoolManager.
 - Build/test: `forge build && forge test`; fork: `FORK=1 forge test --match-path 'test/fork/*'` (archive RPC).
 
-## In scope — stage 1 (spot + social) — audit first
+## In scope: stage 1 (spot + social), reviewed first
 | File | nSLOC | Notes |
 |---|---|---|
 | `src/core/BarrowRegistry.sol` | 218 | constant deny list, token/pool/market listing with code-hash and decimals checks |
-| `src/core/BarrowAccount.sol` | 198 | EIP-1167 clone; typed API only; custody boundary (§4.3 A1–A3) |
+| `src/core/BarrowAccount.sol` | 198 | EIP-1167 clone; typed API only; custody boundary (§4.3 A1 to A3) |
 | `src/core/BarrowAccountFactory.sol` | 37 | CREATE2 clones |
 | `src/core/BarrowCalls.sol` | 181 | call posting, copy window, self-copy block, rate limit |
 | `src/core/BarrowFeeRouter.sol` | 208 | bucket splits, escrow, caller payout delay / forfeit / void, conservation |
@@ -22,9 +22,9 @@ Prepared 2026-12-17. Firm, budget and dates: **not chosen** (V24, owner). Bug-bo
 | `src/perps/BarrowOracle.sol` | 32 | used by stage 1 for the spot oracle guard |
 | `src/gov/*` | 147 | governor-lite timelock, guardian (pause-only), `Governed` base |
 | `src/lib/*`, `src/interfaces/*` | 234 | FullMath, SafeTransfer, Clones, v4 subset |
-| `script/Deploy.s.sol` | — | deploy order, hook mining, governor handover, codehash pins |
+| `script/Deploy.s.sol` | n/a | deploy order, hook mining, governor handover, codehash pins |
 
-## In scope — stage 2/3 (second engagement, before perps or agents ship)
+## In scope: stage 2/3 (second engagement, before perps or agents ship)
 `src/perps/BarrowPerps.sol` (407), `src/perps/VammMath.sol` (102), `src/perps/BarrowVault.sol` (141),
 `src/perps/SequencerHeartbeat.sol` (38), `src/agents/BarrowSessionManager.sol` (255). Cross-language KATs
 (`packages/perps-ref`, `packages/perps-math`) are reference material for the vAMM math.
@@ -32,7 +32,7 @@ Prepared 2026-12-17. Firm, budget and dates: **not chosen** (V24, owner). Bug-bo
 Total in-tree nSLOC ≈ 2,500.
 
 ## Invariants the auditor should try to break
-1. Only the account owner can move tokens out of a `BarrowAccount`; session manager / router / hook / guardian never can (A1–A3).
+1. Only the account owner can move tokens out of a `BarrowAccount`; session manager / router / hook / guardian never can (A1 to A3).
 2. Router and hook hold zero balance between transactions; router output goes only to `msg.sender`.
 3. Fee router: `balanceOf(token) ≥ liabilities[token]`; bucket splits sum exactly; caller payouts only after delay and
    only if not forfeited/voided.
@@ -47,17 +47,17 @@ Total in-tree nSLOC ≈ 2,500.
 ## Known issues / design choices to disclose up front
 - Slither triage in `docs/static-analysis.md` (2 High false positives; CEI re-ordering suggested in
   `BarrowPerps.addMargin` and `BarrowVault.deposit`; missing events on several governor setters).
-- Vault NAV = USDG balance (unrealised trader PnL not marked into NAV) — documented simplification.
+- Vault NAV = USDG balance (unrealised trader PnL not marked into NAV), a documented simplification.
 - cbBTC collateral not implemented.
-- Spot oracle guard compares input *net of* router/copy fees with output *net of* the hook fee — so the hook fee counts
+- Spot oracle guard compares input *net of* router/copy fees with output *net of* the hook fee, so the hook fee counts
   against the band but router/copy fees do not.
 - Router rejects native ETH pools; deepest ETH/USDG liquidity on 4663 is native (V8).
 - Feed max ages from 7-day sampling (V10); deviation thresholds unverified (V14 blocked here).
-- Hook fee is taken in the unspecified currency (output for exact-in) — USDG only when USDG is the output.
+- Hook fee is taken in the unspecified currency (output for exact-in): USDG only when USDG is the output.
 
 ## Out of scope
 Uniswap v4 core/periphery (PoolManager and StateView bytecode match canonical source, V6), Chainlink feeds, token
-contracts (USDG, cbBTC, WETH, stock tokens), off-chain services (`apps/*`, MCP, keeper) — separate web/API review.
+contracts (USDG, cbBTC, WETH, stock tokens), off-chain services (`apps/*`, MCP, keeper), which get a separate web/API review.
 
 ## Deliverables requested
 Report with severity, fix review, and a public report URL to set `brand.audit.reportUrl`.

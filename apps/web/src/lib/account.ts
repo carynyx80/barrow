@@ -7,14 +7,14 @@ import { useWsEvent } from "./ws";
 
 /** USDG values arrive as decimal strings with 6 decimals. Display only; never do money math on floats server-side. */
 export const usdg = (v: string | number | null | undefined, digits = 2) => {
-  if (v === null || v === undefined || v === "") return "—";
+  if (v === null || v === undefined || v === "") return "…";
   const n = Number(v);
   if (!Number.isFinite(n)) return String(v);
   return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: Math.max(digits, n !== 0 && Math.abs(n) < 1 ? 4 : digits) });
 };
 export const signedUsdg = (v: string | number | null | undefined, digits = 2) => {
   const n = Number(v);
-  if (v === null || v === undefined || v === "" || !Number.isFinite(n)) return "—";
+  if (v === null || v === undefined || v === "" || !Number.isFinite(n)) return "…";
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${usdg(Math.abs(n), digits)}`;
 };
 export const isCompany = (a?: string | null, wallet: string = companyWallet) => !!a && a.toLowerCase() === wallet.toLowerCase();

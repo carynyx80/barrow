@@ -20,7 +20,7 @@ Market = { id, label, base, kind: "CRYPTO"|"EQUITY"|"ETF", launch: "stage2"|"aft
   note?: string }
 ```
 `GET /v1/markets/:id` → `Market`
-`GET /v1/markets/:id/candles?tf=5m|1h` → `{ candles: {t:number,o:string,h:string,l:string,c:string}[] }` built ONLY from oracle rounds the api has stored (poller every 60 s writes new rounds to `oracle_rounds`). May be short/empty early — that's honest.
+`GET /v1/markets/:id/candles?tf=5m|1h` → `{ candles: {t:number,o:string,h:string,l:string,c:string}[] }` built ONLY from oracle rounds the api has stored (poller every 60 s writes new rounds to `oracle_rounds`). May be short or empty early; that's honest.
 
 ## Proof (live on-chain verification)
 `GET /v1/proof` → `{ checkedAt: number, block: number|null, chainId: number|null,
@@ -38,10 +38,10 @@ Market = { id, label, base, kind: "CRYPTO"|"EQUITY"|"ETF", launch: "stage2"|"aft
 `POST /v1/auth/verify` body `{ message, signature }` → sets httpOnly cookie `sq_session` (SameSite=None; Secure, since web and api are different origins) and returns `{ address, handle }`
 `GET /v1/auth/me` → `{ address, handle } | 401`
 `POST /v1/auth/logout`
-`POST /v1/me/handle` body `{ handle }` (3–20 chars a-z0-9_) → `{ handle }`
+`POST /v1/me/handle` body `{ handle }` (3 to 20 chars a-z0-9_) → `{ handle }`
 Requests from web use `credentials: "include"`. CORS origin = `WEB_ORIGIN` env.
 
-## Gangs (rooms) — Postgres
+## Gangs (rooms): Postgres
 `GET /v1/gangs` → `{ gangs: { id, name, slug, owner, visibility, memberCount, messageCount, createdAt, lastMessageAt }[] }`
 `POST /v1/gangs` (auth) body `{ name, visibility: "PUBLIC" }` → gang
 `GET /v1/gangs/:id` → `{ gang, members: {address, handle, role}[], messages: Message[] (last 100), calls: [] }`

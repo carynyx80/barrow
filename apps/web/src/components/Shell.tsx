@@ -42,7 +42,7 @@ function SoundKey({ withLabel }: { withLabel?: boolean }) {
 function Block() {
   const h = useHealth();
   const b = h.data?.block;
-  return <span className="mast-blk" title="Latest Robinhood Chain block">Robinhood Chain · block <span className="mono">{b ? fmtInt(b) : h.isError ? "offline" : "—"}</span></span>;
+  return <span className="mast-blk" title="Latest Robinhood Chain block">Robinhood Chain · block <span className="mono">{b ? fmtInt(b) : h.isError ? "offline" : "…"}</span></span>;
 }
 
 /** Free USDG once signed in. Links to the account desk. */
@@ -52,7 +52,7 @@ function TopBalance() {
   return (
     <Link href="/portfolio" className="topbal" title="Your Barrow balance. Open the account desk">
       <span className="lbl">Balance</span>
-      <b className="mono">{a.data ? usdg(a.data.balance) : a.isError ? "—" : "…"}</b>
+      <b className="mono">{a.data ? usdg(a.data.balance) : a.isError ? "offline" : "…"}</b>
       <span className="topbal-u">USDG</span>
     </Link>
   );
@@ -149,6 +149,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <nav aria-label="All sections"><Nav big onNav={() => setMenu(false)} /></nav>
           <ul className="menu-sub">
             <li><Link href="/portfolio" onClick={() => setMenu(false)}>Portfolio · deposit &amp; withdraw</Link></li>
+            <li><Link href="/guide" onClick={() => setMenu(false)}>How to use</Link></li>
             <li><Link href="/settings" onClick={() => setMenu(false)}>Settings</Link></li>
           </ul>
           <div className="menu-f">
@@ -178,6 +179,7 @@ export function Footer() {
         <div>
           <h2 className="lbl">Read</h2>
           <ul>
+            <li><Link href="/guide">How to use</Link></li>
             <li><Link href={brand.legal.riskUrl}>Risk</Link></li>
             <li><Link href={brand.legal.termsUrl}>Terms</Link></li>
             <li><Link href="/docs/privacy">Privacy</Link></li>

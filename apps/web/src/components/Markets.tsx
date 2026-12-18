@@ -58,9 +58,9 @@ export function HouseSnapshot() {
     <div className="snap">
       {r.isError ? <Offline what="Reserves offline">The API could not be reached, so no reserve figure is shown.</Offline> : (
         <dl className="snap-dl">
-          <div><dt>Reserves</dt><dd className="mono">{r.isLoading ? <Skel w={90} /> : res === null ? "—" : `${usdg(res, 0)} USDG`}</dd></div>
-          <div><dt>Owed to users</dt><dd className="mono">{r.isLoading ? <Skel w={90} /> : liab === null ? "—" : `${usdg(liab, 0)} USDG`}</dd></div>
-          <div><dt>Coverage</dt><dd className="mono">{cover === null ? (liab === 0 && res !== null ? "no liabilities" : "—") : `${cover.toFixed(cover >= 10 ? 0 : 2)}×`}</dd></div>
+          <div><dt>Reserves</dt><dd className="mono">{r.isLoading ? <Skel w={90} /> : res === null ? "no read" : `${usdg(res, 0)} USDG`}</dd></div>
+          <div><dt>Owed to users</dt><dd className="mono">{r.isLoading ? <Skel w={90} /> : liab === null ? "no read" : `${usdg(liab, 0)} USDG`}</dd></div>
+          <div><dt>Coverage</dt><dd className="mono">{cover === null ? (liab === 0 && res !== null ? "no liabilities" : r.isLoading ? "…" : "no read") : `${cover.toFixed(cover >= 10 ? 0 : 2)}×`}</dd></div>
         </dl>
       )}
       <p className="snap-f"><Link className="xlink" href="/vault">House book</Link> · <Link className="xlink" href="/proof">Proof of reserves</Link></p>

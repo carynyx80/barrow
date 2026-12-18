@@ -56,7 +56,7 @@ export function BigNum({ value, max, className }: { value: string | number | nul
 
 /** A percentage change with a direction glyph, so it reads without colour. */
 export function Change({ pct, digits = 2, className }: { pct: number | null | undefined; digits?: number; className?: string }) {
-  if (pct === null || pct === undefined || !Number.isFinite(pct)) return <span className={`chg ${className ?? ""}`}>—</span>;
+  if (pct === null || pct === undefined || !Number.isFinite(pct)) return <span className={`chg ${className ?? ""}`}>…</span>;
   const d = pct > 0 ? "up" : pct < 0 ? "dn" : "flat";
   return (
     <span className={`chg chg-${d} ${className ?? ""}`}>
@@ -74,7 +74,7 @@ export function FeedAge({ age }: { age: number | null | undefined }) {
 
 const stateText: Record<MarketState, string> = { OPEN: "Open", CLOSE_ONLY: "Close-only", HALTED: "Halted", GATED: "Gated" };
 export function StateTag({ state, reason }: { state: MarketState | null | undefined; reason?: string | null }) {
-  if (!state) return <span className="stag">—</span>;
+  if (!state) return <span className="stag">…</span>;
   const cls = state === "OPEN" ? "open" : state === "CLOSE_ONLY" ? "close" : "gated";
   return <span className={`stag stag-${cls}`} title={reason ?? undefined}>{stateText[state]}{reason ? <span className="sr-only">: {reason}</span> : null}</span>;
 }

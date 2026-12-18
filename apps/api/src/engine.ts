@@ -154,7 +154,7 @@ export async function getPositionView(id: string): Promise<PositionView | null> 
 
 // ───────────────────────── calls view ─────────────────────────
 export const sizeBucket = (micro: bigint) =>
-  micro < 100_000_000n ? "<$100" : micro < 1_000_000_000n ? "$100–1k" : micro < 10_000_000_000n ? "$1k–10k" : ">$10k";
+  micro < 100_000_000n ? "<$100" : micro < 1_000_000_000n ? "$100 to $1k" : micro < 10_000_000_000n ? "$1k to $10k" : ">$10k";
 
 export async function viewCall(row: CallRow, handles?: Map<string, string | null>, q?: EngineQuote | null) {
   let handle = handles?.get(row.caller);

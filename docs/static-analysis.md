@@ -2,7 +2,7 @@
 
 Date: 2026-12-17. Scope: `contracts/src/**` (tests, scripts and `lib/` filtered out).
 
-## Slither 0.11.6 — run
+## Slither 0.11.6: run
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install slither-analyzer     # 0.11.6 from PyPI
@@ -12,7 +12,7 @@ slither . --filter-paths 'lib/|test/|script/' --exclude-informational --exclude-
 ```
 Result: 39 contracts, 76 detectors, **144 results** (High 2, Medium 41, Low 101; informational/optimisation excluded).
 Raw text output: [`docs/evidence/slither-0.11.6.txt`](evidence/slither-0.11.6.txt).
-Note: crytic-compile runs `forge clean` first, which wipes `contracts/out` — rebuild afterwards.
+Note: crytic-compile runs `forge clean` first, which wipes `contracts/out`. Rebuild afterwards.
 
 ### High
 | Detector | Location | Assessment |
@@ -25,7 +25,7 @@ Note: crytic-compile runs `forge clean` first, which wipes `contracts/out` — r
 |---|---|---|
 | unused-return | 19 | Intentional: `(p, ) = oracle.price(...)` drops `updatedAt` (staleness is already enforced inside `price`); `registry.pools()` second field (`minLiquidity`) not needed in `beforeInitialize`; `poolManager.settle()` return equals the amount we just transferred; session manager ignores the call id / out it doesn't need. No action. |
 | incorrect-equality | 11 | Strict `== 0` checks on supply/amount/timestamps (`SequencerHeartbeat.beat` first-beat, vault first deposit, `amount == 0` early returns, position-exists checks). None compares a manipulable balance for equality. No action. |
-| reentrancy-no-eth | 5 | `BarrowSessionManager` writes `_track` after calling the user's own `BarrowAccount` (trusted factory clone, no callbacks to untrusted code); `BarrowPerps.liquidate/addMargin` and `BarrowVault.deposit` call USDG (`safeTransferFrom`) / the vault before updating state. USDG is a fixed, allow-listed token (no hooks/ERC-777); the vault is Barrow's own. **Accepted, flagged for the auditor**: re-ordering to strict checks-effects-interactions in `addMargin` and `vault.deposit` is cheap and should be done before caps rise. |
+| reentrancy-no-eth | 5 | `BarrowSessionManager` writes `_track` after calling the user's own `BarrowAccount` (trusted factory clone, no callbacks to untrusted code); `BarrowPerps.liquidate/addMargin` and `BarrowVault.deposit` call USDG (`safeTransferFrom`) / the vault before updating state. USDG is a fixed, allow-listed token (no hooks/ERC-777); the vault is Barrow's own. **Accepted, flagged for review**: re-ordering to strict checks-effects-interactions in `addMargin` and `vault.deposit` is cheap and should be done before caps rise. |
 | uninitialized-local | 5 | Accumulators that rely on zero default (`distributed`, `sum`, `copyFee`, `copyFeeUsdg`, `paidIn`). Intentional. |
 | divide-before-multiply | 1 | `VammMath.fundingRate`: `premium = (m−p)·WAD/p; rate = premium·k/WAD`. Precision loss ≤ 1 wei of a WAD-scaled premium; the exact rounding is locked by the cross-language KAT vectors (`test/kat/Kat.t.sol`), so changing it would break parity with `perps-ref`. Accepted. |
 
@@ -33,13 +33,13 @@ Note: crytic-compile runs `forge clean` first, which wipes `contracts/out` — r
 calls-loop (18: registry/oracle reads inside bounded loops ≤ 3 hops / per-session open-position list), reentrancy-events (30) and
 reentrancy-benign (7) (events after external calls to trusted Barrow contracts / tokens), timestamp (26: every window
 deliberately uses `block.timestamp`, spec §2.1), missing-zero-check (14: governor-only setters; owner Safe + 48 h
-timelock), events-maths (4) / events-access (2): parameter setters without events — **should add events** for
-`setFees`, `setWiring`, `setGovernor` before audit (indexer visibility); tracked in `docs/audit-scope.md`.
+timelock), events-maths (4) / events-access (2): parameter setters without events: **should add events** for
+`setFees`, `setWiring`, `setGovernor` before any contract deploy (indexer visibility); tracked in `docs/audit-scope.md`.
 
-## Aderyn — not run
+## Aderyn: not run
 `npm i @cyfrin/aderyn` did not produce a binary in this sandbox (the npm package downloads a release binary at install
-time; that step did not complete), and a Rust toolchain build was not attempted. **Not run; to do before audit.**
+time; that step did not complete), and a Rust toolchain build was not attempted. **Not run yet.**
 
-## forge coverage — not run here
+## forge coverage: not run here
 `forge coverage` with `via_ir = true` needs `--ir-minimum` and was not run in this pass. The §12 target (≥ 95 % lines on
 `src/core|spot|perps|agents`) is **unmeasured**.

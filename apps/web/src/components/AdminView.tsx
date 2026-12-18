@@ -85,12 +85,12 @@ function PayoutPanel({ p }: { p: PayoutOverview }) {
           <SpecSheet>
             <Spec k="Address" v={<a className="xlink mono" href={explorerAddr(p.address)} target="_blank" rel="noopener noreferrer">{short(p.address, 8, 6)}</a>} />
             <Spec k="USDG" v={usdg(p.usdg)} />
-            <Spec k="ETH (gas)" v={<span className={p.eth !== null && Number(p.eth) < Number(p.minGasEth) ? "t-bad" : undefined}>{p.eth ?? "—"}</span>} />
+            <Spec k="ETH (gas)" v={<span className={p.eth !== null && Number(p.eth) < Number(p.minGasEth) ? "t-bad" : undefined}>{p.eth ?? "No read"}</span>} />
             <Spec k="Per withdrawal" v={`≤ ${usdg(p.maxPerWithdrawal, 0)} USDG`} />
             <Spec k="Last 24 h" v={`${usdg(p.paidLast24h)} / ${usdg(p.dailyLimit, 0)} USDG`} />
             <Spec k="Account age" v={`first deposit ≥ ${p.minAccountAgeH} h`} />
             <Spec k="In flight" v={String(p.sending)} />
-            <Spec k="Worker" v={p.lastError ? <span className="t-bad">{p.lastError}</span> : p.lastTickAt ? `ran ${fmtAgo(p.lastTickAt)}` : "—"} />
+            <Spec k="Worker" v={p.lastError ? <span className="t-bad">{p.lastError}</span> : p.lastTickAt ? `ran ${fmtAgo(p.lastTickAt)}` : "not run yet"} />
           </SpecSheet>
           <p className="body-s">Top it up by sending USDG and a little ETH on Robinhood Chain to this address from the company wallet. Its USDG counts toward reserves.</p>
         </>
@@ -125,7 +125,7 @@ export function AdminView() {
 
   const o = ov.data;
   const fig = (k: string, v: string | null | undefined, sub: string) => (
-    <div className="bal-fig"><dt>{k}</dt><dd>{ov.isLoading ? <Skel w={120} h={30} /> : v ?? "—"}<span className="bal-sub dd-sub">{sub}</span></dd></div>
+    <div className="bal-fig"><dt>{k}</dt><dd>{ov.isLoading ? <Skel w={120} h={30} /> : v ?? "…"}<span className="bal-sub dd-sub">{sub}</span></dd></div>
   );
   return (
     <div className="wrap">
@@ -141,7 +141,7 @@ export function AdminView() {
           {fig("Reserves", o ? usdg(o.reserves, 0) : null, "company + payout wallets")}
           {fig("Liabilities", o ? usdg(o.liabilities, 0) : null, "owed to users")}
           {fig("Free", o ? usdg(o.freeReserves, 0) : null, "reserves − liabilities")}
-          {fig("Users", o ? fmtInt(o.users) : null, `reserved profit ${o ? usdg(o.reservedProfit, 0) : "—"}`)}
+          {fig("Users", o ? fmtInt(o.users) : null, `reserved profit ${o ? usdg(o.reservedProfit, 0) : "…"}`)}
         </dl>
       </section>
       <div className="cols cols-8-4">

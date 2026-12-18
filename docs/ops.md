@@ -55,12 +55,12 @@ The API pays small withdrawals itself from a dedicated **payout wallet** (`apps/
 
 | Rule (env on the `api` service) | Default |
 | --- | --- |
-| `PAYOUT_PRIVATE_KEY` — the payout wallet's key. Without it automatic payouts are off. | — |
-| `AUTO_PAYOUT=0` — kill switch | on |
-| `AUTO_PAYOUT_MAX_USDG` — largest withdrawal paid automatically | 250 |
-| `AUTO_PAYOUT_DAILY_USDG` — total paid automatically per rolling 24 h | 2000 |
-| `AUTO_PAYOUT_MIN_ACCOUNT_AGE_H` — the owner's first credited deposit must be this old | 24 |
-| `AUTO_PAYOUT_MIN_GAS_ETH` — stop when the payout wallet has less ETH | 0.0002 |
+| `PAYOUT_PRIVATE_KEY`: the payout wallet's key. Without it automatic payouts are off. | n/a |
+| `AUTO_PAYOUT=0`: kill switch | on |
+| `AUTO_PAYOUT_MAX_USDG`: largest withdrawal paid automatically | 250 |
+| `AUTO_PAYOUT_DAILY_USDG`: total paid automatically per rolling 24 h | 2000 |
+| `AUTO_PAYOUT_MIN_ACCOUNT_AGE_H`: the owner's first credited deposit must be this old | 24 |
+| `AUTO_PAYOUT_MIN_GAS_ETH`: stop when the payout wallet has less ETH | 0.0002 |
 
 How it stays safe:
 

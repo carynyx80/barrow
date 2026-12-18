@@ -224,7 +224,7 @@ export function registerAuthRoutes(app: FastifyInstance) {
     const b = HandleBody.safeParse(req.body);
     const handle = b.success ? b.data.handle.trim().replace(/^@/, "").toLowerCase() : "";
     if (!/^[a-z0-9_]{3,20}$/.test(handle)) {
-      return reply.code(400).send({ error: "bad-handle", message: "Handles are 3–20 characters: a–z, 0–9, underscore." });
+      return reply.code(400).send({ error: "bad-handle", message: "Handles are 3 to 20 characters: letters a to z, digits 0 to 9, and underscore." });
     }
     if (RESERVED.has(handle)) return reply.code(400).send({ error: "reserved", message: "That handle is reserved." });
     try {

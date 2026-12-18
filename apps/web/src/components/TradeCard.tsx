@@ -17,10 +17,10 @@ const bucket = (c: Call) => {
   if (c.sizeBucket) return c.sizeBucket;
   const n = Number(c.sizeUsd);
   if (!Number.isFinite(n)) return null;
-  return n < 100 ? "<$100" : n < 1000 ? "$100–1k" : n < 10000 ? "$1k–10k" : ">$10k";
+  return n < 100 ? "<$100" : n < 1000 ? "$100 to $1k" : n < 10000 ? "$1k to $10k" : ">$10k";
 };
 const secs = (t: number | string) => toMs(t) / 1000;
-const dash = (id: string) => id.replace("-", "–");
+const dash = (id: string) => id.replace("-", "/");
 
 /** The confirm form inside the slip: margin, leverage, the risk line, then the order. */
 function CopySheet({ call, kind, onClose, index }: { call: Call; kind: "copy" | "fade"; onClose(): void; index: string | null }) {
@@ -58,7 +58,7 @@ function CopySheet({ call, kind, onClose, index }: { call: Call; kind: "copy" | 
         <span className="mono cs-aux">{lev}×</span>
       </div>
       <dl className="cs-facts">
-        <div><dt>Size</dt><dd className="mono">{Number.isFinite(notional) ? `$${usdg(notional)}` : "—"}</dd></div>
+        <div><dt>Size</dt><dd className="mono">{Number.isFinite(notional) ? `$${usdg(notional)}` : "Hidden"}</dd></div>
         <div><dt>{kind === "copy" ? "Copy" : "Fade"} fee</dt><dd className="mono">{params.copyFeeBps.value} bps + open fee</dd></div>
       </dl>
       <p className="cs-risk">Copying carries the same risk as trading.</p>
@@ -108,7 +108,7 @@ export function TradeCard({ call, lead = false }: { call: Call; lead?: boolean }
       <CountdownBar endsAt={ends} total={total} watch={open && callSounds} />
       {fill && (
         <p className="cue-gap slip-gap">
-          Caller filled at <b className="mono">{fmtPrice(fill, { max: 4 })}</b>; you&apos;d fill at about <b className="mono">{index ? fmtPrice(index, { max: 4 }) : "—"}</b>
+          Caller filled at <b className="mono">{fmtPrice(fill, { max: 4 })}</b>; you&apos;d fill at about <b className="mono">{index ? fmtPrice(index, { max: 4 }) : "…"}</b>
           {delta !== null && <span className="mono"> ({fmtPct(delta, Math.abs(delta) < 0.1 ? 3 : 2)})</span>}
         </p>
       )}

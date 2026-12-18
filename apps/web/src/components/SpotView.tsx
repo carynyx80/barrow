@@ -40,14 +40,14 @@ export function SpotView() {
           </div>
           <div className="tf">
             <div className="tf-head"><span className="tf-n"><span>2</span>Get exposure to</span><span className="tf-aux">{sel.label}</span></div>
-            <p className="amt amt-out" aria-live="polite"><span className="amt-in">{qty ? qty.toPrecision(6) : "—"}</span><span className="amt-u">{sel.base}</span></p>
+            <p className="amt amt-out" aria-live="polite"><span className="amt-in">{qty ? qty.toPrecision(6) : "0"}</span><span className="amt-u">{sel.base}</span></p>
             <p className="cap">{live?.index ? `At index ${fmtPrice(live.index, { max: 4 })} · ` : ""}{live?.ageSec === null || live?.ageSec === undefined ? "no read" : `feed ${fmtAge(live.ageSec)} old`}</p>
           </div>
           <div className="tf">
             <h3 className="tf-n"><span>3</span>Check the figures</h3>
             <SpecSheet>
               <Spec k="Price" v="Chainlink index, never a pool" />
-              <Spec k={`Fee, ${fee} bps`} v={n > 0 ? `${usdg((n * fee) / 10_000, 4)} USDG` : "—"} />
+              <Spec k={`Fee, ${fee} bps`} v={n > 0 ? `${usdg((n * fee) / 10_000, 4)} USDG` : "0 USDG"} />
               <Spec k="Leverage" v="1×, no liquidation" />
               <Spec k="State" v={<StateTag state={live?.state ?? null} reason={live?.stateReason} />} />
             </SpecSheet>
@@ -72,7 +72,7 @@ export function SpotView() {
                   return (
                     <tr key={m.id} className={on ? "sel" : ""}>
                       <td><button className="pick" onClick={() => setSel(m)} aria-pressed={on}><b>{m.base}</b><span>{m.label}</span></button></td>
-                      <td className="r mono">{l?.index ? <Tick value={fmtPrice(l.index, { max: 4 })} /> : "—"}</td>
+                      <td className="r mono">{l?.index ? <Tick value={fmtPrice(l.index, { max: 4 })} /> : "…"}</td>
                       <td className="r"><Change pct={ch} /></td>
                       <td className="r c-feed"><FeedAge age={l?.ageSec} /></td>
                       <td><StateTag state={l?.state ?? null} reason={l?.stateReason} /></td>

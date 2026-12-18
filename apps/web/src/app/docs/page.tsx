@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Docs" };
 export default function DocsIndex() {
   return (
     <div className="wrap">
-      <PageHead ch="10" kicker="The manual" title="Docs" sub="How Barrow works, what it trusts, and what can go wrong. Plain language, no promises." />
+      <PageHead ch="10" kicker="The manual" title="Docs" sub="How Barrow works, what it trusts, and what can go wrong. Plain language, no promises." right={<Link className="btn btn-sm" href="/guide">How to use Barrow</Link>} />
       <ol className="contents">
         {docs.map((d, i) => (
           <li key={d.slug}>

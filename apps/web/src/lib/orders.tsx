@@ -39,7 +39,7 @@ export function usePlaceOrder() {
       toast.push({
         tone: "fill", code: `FILL · ${kind}`,
         title: <>{b.spot ? "BOUGHT" : b.side.toUpperCase()} {b.marketId}{!b.spot && <> · {b.leverage}×</>}</>,
-        lines: [["Fill", fmtPrice(fillPrice(r.fill), { max: 4 }) || "—"], ["Margin", `${usdg(r.position.margin)} USDG`], ["Fee", `${usdg(feeTotal(r.fee), 4)} USDG`], ...(r.call ? [["Call", "posted · 3:00 on the clock"] as [string, string]] : [])],
+        lines: [["Fill", fmtPrice(fillPrice(r.fill), { max: 4 }) || "at index"], ["Margin", `${usdg(r.position.margin)} USDG`], ["Fee", `${usdg(feeTotal(r.fee), 4)} USDG`], ...(r.call ? [["Call", "posted · 3:00 on the clock"] as [string, string]] : [])],
         foot: "Settled on Barrow's books at the index",
       });
       void qc.invalidateQueries({ queryKey: ["positions"] });

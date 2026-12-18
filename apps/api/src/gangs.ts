@@ -154,7 +154,7 @@ export function registerGangRoutes(app: FastifyInstance) {
     if (!s) return;
     const d = requireDb();
     const b = CreateBody.safeParse(req.body);
-    if (!b.success) return reply.code(400).send({ error: "bad-request", message: "Name must be 3–40 characters." });
+    if (!b.success) return reply.code(400).send({ error: "bad-request", message: "Name must be 3 to 40 characters." });
     if (b.data.visibility !== "PUBLIC") {
       return reply.code(403).send({ error: "tier-required", message: "Invite-only Gangs are a $BARROW tier perk and aren't available yet." });
     }

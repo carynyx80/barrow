@@ -10,9 +10,9 @@ import { Spec, SpecSheet } from "./hw";
 import { NotAdvice, Offline, PageHead, Section, Skel } from "./ui";
 
 const pct = (v: string | number | null | undefined, signed = false) => {
-  if (v === null || v === undefined || v === "") return "—";
+  if (v === null || v === undefined || v === "") return "n/a";
   const n = Number(v);
-  if (!Number.isFinite(n)) return "—";
+  if (!Number.isFinite(n)) return "n/a";
   const p = Math.abs(n) <= 1 && !signed ? n * 100 : n;
   return `${signed && p > 0 ? "+" : ""}${p.toFixed(1)}%`;
 };

@@ -89,7 +89,7 @@ function KeyList() {
                 <td><b>{k.label}</b>{k.prefix && <span className="mono t-muted"> {k.prefix}…</span>}<br /><span className="mono t-muted">{k.lastUsedAt ? `used ${fmtAgo(k.lastUsedAt)}` : "never used"}</span></td>
                 <td className="mono">${k.maxOrderUsd} · {k.maxLeverage}× · −${k.maxDailyLossUsd}/day</td>
                 <td className="mono t-muted">{k.markets?.length ? k.markets.join(" ") : "all"}</td>
-                <td className="mono t-muted">{Number.isFinite(toMs(k.expiresAt)) ? new Date(toMs(k.expiresAt)).toISOString().slice(0, 10) : "—"}</td>
+                <td className="mono t-muted">{Number.isFinite(toMs(k.expiresAt)) ? new Date(toMs(k.expiresAt)).toISOString().slice(0, 10) : "never"}</td>
                 <td className="r">{active(k) ? <button className="btn btn-sm" disabled={revoke.isPending} onClick={() => revoke.mutate(k.id)}>Revoke</button> : <span className="t-muted">{k.revokedAt ? "Revoked" : "Expired"}</span>}</td>
               </tr>
             ))}

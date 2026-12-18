@@ -40,7 +40,7 @@ export function HouseView() {
   const fig = (k: string, v: number | null, sub: string) => (
     <div className="ledger-fig">
       <dt>{k}</dt>
-      <dd>{r.isLoading ? <Skel w={120} h={30} /> : v === null ? "—" : usdg(v, 0)}<span className="cap dd-sub">{sub}</span></dd>
+      <dd>{r.isLoading ? <Skel w={120} h={30} /> : v === null ? "No read" : usdg(v, 0)}<span className="cap dd-sub">{sub}</span></dd>
     </div>
   );
   return (
@@ -51,12 +51,12 @@ export function HouseView() {
       <section className="balblock house-block" aria-labelledby="hb-h">
         <div className="bal-main">
           <h2 id="hb-h" className="bal-k">Coverage</h2>
-          <p className="bal-v"><span className="bignum">{r.isLoading ? "…" : cover === null ? (liab === 0 && reserves !== null ? "No debt" : "—") : `${cover.toFixed(2)}×`}</span></p>
+          <p className="bal-v"><span className="bignum">{r.isLoading ? "…" : cover === null ? (liab === 0 && reserves !== null ? "No debt" : "No read") : `${cover.toFixed(2)}×`}</span></p>
           <p className="bal-sub">reserves ÷ liabilities · USDG in the company wallet against everything owed</p>
         </div>
         <dl className="bal-figs">
-          <div className="bal-fig"><dt>Reserves</dt><dd>{reserves === null ? "—" : usdg(reserves, 0)}<span className="bal-sub dd-sub">USDG · company wallet balanceOf</span></dd></div>
-          <div className="bal-fig"><dt>Liabilities</dt><dd>{liab === null ? "—" : usdg(liab, 0)}<span className="bal-sub dd-sub">USDG · balances + held + owed</span></dd></div>
+          <div className="bal-fig"><dt>Reserves</dt><dd>{reserves === null ? "No read" : usdg(reserves, 0)}<span className="bal-sub dd-sub">USDG · company wallet balanceOf</span></dd></div>
+          <div className="bal-fig"><dt>Liabilities</dt><dd>{liab === null ? "No read" : usdg(liab, 0)}<span className="bal-sub dd-sub">USDG · balances + held + owed</span></dd></div>
         </dl>
       </section>
       <div className="cols cols-6-6">
@@ -67,8 +67,8 @@ export function HouseView() {
           </dl>
         </Section>
         <Section n="2" title="Limits" id="lim-h">
-          <Measure label="Reserved profit as share of free + reserved" value={util} max={100} limit={80} readout={util === null ? "—" : `${util}%`} note="New risk is refused past the 80% line." />
-          <Measure label="Coverage" value={cover} max={Math.max(2, cover ?? 0)} limit={1} readout={cover === null ? "—" : `${cover.toFixed(2)}×`} note="The line marks 1×: reserves equal to liabilities." />
+          <Measure label="Reserved profit as share of free + reserved" value={util} max={100} limit={80} readout={util === null ? "No read" : `${util}%`} note="New risk is refused past the 80% line." />
+          <Measure label="Coverage" value={cover} max={Math.max(2, cover ?? 0)} limit={1} readout={cover === null ? "No read" : `${cover.toFixed(2)}×`} note="The line marks 1×: reserves equal to liabilities." />
         </Section>
       </div>
       <div className="cols cols-7-5">

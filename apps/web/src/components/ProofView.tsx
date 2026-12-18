@@ -8,7 +8,7 @@ import { fmtAgo, fmtInt, fmtPrice, short } from "@/lib/format";
 import { usdg, useReserves } from "@/lib/account";
 import { Offline, PageHead, Section, Skel } from "./ui";
 
-const Addr = ({ a }: { a: string | null }) => a ? <a className="addr" href={explorerAddr(a)} target="_blank" rel="noopener noreferrer" title={a}>{short(a, 8, 6)}</a> : <span className="t-muted">—</span>;
+const Addr = ({ a }: { a: string | null }) => a ? <a className="addr" href={explorerAddr(a)} target="_blank" rel="noopener noreferrer" title={a}>{short(a, 8, 6)}</a> : <span className="t-muted">none</span>;
 
 type St = "ok" | "fail" | "idle";
 const st = (ok: boolean | null, live: boolean): St => (!live ? "idle" : ok ? "ok" : "fail");
@@ -54,8 +54,8 @@ function Reserves() {
         <h2 id="por-h" className="bal-k">Proof of reserves</h2>
         {r.isError ? <p className="bal-msg">The API could not be reached, so no reserve figure is shown.</p> : (
           <div className="por-v">
-            <span className="por-big">{r.isLoading ? "…" : cover === null ? (liab === 0 && res !== null ? "No debt" : "—") : `${cover.toFixed(cover >= 10 ? 0 : 2)}×`}</span>
-            <span className="por-say">{ok === null ? "coverage" : ok ? "reserves cover liabilities" : "reserves below liabilities"} · free {d ? usdg(d.freeReserves) : "—"} · reserved profit {d ? usdg(d.reservedProfit) : "—"}</span>
+            <span className="por-big">{r.isLoading ? "…" : cover === null ? (liab === 0 && res !== null ? "No debt" : "No read") : `${cover.toFixed(cover >= 10 ? 0 : 2)}×`}</span>
+            <span className="por-say">{ok === null ? "coverage" : ok ? "reserves cover liabilities" : "reserves below liabilities"} · free {d ? usdg(d.freeReserves) : "…"} · reserved profit {d ? usdg(d.reservedProfit) : "…"}</span>
           </div>
         )}
         <p className="bal-sub">{d?.checkedAt ? `Read ${fmtAgo(d.checkedAt)}` : r.isLoading ? "Reading…" : "Live check unavailable"}{d?.block ? ` · block ${fmtInt(d.block)}` : ""}</p>
@@ -67,8 +67,8 @@ function Reserves() {
         <p className="body-s">Reserves are USDG <span className="mono">balanceOf</span> this address, read live from Robinhood Chain. Open it on the explorer and check the number yourself.</p>
         {!r.isError && (
           <div className="por-bars" role="img" aria-label={res === null || liab === null ? "Reserves not read yet" : `Reserves ${usdg(res)} USDG, liabilities ${usdg(liab)} USDG`}>
-            <div className="por-row"><span className="lbl">Reserves</span><span className="por-track"><i className="por-res" style={{ width: `${((res ?? 0) / top) * 100}%` }} /></span><b className="mono">{r.isLoading ? <Skel w={90} /> : res === null ? "—" : usdg(res)}</b></div>
-            <div className="por-row"><span className="lbl">Liabilities</span><span className="por-track"><i className="por-liab" style={{ width: `${((liab ?? 0) / top) * 100}%` }} /></span><b className="mono">{r.isLoading ? <Skel w={90} /> : liab === null ? "—" : usdg(liab)}</b></div>
+            <div className="por-row"><span className="lbl">Reserves</span><span className="por-track"><i className="por-res" style={{ width: `${((res ?? 0) / top) * 100}%` }} /></span><b className="mono">{r.isLoading ? <Skel w={90} /> : res === null ? "No read" : usdg(res)}</b></div>
+            <div className="por-row"><span className="lbl">Liabilities</span><span className="por-track"><i className="por-liab" style={{ width: `${((liab ?? 0) / top) * 100}%` }} /></span><b className="mono">{r.isLoading ? <Skel w={90} /> : liab === null ? "No read" : usdg(liab)}</b></div>
           </div>
         )}
       </div>
@@ -102,8 +102,8 @@ export function ProofView() {
       <div className="chkbar">
         <dl className="figs">
           <div><dt>Chain</dt><dd>{d?.chainId ?? robinhoodChain.id}</dd></div>
-          <div><dt>Block</dt><dd>{d?.block != null ? fmtInt(d.block) : "—"}</dd></div>
-          {tally.map(([k, ok, n]) => <div key={k}><dt>{k} verified</dt><dd>{ok ?? "—"}<small> of {n}</small></dd></div>)}
+          <div><dt>Block</dt><dd>{d?.block != null ? fmtInt(d.block) : "…"}</dd></div>
+          {tally.map(([k, ok, n]) => <div key={k}><dt>{k} verified</dt><dd>{ok ?? "…"}<small> of {n}</small></dd></div>)}
           <div><dt>Quarantined</dt><dd>{denyRows.length}</dd></div>
         </dl>
         <p className="chkbar-r"><span className="t-muted">{d?.checkedAt != null ? `Checked ${fmtAgo(d.checkedAt)}` : loading ? "Running…" : "Live check unavailable"}</span><button className="btn btn-primary btn-sm" onClick={reread} disabled={busy}>{busy ? "Reading chain…" : "Re-read all"}</button></p>
@@ -113,20 +113,20 @@ export function ProofView() {
       <Section n="1" title="Tokens" id="tok-h" aside={<span>ERC-20 · matched by address</span>}>
         <Rows head={["Decimals · code", "Check"]} loading={loading} n={6}>{tokRows.map((t) => (
           <Row key={t.address} s={st(t.ok, live)} v={t.vId} name={<><b>{t.symbol}</b>{!t.enabled && <span className="t-muted"> · off</span>}</>} addr={t.address}
-            value={<>{t.decimals ?? "—"}/{t.expectedDecimals} dec · {t.codeSize != null ? `${fmtInt(t.codeSize)} B` : "—"}</>} />
+            value={<>{t.decimals ?? "?"}/{t.expectedDecimals} dec · {t.codeSize != null ? `${fmtInt(t.codeSize)} B` : "no code read"}</>} />
         ))}</Rows>
       </Section>
 
       <Section n="2" title="Price feeds" id="feed-h" aside={<span>Chainlink proxies, 8 decimals</span>}>
         <Rows head={["Answer · updated", "Check"]} loading={loading} n={6}>{feedRows.map((f) => (
           <Row key={f.address} s={st(f.ok, live)} v={feeds.find((x) => x.id === f.id)?.vId} name={<b>{f.id}</b>} addr={f.address}
-            value={<>{f.answer ? fmtPrice(f.answer, { max: 4 }) : "—"} · {f.updatedAt ? fmtAgo(f.updatedAt) : "—"}</>} />
+            value={<>{f.answer ? fmtPrice(f.answer, { max: 4 }) : "no answer"} · {f.updatedAt ? fmtAgo(f.updatedAt) : "never"}</>} />
         ))}</Rows>
       </Section>
 
       <Section n="3" title="Pool contracts" id="uni-h" aside={<span>Uniswap v4 · code at address</span>}>
         <Rows head={["Code size", "Check"]} loading={loading} n={4}>{uniRows.map((u) => (
-          <Row key={u.address} s={st(u.ok, live)} v="V6" name={u.name} addr={u.address} value={u.codeSize != null ? `${fmtInt(u.codeSize)} B` : "—"} />
+          <Row key={u.address} s={st(u.ok, live)} v="V6" name={u.name} addr={u.address} value={u.codeSize != null ? `${fmtInt(u.codeSize)} B` : "no code read"} />
         ))}</Rows>
       </Section>
 
@@ -140,7 +140,7 @@ export function ProofView() {
                   <td className="mono"><Addr a={x.address} /></td>
                   <td><b>{x.what}</b></td>
                   <td className="t-muted">{x.why}</td>
-                  <td className="r mono t-muted">{x.codeSize != null ? `${fmtInt(x.codeSize)} B` : "—"}</td>
+                  <td className="r mono t-muted">{x.codeSize != null ? `${fmtInt(x.codeSize)} B` : "no code read"}</td>
                 </tr>
               ))}
             </tbody>

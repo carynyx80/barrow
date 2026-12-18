@@ -42,10 +42,10 @@ export function GangStats() {
   const gangs = data?.gangs ?? [];
   const warmN = gangs.filter(warmOf).length;
   const cells: [string, string][] = [
-    ["Rooms", data ? fmtInt(gangs.length) : "—"],
-    ["Active, last 10 min", data ? fmtInt(warmN) : "—"],
-    ["Members", data ? fmtInt(gangs.reduce((a, g) => a + g.memberCount, 0)) : "—"],
-    ["Lines", data ? fmtInt(gangs.reduce((a, g) => a + g.messageCount, 0)) : "—"],
+    ["Rooms", data ? fmtInt(gangs.length) : "…"],
+    ["Active, last 10 min", data ? fmtInt(warmN) : "…"],
+    ["Members", data ? fmtInt(gangs.reduce((a, g) => a + g.memberCount, 0)) : "…"],
+    ["Lines", data ? fmtInt(gangs.reduce((a, g) => a + g.messageCount, 0)) : "…"],
   ];
   return (
     <dl className="figs">

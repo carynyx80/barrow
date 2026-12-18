@@ -213,7 +213,7 @@ function Ledger() {
                 <td data-label="Dir."><span className="lbl">{r.k === "IN" ? "In" : "Out"}</span></td>
                 <td data-label="Amount" className={`r mono ${r.k === "IN" ? "t-ok" : ""}`}>{r.k === "IN" ? "+" : "−"}{usdg(r.amount)}</td>
                 <td data-label="Status" className={`${r.status === "rejected" || r.status === "orphaned" ? "t-bad" : r.status === "pending" || r.status === "queued" || r.status === "sending" ? "t-warn" : "t-muted"}`}>{r.status}{r.note ? <span className="t-muted"> · {r.note}</span> : null}</td>
-                <td data-label="Transaction" className="mono">{r.tx ? <a className="addr" href={explorerTx(r.tx)} target="_blank" rel="noopener noreferrer">{short(r.tx, 10, 6)}</a> : <span className="t-muted">{r.k === "OUT" && r.status === "queued" ? "awaiting payment" : "—"}</span>}</td>
+                <td data-label="Transaction" className="mono">{r.tx ? <a className="addr" href={explorerTx(r.tx)} target="_blank" rel="noopener noreferrer">{short(r.tx, 10, 6)}</a> : <span className="t-muted">{r.k === "OUT" && r.status === "queued" ? "awaiting payment" : "none"}</span>}</td>
                 <td data-label="When" className="r mono t-muted">{fmtAgo(r.at)}</td>
               </tr>
             ))}
@@ -232,7 +232,7 @@ export function AccountDesk() {
   const fig = (k: string, v: string | null | undefined, sub: string) => (
     <div className="bal-fig">
       <dt>{k}</dt>
-      <dd>{acct.isLoading ? <Skel w={100} h={24} /> : acct.isError ? "—" : v ?? "—"}<span className="bal-sub dd-sub">{sub}</span></dd>
+      <dd>{acct.isLoading ? <Skel w={100} h={24} /> : acct.isError ? "Offline" : v ?? "…"}<span className="bal-sub dd-sub">{sub}</span></dd>
     </div>
   );
   return (
@@ -242,7 +242,7 @@ export function AccountDesk() {
         <section className="balblock" aria-labelledby="bal-h">
           <div className="bal-main">
             <h2 id="bal-h" className="bal-k">Free balance</h2>
-            <p className="bal-v">{acct.isLoading ? <Skel w={260} h={72} /> : acct.isError ? "Offline" : d ? <BigNum value={d.balance} max={2} /> : "—"}</p>
+            <p className="bal-v">{acct.isLoading ? <Skel w={260} h={72} /> : acct.isError ? "Offline" : d ? <BigNum value={d.balance} max={2} /> : "…"}</p>
             <p className="bal-sub">USDG · ready to trade · <span className="mono">{short(address, 6, 4)}</span></p>
           </div>
           <dl className="bal-figs">

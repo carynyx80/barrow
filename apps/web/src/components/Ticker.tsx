@@ -23,7 +23,7 @@ export function Ticker() {
               <li key={r.id}>
                 <Link href={`/trade/${r.id}`}>
                   <b>{r.base}</b>
-                  {r.index ? <Tick value={fmtPrice(r.index)} className="mono" /> : <span className="mono t-muted">{r.state === "GATED" ? "gated" : "—"}</span>}
+                  {r.index ? <Tick value={fmtPrice(r.index)} className="mono" /> : <span className="mono t-muted">{r.state === "GATED" ? "gated" : "…"}</span>}
                   {r.index && ch !== null && Number.isFinite(ch) ? <Change pct={ch} /> : null}
                   {r.state === "CLOSE_ONLY" ? <span className="quotes-co">close-only</span> : null}
                 </Link>

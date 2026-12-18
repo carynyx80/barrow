@@ -26,7 +26,7 @@ function Row({ p, index }: { p: Position; index: string | null }) {
         <td data-label="Side"><span className={`mono ${p.side === "long" ? "t-ok" : "t-bad"}`}>{p.spot ? "Hold" : p.side === "long" ? "▲ Long" : "▼ Short"}</span>{!p.spot && <span className="mono t-muted"> {p.leverage}×</span>}</td>
         <td data-label="Notional" className="r mono">{usdg(p.notional)}</td>
         <td data-label="Entry" className="r mono">{fmtPrice(p.entry, { max: 4 })}</td>
-        <td data-label="Index" className="r mono">{index ? fmtPrice(index, { max: 4 }) : "—"}</td>
+        <td data-label="Index" className="r mono">{index ? fmtPrice(index, { max: 4 }) : "…"}</td>
         <td data-label="Liq." className="r mono t-muted">{p.liqPrice ? fmtPrice(p.liqPrice, { max: 4 }) : "none"}</td>
         <td data-label="Margin" className="r mono">{usdg(p.margin)}</td>
         <td data-label="PnL" className={`r mono pos-pnl ${pnl === null ? "" : pnl >= 0 ? "t-ok" : "t-bad"}`}>{signedUsdg(p.pnl)}</td>

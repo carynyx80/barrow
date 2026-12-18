@@ -65,8 +65,8 @@ export function CallReceipt({ id }: { id: string }) {
         <div>
           <Section n="1" id="rx-h" title={<><span className={long ? "t-ok" : "t-bad"}>{long ? "▲ Long" : "▼ Short"}</span> <Link href={`/trade/${mkt}`}>{mkt}</Link>{call.leverage ? <span className="t-muted"> {call.leverage}×</span> : null}</>} aside={<Custodial />}>
             <SpecSheet>
-              <Spec k="Caller" v={call.caller?.handle ? `@${call.caller.handle}` : call.caller?.address ? <a className="xlink" href={explorerAddr(call.caller.address)} target="_blank" rel="noopener noreferrer">{short(call.caller.address)}</a> : "—"} />
-              <Spec k="Posted" v={Number.isFinite(toMs(call.postedAt)) ? new Date(toMs(call.postedAt)).toISOString().replace("T", " ").slice(0, 19) + " UTC" : "—"} />
+              <Spec k="Caller" v={call.caller?.handle ? `@${call.caller.handle}` : call.caller?.address ? <a className="xlink" href={explorerAddr(call.caller.address)} target="_blank" rel="noopener noreferrer">{short(call.caller.address)}</a> : "Unknown"} />
+              <Spec k="Posted" v={Number.isFinite(toMs(call.postedAt)) ? new Date(toMs(call.postedAt)).toISOString().replace("T", " ").slice(0, 19) + " UTC" : "Unknown"} />
               <Spec k="Copy window" v={open ? `open until ${fmtTime(call.windowEnds)}` : `ended ${fmtTime(call.windowEnds)}`} tone={open ? "pink" : undefined} />
               {call.sizeBucket && <Spec k="Size" v={call.sizeBucket} />}
               {call.callerFill && <Spec k="Caller fill" v={fmtPrice(call.callerFill, { max: 4 })} />}
