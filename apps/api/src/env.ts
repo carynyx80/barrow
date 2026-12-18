@@ -37,6 +37,11 @@ export const env = {
   /** Dev/test only: pretend the company wallet holds this much USDG. Ignored when NODE_ENV=production. */
   houseReservesOverrideUsdg: (str("NODE_ENV") ?? "development") === "production" ? undefined : str("HOUSE_RESERVES_OVERRIDE_USDG"),
   enginesEnabled: (str("ENGINE_DISABLED") ?? "") !== "1",
+  /** Company-owned wallets. USDG they send to the company wallet is house capital, not a user deposit,
+   *  and any Squawk balance they hold is moved to the house. Comma-separated addresses. */
+  houseFunders: new Set(
+    (str("HOUSE_FUNDING_ADDRESSES") ?? "").split(",").map((s) => s.trim().toLowerCase()).filter((s) => /^0x[0-9a-f]{40}$/.test(s)),
+  ),
 };
 
 export const allowedOrigins = (): string[] => {

@@ -10,7 +10,7 @@ import { db } from "./db";
 import { env } from "./env";
 import { USDG_ADDRESS } from "./house";
 import { hub } from "./hub";
-import { balanceOf, CHAIN, fmt, post, withTx } from "./ledger";
+import { balanceOf, CHAIN, fmt, HOUSE, post, withTx } from "./ledger";
 import { logger } from "./log";
 
 export const transferEvent = parseAbiItem("event Transfer(address indexed from, address indexed to, uint256 value)");
@@ -61,15 +61,25 @@ export async function creditConfirmed(head: number): Promise<number> {
     const credited = await withTx(async (c) => {
       const u = await c.query<DepositRow>("UPDATE deposits SET status = 'credited', credited_at = now() WHERE id = $1 AND status = 'pending' RETURNING *", [d.id]);
       if (!u.rows[0]) return null;
-      await c.query("INSERT INTO users (address) VALUES ($1) ON CONFLICT DO NOTHING", [d.from_address]);
       const amt = BigInt(d.amount);
+      if (env.houseFunders.has(d.from_address)) {
+        await post(c, "house-funding", `deposit:${d.tx_hash}:${d.log_index}`, [
+          { account: CHAIN, delta: -amt },
+          { account: HOUSE, bucket: "available", delta: amt },
+        ]);
+        return { row: u.rows[0], bal: null };
+      }
+      await c.query("INSERT INTO users (address) VALUES ($1) ON CONFLICT DO NOTHING", [d.from_address]);
       await post(c, "deposit", `deposit:${d.tx_hash}:${d.log_index}`, [
         { account: CHAIN, delta: -amt },
         { account: d.from_address, bucket: "available", delta: amt },
       ]);
       return { row: u.rows[0], bal: await balanceOf(d.from_address, c) };
     });
-    if (credited) {
+    if (credited && !credited.bal) {
+      n++;
+      logger.info({ from: d.from_address, amount: fmt(BigInt(d.amount)), tx: d.tx_hash }, "house funding credited");
+    } else if (credited && credited.bal) {
       n++;
       hub.toAddress(d.from_address, { t: "deposit", deposit: viewDeposit(credited.row, head) });
       hub.toAddress(d.from_address, { t: "balance", balance: fmt(credited.bal.available), held: fmt(credited.bal.held) });
@@ -133,6 +143,29 @@ export async function scanDeposits(): Promise<void> {
   depositStatus.cursor = cursor.toString();
   depositStatus.lastScanAt = Date.now();
   await creditConfirmed(head);
+  await sweepHouseFunders();
+}
+
+/** Balances held by company-owned addresses belong to the house: move their available balance to @house. */
+export async function sweepHouseFunders(): Promise<number> {
+  let n = 0;
+  for (const addr of env.houseFunders) {
+    const moved = await withTx(async (c) => {
+      const r = await c.query<{ amount: string }>("SELECT amount::text FROM balances WHERE account = $1 AND bucket = 'available' FOR UPDATE", [addr]);
+      const amt = BigInt(r.rows[0]?.amount ?? "0");
+      if (amt <= 0n) return 0n;
+      await post(c, "house-funding", `funder-balance:${addr}`, [
+        { account: addr, bucket: "available", delta: -amt },
+        { account: HOUSE, bucket: "available", delta: amt },
+      ]);
+      return amt;
+    });
+    if (moved > 0n) {
+      n++;
+      logger.info({ from: addr, amount: fmt(moved) }, "house-funding address balance moved to the house");
+    }
+  }
+  return n;
 }
 
 /** Parse USDG Transfer logs out of a receipt's logs (only those emitted by the USDG contract). */

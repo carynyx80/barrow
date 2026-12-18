@@ -41,3 +41,10 @@ A failed run exits 1 (shows as failed in Railway) and posts to `ALERT_WEBHOOK_UR
 Any failure exits 1, so the run shows as failed in Railway's cron history. State is kept in the `ops_health_state` table;
 `ALERT_WEBHOOK_URL` (a Discord or Slack incoming webhook) gets a message when a check changes state, again every hour while
 it stays bad, and once when it recovers. Without a webhook the results are only in the service logs.
+
+## House funding addresses
+
+`HOUSE_FUNDING_ADDRESSES` on `api` (comma-separated) lists company-owned wallets. USDG they send to the company wallet
+is booked to `@house` (house capital, ledger kind `house-funding`) instead of a user balance, and any Squawk balance
+such an address already holds is moved to `@house` on the next deposit scan. Use one of these to add reserves.
+Never list an address a customer controls.
