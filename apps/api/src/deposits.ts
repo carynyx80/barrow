@@ -12,6 +12,7 @@ import { USDG_ADDRESS } from "./house";
 import { hub } from "./hub";
 import { balanceOf, CHAIN, fmt, HOUSE, post, withTx } from "./ledger";
 import { logger } from "./log";
+import { payoutAddress } from "./payout-wallet";
 
 export const transferEvent = parseAbiItem("event Transfer(address indexed from, address indexed to, uint256 value)");
 const CURSOR = "usdg-deposits";
@@ -33,7 +34,7 @@ interface TransferLog { txHash: string; logIndex: number; blockNumber: bigint; f
 /** Record a transfer seen on chain (pending). Returns true if new. */
 async function record(t: TransferLog): Promise<boolean> {
   const from = t.from.toLowerCase();
-  if (t.to.toLowerCase() !== env.companyWallet || from === env.companyWallet || t.value <= 0n) return false;
+  if (t.to.toLowerCase() !== env.companyWallet || from === env.companyWallet || from === payoutAddress() || t.value <= 0n) return false;
   if (isDenied(from)) {
     logger.warn({ from, tx: t.txHash }, "deposit from deny-listed address ignored");
     return false;

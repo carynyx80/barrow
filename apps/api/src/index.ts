@@ -9,6 +9,7 @@ import { registerAiRoutes } from "./ai";
 import { registerApiKeyRoutes } from "./apikeys";
 import { registerAuthRoutes } from "./auth";
 import { depositStatus, startDepositWatcher, stopDepositWatcher } from "./deposits";
+import { startPayouts, stopPayouts } from "./payouts";
 import { startEngine, stopEngine } from "./engine";
 import { registerTradingRoutes } from "./trading";
 import { getBlockNumber } from "./chain";
@@ -130,6 +131,7 @@ startPoller();
 startWsTimers();
 if (dbOk && env.enginesEnabled) {
   startDepositWatcher();
+  startPayouts();
   startEngine(env.engineTickMs);
 } else {
   logger.warn({ dbOk, enginesEnabled: env.enginesEnabled }, "deposit watcher and engine loop not started");
@@ -145,6 +147,7 @@ async function shutdown(signal: string) {
   stopPoller();
   stopWsTimers();
   stopDepositWatcher();
+  stopPayouts();
   stopEngine();
   try {
     await app.close();

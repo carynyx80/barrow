@@ -99,7 +99,7 @@ export function HouseView() {
             <Spec k="Profit cap" v={`${params.profitCapMultiple.value}× margin after fee`} />
             <Spec k="New risk allowed while" v="reserved ≤ 80% of free" />
             <Spec k="Liquidations" v="at the index, 50 bps to house" />
-            <Spec k="Withdrawals" v="reviewed, paid on chain" />
+            <Spec k="Withdrawals" v="automatic within limits, else reviewed" />
           </SpecSheet>
           <p className="body-s">Check the numbers yourself on <Link className="xlink" href="/proof">Proof</Link>: the company wallet&apos;s USDG balance is read live from Robinhood Chain.</p>
         </Section>

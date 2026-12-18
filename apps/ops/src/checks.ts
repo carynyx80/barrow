@@ -13,7 +13,7 @@ export function solvency(onchainMicro: bigint, liabilitiesMicro: bigint): Result
   return {
     name: "solvency",
     status: gap >= 0n ? "ok" : "fail",
-    detail: `company wallet holds ${fmtUsdg(onchainMicro)} USDG; users are owed ${fmtUsdg(liabilitiesMicro)} USDG (${gap >= 0n ? "surplus" : "SHORTFALL"} ${fmtUsdg(gap < 0n ? -gap : gap)})`,
+    detail: `company + payout wallets hold ${fmtUsdg(onchainMicro)} USDG; users are owed ${fmtUsdg(liabilitiesMicro)} USDG (${gap >= 0n ? "surplus" : "SHORTFALL"} ${fmtUsdg(gap < 0n ? -gap : gap)})`,
   };
 }
 

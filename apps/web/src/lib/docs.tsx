@@ -28,7 +28,7 @@ export const docs: Doc[] = [
       <ul>
         <li><b>Custodial.</b> You deposit USDG on Robinhood Chain to Barrow&apos;s company wallet. Barrow holds it and credits your balance.</li>
         <li><b>Off-chain book.</b> Balances, positions, calls, copies, fades and fees live on Barrow&apos;s ledger. Trades settle there at the index price, instantly and without gas.</li>
-        <li><b>Paid out on chain.</b> Withdrawals are reviewed and paid from the company wallet, with the transaction hash on your account desk.</li>
+        <li><b>Paid out on chain.</b> Small withdrawals are paid automatically from Barrow's payout wallet, within fixed per-withdrawal and daily limits; larger ones are reviewed and paid from the company wallet. Either way the transaction hash is on your account desk.</li>
         <li><b>Checkable.</b> Proof of reserves shows the company wallet&apos;s live USDG balance next to what Barrow owes its users.</li>
       </ul>
       <h2>What we won&apos;t build</h2>
@@ -89,7 +89,7 @@ export const docs: Doc[] = [
       <ul>
         <li><b>Custody.</b> Barrow holds your deposits in its company wallet. If that wallet is compromised, or Barrow fails, you can lose what you deposited. Only deposit what you can afford to lose.</li>
         <li><b>Counterparty.</b> The house takes the other side of your trades. Your winnings are paid from its reserves, which are capped and can run low; then new trades are refused.</li>
-        <li><b>Withdrawal delay.</b> Withdrawals are reviewed by a person before they are paid. That takes time and a withdrawal can be rejected, with funds returned to your balance.</li>
+        <li><b>Withdrawal delay.</b> Withdrawals above the automatic limit, from accounts whose first deposit is under a day old, or beyond the daily automatic limit are reviewed by a person before they are paid. That takes time and a withdrawal can be rejected, with funds returned to your balance.</li>
         <li><b>Software risk.</b> A bug in the ledger or trading engine can lose funds.</li>
         <li><b>Oracle latency.</b> Feeds update on a heartbeat or a deviation threshold. A position closed within {params.minHoldSec.value} seconds of opening keeps losses but not gains, to blunt front-running.</li>
         <li><b>Stock gaps.</b> Stock and ETF feeds follow market hours. Weekends and holidays are close-only, and prices can gap at the open.</li>
@@ -146,7 +146,7 @@ export const docs: Doc[] = [
       <ul>
         <li>Barrow is a custodial service. USDG you deposit is held in Barrow&apos;s company wallet and recorded as a balance on Barrow&apos;s books.</li>
         <li>Trades settle on Barrow&apos;s books at live Chainlink index prices. Barrow&apos;s house is the counterparty to every trade.</li>
-        <li>Withdrawals are paid from the company wallet to the address you signed in with, after review. Barrow may delay or reject a withdrawal, returning the funds to your balance.</li>
+        <li>Withdrawals are paid to the address you signed in with, automatically within limits or after review. Barrow may delay or reject a withdrawal, returning the funds to your balance.</li>
         <li>You are responsible for your wallet, your keys, your API keys and your trades, including copies. Barrow does not give advice.</li>
         <li>Perps, copy trading and live streams may be restricted where you live. Don&apos;t use them where they aren&apos;t allowed.</li>
         <li>The software is provided as is, without warranties.</li>

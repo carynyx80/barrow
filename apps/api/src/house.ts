@@ -1,4 +1,4 @@
-/** House reserves: the live USDG balance of the company wallet (cached ~15 s) and the solvency figures built on it. */
+/** House reserves: the live USDG balance of the company wallet plus the payout wallet (cached ~15 s) and the solvency figures built on it. */
 import { getAddress, parseAbi, type Address } from "viem";
 import { tokens } from "@squawk/config";
 import { client, getBlockNumber } from "./chain";
@@ -6,6 +6,7 @@ import { db } from "./db";
 import { env } from "./env";
 import { toMicro, userLiabilities, type Tx } from "./ledger";
 import { logger } from "./log";
+import { payoutAddress } from "./payout-wallet";
 
 export const USDG = tokens.find((t) => t.symbol === "USDG")!;
 export const USDG_ADDRESS = USDG.address.toLowerCase() as Address;
@@ -30,11 +31,13 @@ async function readReserves(): Promise<Cached> {
   if (env.houseReservesOverrideUsdg !== undefined) {
     return { value: toMicro(env.houseReservesOverrideUsdg), block: null, at: Date.now(), source: "override" };
   }
-  const [value, block] = await Promise.all([
+  const payout = payoutAddress();
+  const [value, hot, block] = await Promise.all([
     client.readContract({ address: getAddress(USDG_ADDRESS), abi: balanceAbi, functionName: "balanceOf", args: [getAddress(env.companyWallet)] }),
+    payout ? client.readContract({ address: getAddress(USDG_ADDRESS), abi: balanceAbi, functionName: "balanceOf", args: [getAddress(payout)] }) : Promise.resolve(0n),
     getBlockNumber(),
   ]);
-  return { value, block, at: Date.now(), source: "chain" };
+  return { value: value + hot, block, at: Date.now(), source: "chain" };
 }
 
 /** Live company-wallet USDG balance (micro), cached 15 s. Throws if never read successfully. */

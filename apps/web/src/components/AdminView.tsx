@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, post, type Withdrawal } from "@/lib/api";
+import { api, post, type PayoutOverview, type Withdrawal } from "@/lib/api";
 import { isCompany, usdg, useAdminOverview, useCompanyWallet } from "@/lib/account";
 import { useSignedIn } from "@/lib/auth";
 import { useUsdgTransfer } from "@/lib/usdg";
@@ -32,6 +32,12 @@ function PayRow({ w }: { w: Q }) {
   });
   const pay = async () => {
     setPaidErr(null);
+    // Take it out of the automatic queue first, so the payout wallet and this wallet cannot both pay it.
+    try { await post(`/v1/admin/withdrawals/${encodeURIComponent(w.id)}/hold`, {}); } catch (e) {
+      setPaidErr((e as Error).message);
+      void qc.invalidateQueries({ queryKey: ["admin-wd"] });
+      return;
+    }
     const h = await tx.send(w.to as `0x${string}`, w.amount, { waitReceipt: true });
     if (h) mark.mutate(h);
   };
@@ -45,6 +51,7 @@ function PayRow({ w }: { w: Q }) {
         {w.owner && w.owner.toLowerCase() !== w.to.toLowerCase() && <span className="mono t-warn">owner {short(w.owner)}</span>}
       </span>
       <span className="mono t-muted aq-when">{fmtAgo(w.createdAt)}</span>
+      {w.autoNote && <p className="aq-tx body-s t-muted">{w.autoNote}</p>}
       <span className="aq-act">
         <button className="btn btn-primary btn-sm" disabled={!!phase} onClick={() => void pay()}>{phase ?? "Pay"}</button>
         <button className="btn btn-sm" aria-expanded={reject} onClick={() => setReject((r) => !r)}>Reject</button>
@@ -65,6 +72,30 @@ function PayRow({ w }: { w: Q }) {
         </form>
       )}
     </li>
+  );
+}
+
+function PayoutPanel({ p }: { p: PayoutOverview }) {
+  return (
+    <Section n="4" title="Payout wallet" id="po-h" aside={<span className={p.enabled ? "t-ok" : "t-warn"}>{p.enabled ? "automatic payouts on" : "off"}</span>}>
+      {!p.address ? (
+        <p className="body-s">Off: {p.reason}. Every withdrawal waits here for manual payment.</p>
+      ) : (
+        <>
+          <SpecSheet>
+            <Spec k="Address" v={<a className="xlink mono" href={explorerAddr(p.address)} target="_blank" rel="noopener noreferrer">{short(p.address, 8, 6)}</a>} />
+            <Spec k="USDG" v={usdg(p.usdg)} />
+            <Spec k="ETH (gas)" v={<span className={p.eth !== null && Number(p.eth) < Number(p.minGasEth) ? "t-bad" : undefined}>{p.eth ?? "—"}</span>} />
+            <Spec k="Per withdrawal" v={`≤ ${usdg(p.maxPerWithdrawal, 0)} USDG`} />
+            <Spec k="Last 24 h" v={`${usdg(p.paidLast24h)} / ${usdg(p.dailyLimit, 0)} USDG`} />
+            <Spec k="Account age" v={`first deposit ≥ ${p.minAccountAgeH} h`} />
+            <Spec k="In flight" v={String(p.sending)} />
+            <Spec k="Worker" v={p.lastError ? <span className="t-bad">{p.lastError}</span> : p.lastTickAt ? `ran ${fmtAgo(p.lastTickAt)}` : "—"} />
+          </SpecSheet>
+          <p className="body-s">Top it up by sending USDG and a little ETH on Robinhood Chain to this address from the company wallet. Its USDG counts toward reserves.</p>
+        </>
+      )}
+    </Section>
   );
 }
 
@@ -98,7 +129,7 @@ export function AdminView() {
   );
   return (
     <div className="wrap">
-      <PageHead ch="AD" kicker="Desk admin" title="Admin" sub="Pay sends USDG from this connected company wallet, waits for the receipt, then records the hash. The API verifies the transfer on chain before marking it paid." right={<span className="tag tag-brand">Company wallet · signed in</span>} />
+      <PageHead ch="AD" kicker="Desk admin" title="Admin" sub="Withdrawals within the automatic limits are paid by the payout wallet within seconds. Pay sends USDG from this connected company wallet, waits for the receipt, then records the hash. The API verifies the transfer on chain before marking it paid." right={<span className="tag tag-brand">Company wallet · signed in</span>} />
       {ov.isError && <Offline what="Overview unavailable">{(ov.error as Error).message}</Offline>}
       <section className="balblock" aria-label="House figures">
         <div className="bal-main">
@@ -107,7 +138,7 @@ export function AdminView() {
           <p className="bal-sub">{usdg(total)} USDG queued for review</p>
         </div>
         <dl className="bal-figs bal-figs-4">
-          {fig("Reserves", o ? usdg(o.reserves, 0) : null, "USDG in the company wallet")}
+          {fig("Reserves", o ? usdg(o.reserves, 0) : null, "company + payout wallets")}
           {fig("Liabilities", o ? usdg(o.liabilities, 0) : null, "owed to users")}
           {fig("Free", o ? usdg(o.freeReserves, 0) : null, "reserves − liabilities")}
           {fig("Users", o ? fmtInt(o.users) : null, `reserved profit ${o ? usdg(o.reservedProfit, 0) : "—"}`)}
@@ -131,6 +162,7 @@ export function AdminView() {
               <SpecSheet>{o.openInterest.map((x) => <Spec key={x.marketId} k={x.marketId} v={<><span className="t-ok">L {x.long}</span> · <span className="t-bad">S {x.short}</span> <span className="t-muted">{x.marketId.split("-")[0]}</span></>} />)}</SpecSheet>
             )}
           </Section>
+          {o?.payout && <PayoutPanel p={o.payout} />}
         </div>
       </div>
     </div>

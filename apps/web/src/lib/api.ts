@@ -29,9 +29,9 @@ export interface CallCopy { owner: string; handle: string | null; kind: "copy" |
 
 /* ---------- off-chain account (api-contract-offchain.md) ---------- */
 export interface Deposit { id: string; txHash: string; amount: string; status: "pending" | "credited" | "orphaned"; confirmations: number; createdAt: number | string }
-export interface Withdrawal { id: string; amount: string; to: string; status: "queued" | "paid" | "rejected"; txHash: string | null; createdAt: number | string; paidAt: number | string | null; reason?: string | null; owner?: string }
+export interface Withdrawal { id: string; amount: string; to: string; status: "queued" | "sending" | "paid" | "rejected"; txHash: string | null; createdAt: number | string; paidAt: number | string | null; reason?: string | null; owner?: string; auto?: boolean; autoNote?: string }
 export interface AccountData { address: string; handle: string | null; balance: string; held: string; equity: string; unrealizedPnl: string; deposits: Deposit[]; withdrawals: Withdrawal[] }
-export interface DepositInfo { companyWallet: string; token: { symbol: string; address: string; decimals: number }; chainId: number; minDeposit: string; confirmations: number; note?: string }
+export interface DepositInfo { companyWallet: string; token: { symbol: string; address: string; decimals: number }; chainId: number; minDeposit: string; confirmations: number; note?: string; autoPayout?: { maxPerWithdrawal: string; minAccountAgeH: number } | null }
 export interface Position {
   id: string; marketId: string; side: "long" | "short"; size: string; entry: string; margin: string; leverage: number; notional: string;
   liqPrice: string | null; pnl: string | null; fundingOwed: string | null; openedAt: number | string; closedAt: number | string | null;
@@ -48,7 +48,11 @@ export const fillPrice = (f: OrderResult["fill"]) => (typeof f === "string" ? f 
 export const feeTotal = (f: OrderResult["fee"]) => (typeof f === "string" ? f : f?.total ?? null);
 export interface CloseResult { position: Position; pnl: string; fee: string; funding?: string; payout?: string; exitPrice?: string }
 export interface Reserves { companyWallet: string; reservesUsdg: string | null; liabilities: string; freeReserves: string; reservedProfit: string; block: number | null; checkedAt: number | string }
-export interface AdminOverview { reserves: string; liabilities: string; freeReserves: string; reservedProfit: string; openInterest: { marketId: string; long: string; short: string }[]; fees: { bucket: string; amount: string }[]; users: number }
+export interface AdminOverview { reserves: string; liabilities: string; freeReserves: string; reservedProfit: string; openInterest: { marketId: string; long: string; short: string }[]; fees: { bucket: string; amount: string }[]; users: number; payout?: PayoutOverview }
+export interface PayoutOverview {
+  enabled: boolean; reason: string | null; address: string | null; maxPerWithdrawal: string; dailyLimit: string; minAccountAgeH: number; minGasEth: string;
+  lastTickAt: number | null; lastError: string | null; usdg: string | null; eth: string | null; paidLast24h: string; sending: number;
+}
 export interface LeaderRow { rank: number; address: string; handle: string | null; calls: number; copiedVolume: string; hitRate1h: string | number | null; copierMedianPnlPct: string | number | null; earnings: string }
 export interface ApiKey { id: string; label: string; maxOrderUsd: string | number; maxLeverage: number; maxDailyLossUsd: string | number; markets?: string[] | null; expiresAt: number | string; createdAt?: number | string; lastUsedAt?: number | string | null; revokedAt?: number | string | null; prefix?: string }
 

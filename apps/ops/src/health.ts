@@ -3,7 +3,7 @@
  * Results are logged as JSON. A change of state (and every HEALTH_REALERT_MIN while still bad) is posted to
  * ALERT_WEBHOOK_URL if set. Exits 1 when any check fails, so the cron run shows as failed in Railway.
  */
-import { createPublicClient, erc20Abi, fallback, formatEther, getAddress, http, type Address } from "viem";
+import { createPublicClient, erc20Abi, fallback, formatEther, formatUnits, getAddress, http, type Address } from "viem";
 import { companyWallet, robinhoodChain, tokens } from "@squawk/config";
 import { env, log } from "./env";
 import { alert } from "./alert";
@@ -65,21 +65,46 @@ async function ledger(): Promise<Result> {
   return { name: "ledger", status: ok ? "ok" : "fail", detail: `ledger sum ${sum}, ${mismatches} balance mismatches, ${negatives} negative user balances` };
 }
 
+const usdgOf = (a: Address) => chain.readContract({ address: getAddress(USDG.address), abi: erc20Abi, functionName: "balanceOf", args: [a] });
+
+async function payoutWallet(): Promise<Address | null> {
+  const r = await db!.query<{ value: string }>("SELECT value FROM app_meta WHERE key = 'payout_wallet'").catch(() => null);
+  const v = r?.rows[0]?.value;
+  return v && /^0x[0-9a-fA-F]{40}$/.test(v) ? getAddress(v) : null;
+}
+
 async function money(): Promise<Result[]> {
-  const [usdg, eth, liab, head, cur] = await Promise.all([
-    chain.readContract({ address: getAddress(USDG.address), abi: erc20Abi, functionName: "balanceOf", args: [wallet] }),
+  const hot = await payoutWallet();
+  const [companyUsdg, eth, liab, head, cur, hotUsdg, hotEth, sending] = await Promise.all([
+    usdgOf(wallet),
     chain.getBalance({ address: wallet }),
     db!.query<{ s: string }>("SELECT COALESCE(sum(amount), 0)::text AS s FROM balances WHERE account NOT IN ('@house', '@chain')"),
     chain.getBlockNumber(),
     db!.query<{ block: string; updated_at: Date }>("SELECT block::text, updated_at FROM chain_cursors WHERE name = 'usdg-deposits'"),
+    hot ? usdgOf(hot) : Promise.resolve(0n),
+    hot ? chain.getBalance({ address: hot }) : Promise.resolve(null),
+    db!.query<{ n: string; oldest: Date | null }>("SELECT count(*)::text AS n, min(sent_at) AS oldest FROM withdrawals WHERE status = 'sending'").catch(() => null),
   ]);
+  const usdg = companyUsdg + hotUsdg;
   const gas: Result = {
     name: "gas",
     status: eth < BigInt(Math.round(env.minGasEth * 1e9)) * 10n ** 9n ? "warn" : "ok",
     detail: `company wallet has ${formatEther(eth)} ETH for withdrawal gas (warn below ${env.minGasEth})`,
   };
   const c = cur.rows[0] ? { block: BigInt(cur.rows[0].block), updatedAt: cur.rows[0].updated_at } : null;
-  return [solvency(usdg, BigInt(liab.rows[0].s)), gas, depositWatcher(c, head, Date.now(), env.depositMaxStaleMin, env.depositMaxLagBlocks)];
+  const out: Result[] = [];
+  if (hot) {
+    const low = hotEth !== null && hotEth < BigInt(Math.round(env.payoutMinGasEth * 1e9)) * 10n ** 9n;
+    out.push({ name: "payout-wallet", status: low ? "warn" : "ok", detail: `payout wallet ${hot} holds ${formatUnits(hotUsdg, 6)} USDG and ${hotEth === null ? "?" : formatEther(hotEth)} ETH (warn below ${env.payoutMinGasEth} ETH)` });
+  }
+  const sN = Number(sending?.rows[0]?.n ?? 0);
+  const sMin = sending?.rows[0]?.oldest ? (Date.now() - sending.rows[0].oldest.getTime()) / 60_000 : 0;
+  out.push({
+    name: "payouts-in-flight",
+    status: sMin > env.payoutMaxSendingMin ? "fail" : "ok",
+    detail: sN === 0 ? "no automatic payouts in flight" : `${sN} automatic payout(s) in flight, oldest ${sMin.toFixed(1)} min (fail after ${env.payoutMaxSendingMin} min)`,
+  });
+  return [...out, solvency(usdg, BigInt(liab.rows[0].s)), gas, depositWatcher(c, head, Date.now(), env.depositMaxStaleMin, env.depositMaxLagBlocks)];
 }
 
 async function queues(): Promise<Result[]> {

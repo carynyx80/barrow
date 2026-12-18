@@ -147,9 +147,10 @@ function WithdrawPanel() {
   });
   const free = Number(acct.data?.balance ?? 0);
   const over = amountOk(amt) && Number(amt) > free;
-  const queued = (acct.data?.withdrawals ?? []).filter((w) => w.status === "queued");
+  const queued = (acct.data?.withdrawals ?? []).filter((w) => w.status === "queued" || w.status === "sending");
+  const auto = useDepositInfo().data?.autoPayout ?? null;
   return (
-    <Section n="3" title="Withdraw" id="wd-h" className="wd" aside={<span>paid from the company wallet after review</span>}>
+    <Section n="3" title="Withdraw" id="wd-h" className="wd" aside={<span>{auto ? `up to ${usdg(auto.maxPerWithdrawal, 0)} USDG paid automatically` : "paid from the company wallet after review"}</span>}>
       {!signedIn ? (
         <div className="empty"><span className="lbl">Signed out</span><p className="empty-t">Sign in to withdraw.</p><p className="empty-p">Withdrawals are paid only to the wallet you sign in with.</p><SignInKey /></div>
       ) : (
@@ -166,16 +167,20 @@ function WithdrawPanel() {
             {over && <p className="note warn">More than your free balance ({usdg(acct.data?.balance)} USDG).</p>}
             {amountOk(amt) && Number(amt) < 1 && <p className="note warn">Minimum withdrawal is 1 USDG.</p>}
             {req.error && <p className="note bad" role="alert">{(req.error as Error).message}</p>}
-            <p className="cap">The amount moves to held at once. A person reviews it and pays it from the company wallet; the transaction hash appears in the ledger below. Cancel any time while it is queued.</p>
+            <p className="cap">{auto
+              ? <>The amount moves to held at once. Withdrawals up to {usdg(auto.maxPerWithdrawal, 0)} USDG are sent automatically within a minute or two once your first deposit is {auto.minAccountAgeH} h old; larger ones are reviewed by a person. The transaction hash appears in the ledger below. Cancel any time while it is queued.</>
+              : <>The amount moves to held at once. A person reviews it and pays it from the company wallet; the transaction hash appears in the ledger below. Cancel any time while it is queued.</>}</p>
           </form>
           {queued.length > 0 && (
             <ul className="wd-q" aria-label="Queued withdrawals">
               {queued.map((w) => (
                 <li key={w.id}>
-                  <span className="lbl t-warn">Queued</span>
+                  <span className="lbl t-warn">{w.status === "sending" ? "Sending" : "Queued"}</span>
                   <b className="mono">{usdg(w.amount)} USDG</b>
                   <span className="t-muted">{fmtAgo(w.createdAt)}</span>
-                  <button className="btn btn-sm" disabled={cancel.isPending} onClick={() => cancel.mutate(w.id)}>Cancel</button>
+                  {w.status === "sending"
+                    ? (w.txHash ? <a className="addr mono" href={explorerTx(w.txHash)} target="_blank" rel="noopener noreferrer">{short(w.txHash, 8, 4)}</a> : null)
+                    : <button className="btn btn-sm" disabled={cancel.isPending} onClick={() => cancel.mutate(w.id)}>Cancel</button>}
                 </li>
               ))}
             </ul>
@@ -207,7 +212,7 @@ function Ledger() {
               <tr key={r.k + r.id}>
                 <td data-label="Dir."><span className="lbl">{r.k === "IN" ? "In" : "Out"}</span></td>
                 <td data-label="Amount" className={`r mono ${r.k === "IN" ? "t-ok" : ""}`}>{r.k === "IN" ? "+" : "−"}{usdg(r.amount)}</td>
-                <td data-label="Status" className={`${r.status === "rejected" || r.status === "orphaned" ? "t-bad" : r.status === "pending" || r.status === "queued" ? "t-warn" : "t-muted"}`}>{r.status}{r.note ? <span className="t-muted"> · {r.note}</span> : null}</td>
+                <td data-label="Status" className={`${r.status === "rejected" || r.status === "orphaned" ? "t-bad" : r.status === "pending" || r.status === "queued" || r.status === "sending" ? "t-warn" : "t-muted"}`}>{r.status}{r.note ? <span className="t-muted"> · {r.note}</span> : null}</td>
                 <td data-label="Transaction" className="mono">{r.tx ? <a className="addr" href={explorerTx(r.tx)} target="_blank" rel="noopener noreferrer">{short(r.tx, 10, 6)}</a> : <span className="t-muted">{r.k === "OUT" && r.status === "queued" ? "awaiting payment" : "—"}</span>}</td>
                 <td data-label="When" className="r mono t-muted">{fmtAgo(r.at)}</td>
               </tr>
@@ -232,7 +237,7 @@ export function AccountDesk() {
   );
   return (
     <div className="wrap">
-      <PageHead ch="ME" kicker="Account desk" title="Portfolio" sub="Your USDG balance on Barrow's books. Deposits go to the company wallet and credit here; trades settle at live Chainlink index prices; withdrawals are paid from the company wallet after review." right={<Custodial />} />
+      <PageHead ch="ME" kicker="Account desk" title="Portfolio" sub="Your USDG balance on Barrow's books. Deposits go to the company wallet and credit here; trades settle at live Chainlink index prices; small withdrawals are paid automatically, larger ones after review." right={<Custodial />} />
       {signedIn ? (
         <section className="balblock" aria-labelledby="bal-h">
           <div className="bal-main">

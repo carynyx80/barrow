@@ -33,6 +33,8 @@ export const env = {
   realertMin: num("HEALTH_REALERT_MIN", 60),
   alertWebhook: str("ALERT_WEBHOOK_URL"),
   companyWallet: str("COMPANY_WALLET"),
+  payoutMinGasEth: num("HEALTH_PAYOUT_MIN_GAS_ETH", 0.0005),
+  payoutMaxSendingMin: num("HEALTH_PAYOUT_MAX_SENDING_MIN", 15),
 };
 
 export function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {

@@ -48,3 +48,28 @@ it stays bad, and once when it recovers. Without a webhook the results are only 
 is booked to `@house` (house capital, ledger kind `house-funding`) instead of a user balance, and any Barrow balance
 such an address already holds is moved to `@house` on the next deposit scan. Use one of these to add reserves.
 Never list an address a customer controls.
+
+## Automatic payouts
+
+The API pays small withdrawals itself from a dedicated **payout wallet** (`apps/api/src/payouts.ts`). Everything else waits in `/admin` for the company wallet, as before.
+
+| Rule (env on the `api` service) | Default |
+| --- | --- |
+| `PAYOUT_PRIVATE_KEY` — the payout wallet's key. Without it automatic payouts are off. | — |
+| `AUTO_PAYOUT=0` — kill switch | on |
+| `AUTO_PAYOUT_MAX_USDG` — largest withdrawal paid automatically | 250 |
+| `AUTO_PAYOUT_DAILY_USDG` — total paid automatically per rolling 24 h | 2000 |
+| `AUTO_PAYOUT_MIN_ACCOUNT_AGE_H` — the owner's first credited deposit must be this old | 24 |
+| `AUTO_PAYOUT_MIN_GAS_ETH` — stop when the payout wallet has less ETH | 0.0002 |
+
+How it stays safe:
+
+- One payout at a time, under a Postgres advisory lock.
+- The transfer is signed, and its hash and raw bytes are committed (`status = 'sending'`) before broadcast. After a crash only those bytes are re-broadcast, with the same nonce, so a withdrawal cannot be paid twice.
+- It is marked paid only from a receipt carrying the exact USDG transfer. A reverted payout returns to the manual queue and is never retried automatically.
+- Pressing **Pay** in `/admin` first puts the row on hold (`auto_blocked`), so the worker and the company wallet can never both pay it.
+- Deny-listed owners are never paid automatically.
+
+Funding: the payout wallet's address is in the API boot log ("automatic payouts on") and on `/admin`. Send it USDG and a little ETH from the company wallet. Its USDG counts toward house reserves and solvency. The health job reads its address from `app_meta`, warns on low gas (`payout-wallet`) and fails if a payout has been in flight for more than 15 minutes (`payouts-in-flight`).
+
+Rotating the key: set `AUTO_PAYOUT=0`, wait until `/admin` shows 0 in flight, sweep the old wallet to the company wallet, replace `PAYOUT_PRIVATE_KEY`, then turn payouts back on.

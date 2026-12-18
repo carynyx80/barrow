@@ -17,7 +17,9 @@ import { balanceOf, fmt, reconcile } from "./ledger";
 import { quoteOf } from "./prices";
 import { TokenBucket } from "./ratelimit";
 import { roundAtOrBefore } from "./rounds";
-import { cancelWithdrawal, listWithdrawals, markPaid, queueWithdrawal, rejectWithdrawal, viewWithdrawal } from "./withdrawals";
+import { payoutAddress } from "./payout-wallet";
+import { payoutOverview } from "./payouts";
+import { cancelWithdrawal, holdForManual, listWithdrawals, markPaid, queueWithdrawal, rejectWithdrawal, viewWithdrawal } from "./withdrawals";
 
 const orderLimiter = new TokenBucket(2, 10); // per address
 const notifyLimiter = new TokenBucket(0.2, 5);
@@ -101,6 +103,9 @@ export function registerTradingRoutes(app: FastifyInstance) {
     minDeposit: "1",
     confirmations: env.depositConfirmations,
     note: "Send USDG on Robinhood Chain from the wallet you sign in with. The sending address is credited after confirmations. Other tokens are not credited. Custodial: Barrow holds deposits in the company wallet.",
+    autoPayout: env.autoPayout.enabled && payoutAddress()
+      ? { maxPerWithdrawal: env.autoPayout.maxUsdg, minAccountAgeH: env.autoPayout.minAccountAgeH }
+      : null,
     watcher: { lastScanAt: depositStatus.lastScanAt ? new Date(depositStatus.lastScanAt).toISOString() : null, cursor: depositStatus.cursor, ok: depositStatus.lastError === null },
   }));
 
@@ -136,7 +141,7 @@ export function registerTradingRoutes(app: FastifyInstance) {
   // ───────── admin ─────────
   app.get<{ Querystring: { status?: string } }>("/v1/admin/withdrawals", async (req, reply) => {
     if (!requireAdmin(req, reply)) return;
-    const status = ["queued", "paid", "rejected"].includes(req.query.status ?? "") ? req.query.status : undefined;
+    const status = ["queued", "sending", "paid", "rejected"].includes(req.query.status ?? "") ? req.query.status : undefined;
     const rows = await listWithdrawals({ status });
     return { withdrawals: rows.map((w) => ({ ...viewWithdrawal(w), owner: w.owner })) };
   });
@@ -145,6 +150,10 @@ export function registerTradingRoutes(app: FastifyInstance) {
     const b = TxBody.safeParse(req.body);
     if (!b.success) return badReq(reply, b.error);
     return markPaid(req.params.id, b.data.txHash);
+  });
+  app.post<{ Params: { id: string } }>("/v1/admin/withdrawals/:id/hold", async (req, reply) => {
+    if (!requireAdmin(req, reply)) return;
+    return holdForManual(req.params.id);
   });
   app.post<{ Params: { id: string } }>("/v1/admin/withdrawals/:id/reject", async (req, reply) => {
     if (!requireAdmin(req, reply)) return;
@@ -193,6 +202,7 @@ export function registerTradingRoutes(app: FastifyInstance) {
       houseFlows: flows.rows.map((x) => ({ kind: x.kind, amount: fmt(BigInt(x.s)) })),
       users: users.rows[0].n,
       reconciliation: rec,
+      payout: await payoutOverview(),
     };
   });
 
