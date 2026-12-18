@@ -33,7 +33,11 @@ export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light",
 export default function RootLayout({ children }: { children: ReactNode }) {
   const rt = serverRuntimeConfig();
   const boot = `window.__BARROW__=${JSON.stringify(rt).replace(/</g, "\\u003c")};
-try{var mo=localStorage.getItem("sq_motion");if(mo==='"reduced"'||(mo!=='"full"'&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.dataset.motion="reduced";}catch(e){}`;
+try{var mo=localStorage.getItem("sq_motion");if(mo==='"reduced"'||(mo!=='"full"'&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.dataset.motion="reduced";}catch(e){}
+(function(){function stale(m){return /ChunkLoadError|Loading (CSS )?chunk|Failed to fetch dynamically imported module|error loading dynamically imported module/i.test(m||"")}
+function heal(){try{var k="sq_heal",t=+sessionStorage.getItem(k)||0;if(Date.now()-t<30000)return;sessionStorage.setItem(k,String(Date.now()))}catch(e){}location.reload()}
+addEventListener("error",function(e){var el=e.target;if(el&&(el.tagName==="SCRIPT"||el.tagName==="LINK")&&(el.src||el.href||"").indexOf("/_next/static/")>=0)heal();else if(stale(e.message))heal()},true);
+addEventListener("unhandledrejection",function(e){var r=e.reason;if(stale(r&&(r.name+" "+r.message)))heal()});})();`;
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
