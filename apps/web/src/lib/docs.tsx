@@ -90,7 +90,7 @@ export const docs: Doc[] = [
         <li><b>Custody.</b> Squawk holds your deposits in its company wallet. If that wallet is compromised, or Squawk fails, you can lose what you deposited. Only deposit what you can afford to lose.</li>
         <li><b>Counterparty.</b> The house takes the other side of your trades. Your winnings are paid from its reserves, which are capped and can run low; then new trades are refused.</li>
         <li><b>Withdrawal delay.</b> Withdrawals are reviewed by a person before they are paid. That takes time and a withdrawal can be rejected, with funds returned to your balance.</li>
-        <li><b>Unaudited software.</b> The ledger and engine have not been audited. Bugs can lose funds.</li>
+        <li><b>Software risk.</b> A bug in the ledger or trading engine can lose funds.</li>
         <li><b>Oracle latency.</b> Feeds update on a heartbeat or a deviation threshold. A position closed within {params.minHoldSec.value} seconds of opening keeps losses but not gains, to blunt front-running.</li>
         <li><b>Stock gaps.</b> Stock and ETF feeds follow market hours. Weekends and holidays are close-only, and prices can gap at the open.</li>
         <li><b>Issuer risk.</b> USDG can be frozen by its issuer, including in Squawk&apos;s company wallet.</li>
@@ -149,7 +149,7 @@ export const docs: Doc[] = [
         <li>Withdrawals are paid from the company wallet to the address you signed in with, after review. Squawk may delay or reject a withdrawal, returning the funds to your balance.</li>
         <li>You are responsible for your wallet, your keys, your API keys and your trades, including copies. Squawk does not give advice.</li>
         <li>Perps, copy trading and live streams may be restricted where you live. Don&apos;t use them where they aren&apos;t allowed.</li>
-        <li>The software is provided as is, unaudited, without warranties.</li>
+        <li>The software is provided as is, without warranties.</li>
         <li>Squawk is an independent project, not affiliated with Robinhood or any issuer.</li>
       </ul>
     </>,

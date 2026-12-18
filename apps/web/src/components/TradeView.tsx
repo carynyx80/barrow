@@ -10,7 +10,7 @@ import { fmtPrice, fmtUsd } from "@/lib/format";
 import { audio } from "@/lib/audio";
 import { IndexChart } from "./Chart";
 import { BigNum, Change, FeedAge, Spec, SpecSheet, StateTag } from "./hw";
-import { NotAdvice, Offline, Section, Skel, Synthetic, Unaudited } from "./ui";
+import { Custodial, NotAdvice, Offline, Section, Skel, Synthetic } from "./ui";
 import { OpenPositions } from "./Positions";
 import { SignInKey } from "./SignInKey";
 import { useGangs } from "./Gangs";
@@ -80,7 +80,7 @@ export function TradeView({ marketId }: { marketId: string }) {
           <p className="head-k"><span className="head-ch">Section 02</span><span className="kicker">Perpetual · {kind.toLowerCase()}</span></p>
           <h1 className="tv-sym">{cfg.base}<span>–USD</span></h1>
           <p className="tv-name">{cfg.label} · {feed ? `priced by Chainlink ${feed.description}` : "no verified feed"}</p>
-          <p className="tv-tags">{kind !== "CRYPTO" && <Synthetic />}<Unaudited /></p>
+          <p className="tv-tags">{kind !== "CRYPTO" && <Synthetic />}<Custodial /></p>
         </div>
         <div className="tv-px">
           <p className="lbl">Index now</p>

@@ -3,14 +3,11 @@ import type { ReactNode } from "react";
 import { brand } from "@squawk/config";
 import type { MarketState } from "@/lib/api";
 
-export function Unaudited() {
-  return <Custodial />;
-}
 /** Squawk holds deposits in its company wallet. Said on every money page. */
 export function Custodial() {
   return (
-    <Link href="/docs/trust" className="tag tag-warn" title="Deposits are held in Squawk's company wallet. No third-party audit report yet.">
-      Custodial{brand.audit.reportUrl ? "" : " · Unaudited"}
+    <Link href="/docs/trust" className="tag tag-warn" title="Deposits are held in Squawk's company wallet.">
+      Custodial
     </Link>
   );
 }

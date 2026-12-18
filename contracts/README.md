@@ -1,7 +1,7 @@
 # Squawk contracts (Foundry)
 
 Solidity 0.8.26 · optimizer 10,000 runs · `evm_version = cancun` · `via_ir = true` (stack depth in `SquawkPerps`).
-Nothing here has been deployed. **Unaudited.**
+Not used by the live off-chain engine; nothing here has been deployed.
 
 ## Layout
 

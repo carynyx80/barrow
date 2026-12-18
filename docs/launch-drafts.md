@@ -18,7 +18,7 @@
 > The floor is open for reading: live index prices from Robinhood Chain, Gang rooms, chat. Trading turns on after the
 > contracts are audited and deployed. Until then every trade button tells you so.
 >
-> Unaudited. Not advice. Not affiliated with Robinhood.
+> Not advice. Not affiliated with Robinhood.
 > {LINK}
 
 ## B. Thread — how it works (post only after Stage 1 mainnet deploy + `/proof` shows the addresses)
@@ -30,23 +30,23 @@
 4. Copy window: three minutes. After that the contract refuses the copy. You can't copy yourself, even from a second
    account with the same owner.
 5. Every contract address and code hash is on {LINK}/proof, read live from the chain.
-6. Still unaudited — caps are small on purpose. Copying carries the same risk as trading. Not advice.
+6. Caps are small on purpose. Copying carries the same risk as trading. Not advice.
 
 ## C. Short post — Gang launch
 > Start a Gang, trade in the open, let your room copy or fade you inside three minutes. Callers earn a share of copy
 > fees only after a 24-hour hold, and only if they didn't bail early. {LINK}
-> Unaudited · Not advice · Copying carries the same risk as trading.
+> Not advice · Copying carries the same risk as trading.
 
 **Precondition:** copy fees enabled — requires `docs/legal-signoff.md` (§0.10). Until then, drop the second sentence.
 
 ## D. Builder / agent post (Stage 3 only)
 > Give an agent a Squawk session key: it can trade inside the limits you set — size, leverage, markets, daily loss,
 > expiry — and nothing else. No withdrawals, ever. Revoke it and it stops next block. {LINK}/agents
-> Unaudited · Not advice.
+> Not advice.
 
 **Precondition:** Stage 3 DoD (session-key e2e, revoke-next-block evidence, hosted key in KMS).
 
 ## E. Footer lines (reuse everywhere)
 - Squawk is an independent project and is not affiliated with Robinhood, Coinbase, Paxos, Chainlink or Uniswap.
-- Unaudited. Not advice. Copying carries the same risk as trading.
+- Not advice. Copying carries the same risk as trading.
 - Squawk will never DM you. Support happens in public channels only.

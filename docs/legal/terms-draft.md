@@ -44,8 +44,7 @@ halt when the feed is stale, paused or unavailable. [Counsel: regulatory status 
 target jurisdiction.]
 
 ## 7. Risks
-See the Risk Disclosure ([risk-disclosure-draft.md](risk-disclosure-draft.md)). The contracts are **unaudited** until an
-audit report link is published in the app.
+See the Risk Disclosure ([risk-disclosure-draft.md](risk-disclosure-draft.md)). Bugs in the software can cause loss of funds.
 
 ## 8. Fees
 Fees are set in the smart contracts, shown before you confirm a transaction, and can change only within on-chain

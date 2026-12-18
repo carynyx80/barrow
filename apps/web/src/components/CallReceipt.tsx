@@ -8,7 +8,7 @@ import { usdg } from "@/lib/account";
 import { useMarkets } from "@/lib/data";
 import { Spec, SpecSheet } from "./hw";
 import { TradeCard } from "./TradeCard";
-import { Empty, NotAdvice, Offline, PageHead, Section, Skel, Unaudited } from "./ui";
+import { Custodial, Empty, NotAdvice, Offline, PageHead, Section, Skel } from "./ui";
 
 export function CallReceipt({ id }: { id: string }) {
   const q = useQuery({
@@ -63,7 +63,7 @@ export function CallReceipt({ id }: { id: string }) {
       {head()}
       <div className="cols cols-8-4">
         <div>
-          <Section n="1" id="rx-h" title={<><span className={long ? "t-ok" : "t-bad"}>{long ? "▲ Long" : "▼ Short"}</span> <Link href={`/trade/${mkt}`}>{mkt}</Link>{call.leverage ? <span className="t-muted"> {call.leverage}×</span> : null}</>} aside={<Unaudited />}>
+          <Section n="1" id="rx-h" title={<><span className={long ? "t-ok" : "t-bad"}>{long ? "▲ Long" : "▼ Short"}</span> <Link href={`/trade/${mkt}`}>{mkt}</Link>{call.leverage ? <span className="t-muted"> {call.leverage}×</span> : null}</>} aside={<Custodial />}>
             <SpecSheet>
               <Spec k="Caller" v={call.caller?.handle ? `@${call.caller.handle}` : call.caller?.address ? <a className="xlink" href={explorerAddr(call.caller.address)} target="_blank" rel="noopener noreferrer">{short(call.caller.address)}</a> : "—"} />
               <Spec k="Posted" v={Number.isFinite(toMs(call.postedAt)) ? new Date(toMs(call.postedAt)).toISOString().replace("T", " ").slice(0, 19) + " UTC" : "—"} />

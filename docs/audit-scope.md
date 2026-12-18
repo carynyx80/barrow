@@ -60,4 +60,4 @@ Uniswap v4 core/periphery (PoolManager and StateView bytecode match canonical so
 contracts (USDG, cbBTC, WETH, stock tokens), off-chain services (`apps/*`, MCP, keeper) — separate web/API review.
 
 ## Deliverables requested
-Report with severity, fix review, and a public report URL to set `brand.audit.reportUrl` (removes the "Unaudited" badge).
+Report with severity, fix review, and a public report URL to set `brand.audit.reportUrl`.

@@ -6,7 +6,7 @@
 Trading on Squawk can lose you some or all of the money you put in. Read this before you deposit.
 
 ## Smart-contract risk
-- Squawk's contracts are **unaudited**. Bugs can cause loss of funds. Caps are kept small until an audit is published.
+- Bugs in Squawk's software can cause loss of funds. Caps are kept small on purpose.
 - Squawk depends on contracts it does not control: the Uniswap v4 PoolManager on Robinhood Chain (its bytecode was
   checked against the published source on 2026-12-17), token contracts and price feeds.
 

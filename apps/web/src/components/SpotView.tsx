@@ -9,7 +9,7 @@ import { usdg, useAccountData } from "@/lib/account";
 import { Change, FeedAge, Spec, SpecSheet, StateTag, Tick } from "./hw";
 import { OpenPositions } from "./Positions";
 import { Submit } from "./TradeView";
-import { Offline, PageHead, Section, Unaudited } from "./ui";
+import { Custodial, Offline, PageHead, Section } from "./ui";
 
 const spotList = cfgMarkets.filter((m) => !!m.feedId);
 
@@ -26,7 +26,7 @@ export function SpotView() {
   return (
     <div className="wrap">
       <PageHead ch="03" kicker="Spot · synthetic" title="Spot" sub="Buy exposure to a market at its live Chainlink index, 1× with no liquidation. It settles in USDG on Squawk's books. You don't own the token."
-        right={<><span className="tag tag-brand">Synthetic · settles in USDG</span><Unaudited /></>} />
+        right={<><span className="tag tag-brand">Synthetic · settles in USDG</span><Custodial /></>} />
       <div className="cols cols-5-7 spot-g">
         <section className="ticket" id="spot-ticket" aria-labelledby="spot-h">
           <div className="ticket-h"><h2 id="spot-h">Spot ticket</h2><span className="mono">1× · no liquidation</span></div>

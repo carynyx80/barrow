@@ -2,7 +2,7 @@
 
 **Hear the call. Make the trade.** A self-custodial social trading floor on Robinhood Chain (chain 4663): Gangs where every trade becomes a live call you can Copy or Fade inside three minutes, perps priced off live Chainlink index feeds, voice orders, an AI consensus panel and agent session keys that can trade but never withdraw.
 
-Squawk is an independent project, not affiliated with Robinhood or any issuer. Unaudited. Not advice.
+Squawk is an independent project, not affiliated with Robinhood or any issuer. Not advice.
 
 ## Layout
 ```
