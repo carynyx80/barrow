@@ -78,8 +78,10 @@ export class ApiError extends Error {
 export const API_OFFLINE = "API offline";
 
 export async function api<T>(path: string, init?: RequestInit & { timeoutMs?: number }): Promise<T> {
-  const base = runtime().apiUrl;
-  if (!base) throw new ApiError(0, API_OFFLINE);
+  const direct = runtime().apiUrl;
+  if (!direct) throw new ApiError(0, API_OFFLINE);
+  // In the browser go through the same-origin proxy so the session cookie is first-party (Safari blocks it otherwise).
+  const base = typeof window === "undefined" ? direct : "/sq-api";
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), init?.timeoutMs ?? 9000);
   let res: Response;

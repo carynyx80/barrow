@@ -37,6 +37,25 @@ export function readSession(req: FastifyRequest): Session | null {
   }
 }
 
+/** Short-lived websocket ticket: the session, re-signed with a 60 s expiry, for sockets that cannot send the cookie. */
+const TICKET_SEC = 60;
+export function issueTicket(app: FastifyInstance, s: Session): string {
+  const exp = Math.min(s.exp, Math.floor(Date.now() / 1000) + TICKET_SEC);
+  return app.signCookie(Buffer.from(JSON.stringify({ address: s.address, exp, k: "ws" })).toString("base64url"));
+}
+export function sessionFromTicket(app: FastifyInstance, ticket: string | undefined): Session | null {
+  if (!ticket || ticket.length > 512) return null;
+  const un = app.unsignCookie(ticket);
+  if (!un.valid || !un.value) return null;
+  try {
+    const s = JSON.parse(Buffer.from(un.value, "base64url").toString("utf8")) as Session & { k?: string };
+    if (s.k !== "ws" || !isAddress(s.address) || typeof s.exp !== "number" || s.exp * 1000 < Date.now()) return null;
+    return { address: s.address.toLowerCase(), exp: s.exp };
+  } catch {
+    return null;
+  }
+}
+
 /** For the websocket upgrade: parse cookies from a raw header with the same signer. */
 export function sessionFromCookieHeader(app: FastifyInstance, header: string | undefined): Session | null {
   if (!header) return null;
@@ -163,6 +182,13 @@ export function registerAuthRoutes(app: FastifyInstance) {
       signed: true, httpOnly: true, secure: true, sameSite: "none", path: "/", maxAge: SESSION_SEC,
     });
     return { address: lower, handle };
+  });
+
+  app.get("/v1/auth/ws-ticket", async (req, reply) => {
+    const s = readSession(req);
+    if (!s) return reply.code(401).send({ error: "unauthorized", message: "Not signed in." });
+    reply.header("cache-control", "no-store");
+    return { ticket: issueTicket(app, s), expiresIn: 60 };
   });
 
   app.get("/v1/auth/me", async (req, reply) => {

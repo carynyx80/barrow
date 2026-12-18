@@ -35,12 +35,21 @@ export function WsProvider({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const alive = useRef(true);
 
-  const connect = useRef<() => void>(() => {});
-  connect.current = () => {
-    const url = runtime().wsUrl;
-    if (!url) { setStatus("off"); return; }
+  const connect = useRef<() => void | Promise<void>>(() => {});
+  connect.current = async () => {
+    const base = runtime().wsUrl;
+    if (!base) { setStatus("off"); return; }
     try { sock.current?.close(); } catch { /* already closed */ }
+    sock.current = null;
     setStatus("connecting");
+    // The socket goes straight to the API host, where the session cookie is third-party. A 60-second ticket fetched
+    // through the same-origin proxy carries the session instead (null when signed out).
+    let url = base;
+    try {
+      const r = await fetch("/sq-api/v1/auth/ws-ticket", { credentials: "include", cache: "no-store" });
+      if (r.ok) { const j = (await r.json()) as { ticket?: string }; if (j.ticket) url = `${base}${base.includes("?") ? "&" : "?"}ticket=${encodeURIComponent(j.ticket)}`; }
+    } catch { /* connect anonymously */ }
+    if (!alive.current) return;
     let ws: WebSocket;
     try { ws = new WebSocket(url); } catch { setStatus("closed"); schedule(); return; }
     sock.current = ws;
@@ -61,12 +70,12 @@ export function WsProvider({ children }: { children: ReactNode }) {
     if (!alive.current) return;
     if (timer.current) clearTimeout(timer.current);
     const delay = Math.min(30_000, 1000 * 2 ** retry.current++);
-    timer.current = setTimeout(() => connect.current(), delay);
+    timer.current = setTimeout(() => void connect.current(), delay);
   }
 
   useEffect(() => {
     alive.current = true;
-    connect.current();
+    void connect.current();
     const ping = setInterval(() => { if (sock.current?.readyState === 1) sock.current.send(JSON.stringify({ t: "ping" })); }, 25_000);
     return () => { alive.current = false; clearInterval(ping); if (timer.current) clearTimeout(timer.current); try { sock.current?.close(); } catch { /* closed */ } };
   }, []);
@@ -84,7 +93,7 @@ export function WsProvider({ children }: { children: ReactNode }) {
         else rooms.current.set(gangId, n);
       };
     },
-    reconnect() { retry.current = 0; connect.current(); },
+    reconnect() { retry.current = 0; void connect.current(); },
   }), [status]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

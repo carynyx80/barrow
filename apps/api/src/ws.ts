@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { readSession } from "./auth";
+import { readSession, sessionFromTicket } from "./auth";
 import { dbReady } from "./db";
 import { ApiError, findGang, postMessage } from "./gangs";
 import { hub, send } from "./hub";
@@ -12,7 +12,8 @@ const MAX_ROOMS_PER_SOCKET = 20;
 
 export function registerWs(app: FastifyInstance) {
   app.get("/ws", { websocket: true }, (socket, req) => {
-    const session = readSession(req);
+    const ticket = (req.query as { ticket?: string } | undefined)?.ticket;
+    const session = readSession(req) ?? sessionFromTicket(app, ticket);
     const c = hub.add(socket, session?.address ?? null);
     send(c, { t: "hello", address: c.address });
     if (lastPrices) send(c, lastPrices);
