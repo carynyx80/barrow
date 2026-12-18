@@ -6,29 +6,27 @@ import { api, del, post, type ApiKey } from "@/lib/api";
 import { useSignedIn } from "@/lib/auth";
 import { runtime } from "@/lib/runtime";
 import { fmtAgo, toMs } from "@/lib/format";
-import { Lbl, Spec, SpecSheet } from "./hw";
+import { Spec, SpecSheet } from "./hw";
 import { CopyKey } from "./QR";
 import { SignInKey } from "./SignInKey";
-import { Custodial, Offline, PageHead, Section, Skel } from "./ui";
+import { Custodial, PageHead, Section, Skel } from "./ui";
 
 const READ_TOOLS: [string, string][] = [["list_markets", "markets and states"], ["get_market", "one market, index, feed age"], ["get_quote", "ticket math, no order"], ["get_account", "balance, held, equity"], ["get_positions", "open positions"], ["list_open_calls", "calls in their window"]];
 const WRITE_TOOLS: [string, string][] = [["place_order", "open a position"], ["close_position", "flatten or cut size"], ["copy_call", "copy within 3:00"], ["fade_call", "fade within 3:00"]];
 
-function ToolRack({ title, rows, lit, note }: { title: string; rows: [string, string][]; lit: boolean; note: string }) {
+function ToolList({ title, rows, lit, note }: { title: string; rows: [string, string][]; lit: boolean; note: string }) {
   return (
-    <div className={`rackp ${lit ? "lit" : ""}`}>
-      <div className="rackp-h mono"><span>{title}</span><span>{note}</span></div>
-      <ul>
-        {rows.map(([n, d], i) => (
-          <li key={n}>
-            <span className="mono rackp-u">U{String(i + 1).padStart(2, "0")}</span>
-            <i className="rackp-led" aria-hidden="true" />
-            <code className="mono">{n}</code>
-            <span className="rackp-d">{d}</span>
-            <span className="mono rackp-s">{lit ? "LIVE" : "OFF"}</span>
-          </li>
-        ))}
-      </ul>
+    <div className="tools">
+      <h3 className="tools-h">{title} <span>{note}</span></h3>
+      <table className="tbl">
+        <caption className="sr-only">{title}</caption>
+        <thead><tr><th scope="col">Tool</th><th scope="col">Does</th><th scope="col" className="r">Status</th></tr></thead>
+        <tbody>
+          {rows.map(([n, d]) => (
+            <tr key={n}><td><code className="mono">{n}</code></td><td>{d}</td><td className={`r ${lit ? "" : "t-muted"}`}>{lit ? "Live" : "Off"}</td></tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -50,22 +48,22 @@ function KeyForm({ onKey }: { onKey(k: string): void }) {
   const valid = label.trim().length > 0 && Number(maxOrder) > 0 && Number(maxLoss) > 0;
   return (
     <form className="kform" onSubmit={(e) => { e.preventDefault(); if (valid) m.mutate(); }}>
-      <label className="kf"><Lbl>Label</Lbl><input className="input" value={label} onChange={(e) => setLabel(e.target.value.slice(0, 40))} /></label>
+      <label className="kf"><span className="lbl">Label</span><input className="input" value={label} onChange={(e) => setLabel(e.target.value.slice(0, 40))} /></label>
       <div className="kf-g">
-        <label className="kf"><Lbl>Max order · USD</Lbl><input className="input mono" inputMode="decimal" value={maxOrder} onChange={(e) => setMaxOrder(e.target.value.replace(/[^0-9.]/g, ""))} /></label>
-        <label className="kf"><Lbl>Max daily loss · USD</Lbl><input className="input mono" inputMode="decimal" value={maxLoss} onChange={(e) => setMaxLoss(e.target.value.replace(/[^0-9.]/g, ""))} /></label>
-        <label className="kf"><Lbl>Max leverage · {maxLev}×</Lbl><input type="range" min={1} max={params.leverage.CRYPTO.base} value={maxLev} onChange={(e) => setMaxLev(Number(e.target.value))} aria-valuetext={`${maxLev} times`} /></label>
-        <label className="kf"><Lbl>Expires · {days} {days === 1 ? "day" : "days"}</Lbl><input type="range" min={1} max={30} value={days} onChange={(e) => setDays(Number(e.target.value))} aria-valuetext={`${days} days`} /></label>
+        <label className="kf"><span className="lbl">Max order · USD</span><input className="input mono" inputMode="decimal" value={maxOrder} onChange={(e) => setMaxOrder(e.target.value.replace(/[^0-9.]/g, ""))} /></label>
+        <label className="kf"><span className="lbl">Max daily loss · USD</span><input className="input mono" inputMode="decimal" value={maxLoss} onChange={(e) => setMaxLoss(e.target.value.replace(/[^0-9.]/g, ""))} /></label>
+        <label className="kf"><span className="lbl">Max leverage · {maxLev}×</span><input className="range" type="range" min={1} max={params.leverage.CRYPTO.base} value={maxLev} onChange={(e) => setMaxLev(Number(e.target.value))} aria-valuetext={`${maxLev} times`} /></label>
+        <label className="kf"><span className="lbl">Expires · {days} {days === 1 ? "day" : "days"}</span><input className="range" type="range" min={1} max={30} value={days} onChange={(e) => setDays(Number(e.target.value))} aria-valuetext={`${days} days`} /></label>
       </div>
       <fieldset className="kf kf-mk">
-        <legend><Lbl>Markets</Lbl></legend>
-        <div className="jacks">
+        <legend className="lbl">Markets</legend>
+        <div className="checks">
           {markets.filter((x) => x.feedId).map((x) => (
-            <button type="button" key={x.id} className={`jack ${mk.includes(x.id) ? "on" : ""}`} aria-pressed={mk.includes(x.id)} onClick={() => setMk((l) => (l.includes(x.id) ? l.filter((y) => y !== x.id) : [...l, x.id]))}><i aria-hidden="true" /><span>{x.base}</span></button>
+            <button type="button" key={x.id} className={`check ${mk.includes(x.id) ? "on" : ""}`} aria-pressed={mk.includes(x.id)} onClick={() => setMk((l) => (l.includes(x.id) ? l.filter((y) => y !== x.id) : [...l, x.id]))}><span aria-hidden="true">{mk.includes(x.id) ? "☑" : "☐"}</span> {x.base}</button>
           ))}
         </div>
       </fieldset>
-      <button className="key key-pink key-block" disabled={!valid || m.isPending}>{m.isPending ? "Cutting key…" : "Create trade-only key"}</button>
+      <button className="btn btn-primary btn-block key-pink" disabled={!valid || m.isPending}>{m.isPending ? "Cutting key…" : "Create trade-only key"}</button>
       {m.error && <p className="note bad" role="alert">{(m.error as Error).message}</p>}
     </form>
   );
@@ -84,15 +82,15 @@ function KeyList() {
         <thead><tr><th scope="col">Key</th><th scope="col">Limits</th><th scope="col">Markets</th><th scope="col">Expires</th><th scope="col" className="r">Status</th></tr></thead>
         <tbody>
           {q.isLoading ? <tr><td colSpan={5}><Skel w="100%" h={14} /></td></tr>
-            : q.isError ? <tr><td colSpan={5} className="etbl-none"><span className="mono">NO SIGNAL</span>Keys load from the Squawk API, which is unreachable.</td></tr>
-            : keys.length === 0 ? <tr><td colSpan={5} className="etbl-none"><span className="mono">NO KEYS</span>No keys yet. Create one to let an agent trade inside your limits.</td></tr>
+            : q.isError ? <tr><td colSpan={5} className="tnone">Keys load from the Squawk API, which is unreachable.</td></tr>
+            : keys.length === 0 ? <tr><td colSpan={5} className="tnone">No keys yet. Create one to let an agent trade inside your limits.</td></tr>
             : keys.map((k) => (
               <tr key={k.id}>
                 <td><b>{k.label}</b>{k.prefix && <span className="mono t-muted"> {k.prefix}…</span>}<br /><span className="mono t-muted">{k.lastUsedAt ? `used ${fmtAgo(k.lastUsedAt)}` : "never used"}</span></td>
                 <td className="mono">${k.maxOrderUsd} · {k.maxLeverage}× · −${k.maxDailyLossUsd}/day</td>
                 <td className="mono t-muted">{k.markets?.length ? k.markets.join(" ") : "all"}</td>
                 <td className="mono t-muted">{Number.isFinite(toMs(k.expiresAt)) ? new Date(toMs(k.expiresAt)).toISOString().slice(0, 10) : "—"}</td>
-                <td className="r">{active(k) ? <button className="key key-ghost key-sm" disabled={revoke.isPending} onClick={() => revoke.mutate(k.id)}>Revoke</button> : <span className="mono t-muted">{k.revokedAt ? "REVOKED" : "EXPIRED"}</span>}</td>
+                <td className="r">{active(k) ? <button className="btn btn-sm" disabled={revoke.isPending} onClick={() => revoke.mutate(k.id)}>Revoke</button> : <span className="t-muted">{k.revokedAt ? "Revoked" : "Expired"}</span>}</td>
               </tr>
             ))}
         </tbody>
@@ -108,51 +106,45 @@ export function AgentsView() {
   const { signedIn } = useSignedIn();
   useEffect(() => setMcp(runtime().mcpUrl), []);
   return (
-    <>
-      <PageHead ch="08" kicker="Agent port" title="Agents" sub="Give an agent a key that can trade inside limits you set but can never withdraw, manage keys or chat. Revoke it and the next request fails."
+    <div className="wrap">
+      <PageHead ch="08" kicker="For software" title="Agents" sub="Give an agent a key that can trade inside limits you set but can never withdraw, manage keys or chat. Revoke it and the next request fails."
         right={<Custodial />} />
-      <section className="mcp" aria-labelledby="mcp-h">
-        <div className="sect-h"><h2 id="mcp-h"><span className="sect-n mono">A</span>MCP patch panel</h2><span className="sect-aside mono">Streamable HTTP · one endpoint</span></div>
-        <div className={`mcp-port ${mcp ? "on" : ""}`}>
-          <i className="mcp-jack" aria-hidden="true" />
-          <div className="mcp-port-b">
-            <Lbl>Endpoint</Lbl>
-            {mcp === null ? <Skel w="100%" h={40} /> : mcp ? <div className="copyfield"><code className="mono">{mcp}</code><CopyKey value={mcp} /></div> : <p className="mcp-none"><span className="mono">NOT CONFIGURED</span> No MCP endpoint is set for this site yet. When it is, its URL appears here.</p>}
+      <div className="cols cols-7-5">
+        <Section n="1" title="Connect over MCP" id="mcp-h" aside={<span>Streamable HTTP · one endpoint</span>}>
+          <div className="endpoint">
+            <span className="lbl">Endpoint</span>
+            {mcp === null ? <Skel w="100%" h={40} /> : mcp ? <div className="copyfield"><code className="mono">{mcp}</code><CopyKey value={mcp} /></div> : <p className="body-s"><b>Not configured.</b> No MCP endpoint is set for this site yet. When it is, its URL appears here.</p>}
+            <span className={`tag ${mcp ? "" : "tag-warn"}`}>{mcp ? "Read + trade" : "No endpoint"}</span>
           </div>
-          <span className={`eqtag ${mcp ? "" : "eqtag-warn"}`}>{mcp ? "READ + TRADE" : "NO PORT"}</span>
-        </div>
-        <ol className="steps">
-          <li>Create a trade-only key below. It is shown once: copy it somewhere safe.</li>
-          <li>In an MCP client that supports <b>Streamable HTTP</b>, add a remote server with the endpoint above and the header <code className="mono">Authorization: Bearer &lt;key&gt;</code>.</li>
-          <li>Read tools work without a key. Write tools use the key and stay inside its limits, e.g. “open a 3× long on BTC-USD with $50”.</li>
-        </ol>
-        <div className="racks">
-          <ToolRack title="READ BUS" rows={READ_TOOLS} lit={!!mcp} note={mcp ? "lit · no key needed" : "lit when the port is set"} />
-          <ToolRack title="WRITE BUS" rows={WRITE_TOOLS} lit={!!mcp} note={mcp ? "lit · needs a Bearer key" : "lit when the port is set"} />
-        </div>
-      </section>
-      <div className="pg-g">
-        <Section n="B" title="Cut a key" aside={<span className="eqtag">TRADE-ONLY</span>}>
+          <ol className="steps">
+            <li>Create a trade-only key. It is shown once: copy it somewhere safe.</li>
+            <li>In an MCP client that supports <b>Streamable HTTP</b>, add a remote server with the endpoint above and the header <code className="mono">Authorization: Bearer &lt;key&gt;</code>.</li>
+            <li>Read tools work without a key. Write tools use the key and stay inside its limits, e.g. “open a 3× long on BTC-USD with $50”.</li>
+          </ol>
+          <ToolList title="Read tools" rows={READ_TOOLS} lit={!!mcp} note={mcp ? "no key needed" : "live once the endpoint is set"} />
+          <ToolList title="Write tools" rows={WRITE_TOOLS} lit={!!mcp} note={mcp ? "need a Bearer key" : "live once the endpoint is set"} />
+        </Section>
+        <Section n="2" title="Make a key" id="key-h" aside={<span className="tag">Trade-only</span>}>
           {!signedIn ? (
-            <div className="standby"><span className="standby-code mono">LOCKED</span><b>Sign in to make keys</b><p>Keys act for the account you sign in with, inside the limits you set.</p><SignInKey /></div>
+            <div className="empty"><span className="lbl">Signed out</span><p className="empty-t">Sign in to make keys.</p><p className="empty-p">Keys act for the account you sign in with, inside the limits you set.</p><SignInKey /></div>
           ) : fresh ? (
             <div className="kshow" role="status">
-              <span className="mono kshow-k">SHOWN ONCE · COPY IT NOW</span>
+              <span className="lbl">Shown once · copy it now</span>
               <code className="mono kshow-v">{fresh}</code>
-              <div className="dep-k"><CopyKey value={fresh} label="Copy key" className="key key-pink key-sm" /><button className="key key-ghost key-sm" onClick={() => setFresh(null)}>I saved it</button></div>
-              <p className="muted-sm">Squawk stores only a hash. If you lose it, revoke it and cut a new one.</p>
+              <div className="btnrow"><CopyKey value={fresh} label="Copy key" className="btn btn-primary btn-sm" /><button className="btn btn-sm" onClick={() => setFresh(null)}>I saved it</button></div>
+              <p className="body-s">Squawk stores only a hash. If you lose it, revoke it and make a new one.</p>
             </div>
           ) : <KeyForm onKey={setFresh} />}
           <SpecSheet className="kspec">
             <Spec k="Can" v="place, close, copy, fade; read account" />
-            <Spec k="Can never" v="withdraw, make keys, chat" tone="ok" />
+            <Spec k="Can never" v="withdraw, make keys, chat" />
             <Spec k="Expiry" v="≤ 30 days" />
           </SpecSheet>
         </Section>
-        <Section n="C" title="Your keys">
-          {signedIn ? <KeyList /> : <div style={{ paddingTop: 14 }}><Offline what="Signed out">Sign in to see and revoke your keys.</Offline></div>}
-        </Section>
       </div>
-    </>
+      <Section n="3" title="Your keys" id="keys-h">
+        {signedIn ? <KeyList /> : <p className="body-s">Sign in to see and revoke your keys.</p>}
+      </Section>
+    </div>
   );
 }

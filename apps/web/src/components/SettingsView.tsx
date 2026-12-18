@@ -4,54 +4,53 @@ import { usePrefs, type MotionPref } from "@/lib/prefs";
 import { PageHead, Section } from "./ui";
 
 function Toggle({ on, set, label }: { on: boolean; set(v: boolean): void; label: string }) {
-  return <span className="sw"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} aria-label={label} /><span aria-hidden="true" /></span>;
+  return (
+    <label className="toggle toggle-only">
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} aria-label={label} />
+      <span className="toggle-box" aria-hidden="true" />
+      <span className="toggle-t" aria-hidden="true">{on ? "On" : "Off"}</span>
+    </label>
+  );
+}
+
+function Row({ t, d, children }: { t: string; d: string; children?: React.ReactNode }) {
+  return (
+    <div className="setrow">
+      <div><b>{t}</b><p>{d}</p></div>
+      {children && <div className="setrow-c">{children}</div>}
+    </div>
+  );
 }
 
 export function SettingsView() {
   const p = usePrefs();
   const test = (c: Cue) => { audio.unlock(); audio.play(c); };
   return (
-    <>
-      <PageHead ch="—" kicker="Desk" title="Setup" sub="Stored in this browser only. Nothing here leaves the machine." />
-      <div className="setstrip" role="group" aria-label="Current setup">
-        {([
-          ["Sound", !p.muted, p.muted ? "muted" : "on"],
-          ["Chat", p.chatSounds, p.chatSounds ? "on" : "off"],
-          ["Calls", p.callSounds, p.callSounds ? "on" : "off"],
-          ["Motion", p.motion !== "reduced", p.motion],
-          ["Look", p.mode === "floor", p.mode],
-          ["Rack", !p.collapsed, p.collapsed ? "folded" : "open"],
-        ] as [string, boolean, string][]).map(([k, on, v]) => (
-          <div key={k} className={`ss ${on ? "on" : ""}`}><i aria-hidden="true" /><span className="lbl">{k}</span><span className="mono">{v}</span></div>
-        ))}
-      </div>
-      <div className="pg-g">
-        <Section n="A" title="Sound">
-          <label className="setrow"><span><b>Sound</b><small>All cues are synthesized live. No audio files.</small></span><Toggle on={!p.muted} set={(v) => { audio.unlock(); p.setMuted(!v); }} label="Sound" /></label>
-          <label className="setrow"><span><b>Start muted</b><small>Stay silent after entering until you turn sound on.</small></span><Toggle on={p.startMuted} set={p.setStartMuted} label="Start muted" /></label>
-          <label className="setrow"><span><b>Chat sounds</b><small>A soft tick on new lines in your room.</small></span><Toggle on={p.chatSounds} set={p.setChatSounds} label="Chat sounds" /></label>
-          <label className="setrow"><span><b>Call sounds</b><small>Chime on new calls, countdown ticks in the last 10 s.</small></span><Toggle on={p.callSounds} set={p.setCallSounds} label="Call sounds" /></label>
-          <div className="setrow"><span><b>Test the cues</b><small>Through the squawk-box speaker chain.</small></span>
-            <span className="cues-test pads">{(["chime", "copy", "fade", "clack", "crackle"] as Cue[]).map((c, i) => <button key={c} className="pad" onClick={() => test(c)}><span className="mono">{String(i + 1).padStart(2, "0")}</span>{c}</button>)}</span>
-          </div>
+    <div className="wrap">
+      <PageHead kicker="Preferences" title="Settings" sub="Stored in this browser only. Nothing here leaves the machine." />
+      <div className="cols cols-6-6">
+        <Section n="1" title="Sound" id="snd-h">
+          <Row t="Sound" d="All cues are synthesized live in the browser. No audio files."><Toggle on={!p.muted} set={(v) => { audio.unlock(); p.setMuted(!v); }} label="Sound" /></Row>
+          <Row t="Start muted" d="Stay silent on a new visit until you turn sound on."><Toggle on={p.startMuted} set={p.setStartMuted} label="Start muted" /></Row>
+          <Row t="Chat sounds" d="A soft tick on new lines in your room."><Toggle on={p.chatSounds} set={p.setChatSounds} label="Chat sounds" /></Row>
+          <Row t="Call sounds" d="A chime on new calls and ticks in the last 10 s of a window."><Toggle on={p.callSounds} set={p.setCallSounds} label="Call sounds" /></Row>
+          <Row t="Test the cues" d="Plays each cue once.">
+            <span className="btnrow">{(["chime", "copy", "fade", "clack", "crackle"] as Cue[]).map((c) => <button key={c} className="btn btn-sm" onClick={() => test(c)}>{c}</button>)}</span>
+          </Row>
         </Section>
-        <Section n="B" title="Motion & look">
-          <div className="setrow"><span><b>Motion</b><small>System follows your OS reduced-motion setting.</small></span>
+        <Section n="2" title="Display" id="disp-h">
+          <Row t="Motion" d="Squawk has almost none: price changes get a brief underlay and the copy window bar empties. System follows your reduced-motion setting.">
             <div className="seg" role="group" aria-label="Motion">{(["system", "reduced", "full"] as MotionPref[]).map((m) => <button key={m} className={p.motion === m ? "on" : ""} aria-pressed={p.motion === m} onClick={() => p.setMotion(m)}>{m}</button>)}</div>
-          </div>
-          <div className="setrow"><span><b>Look</b><small>Terminal sets every page in mono. Proof always uses it.</small></span>
-            <div className="seg" role="group" aria-label="Look"><button className={p.mode === "floor" ? "on" : ""} aria-pressed={p.mode === "floor"} onClick={() => p.setMode("floor")}>Floor</button><button className={p.mode === "terminal" ? "on" : ""} aria-pressed={p.mode === "terminal"} onClick={() => p.setMode("terminal")}>Terminal</button></div>
-          </div>
-          <div className="setrow"><span><b>Channel rack</b><small>Fold it to numbers any time with the [ key. Keys 1–0 tune channels.</small></span><Toggle on={!p.collapsed} set={(v) => p.setCollapsed(!v)} label="Expanded channel rack" /></div>
-          <div className="setrow"><span><b>Intro</b><small>Plays once per session.</small></span><button className="key key-pink key-sm" onClick={() => { sessionStorage.removeItem("sq_intro"); document.documentElement.classList.remove("intro-seen"); window.location.href = "/"; }}>Replay intro</button></div>
+          </Row>
+          <Row t="Keyboard" d="Keys 1 to 9 and 0 jump to the sections in the masthead. Press / to type an order, hold Space to say one." />
         </Section>
       </div>
-      <Section n="C" title="Voice & data">
-        <div className="setrow"><span><b>Voice orders</b><small>Your browser turns speech into text; the API parses it into a ticket. Audio is never stored. Orders from voice always land on the ticket for you to confirm.</small></span></div>
-        <div className="setrow"><span><b>Delete my data</b><small>Chat messages and voice transcripts tied to your wallet can be deleted once you&apos;re signed in. Transcripts expire after 7 days regardless.</small></span><button className="key key-ghost key-sm" disabled>Sign in first</button></div>
-        <div className="setrow"><span><b>Desk admin</b><small>Withdrawal review for the company wallet. Locked for every other wallet.</small></span><a className="key key-ghost key-sm" href="/admin">Open</a></div>
-        <div className="setrow"><span><b>Where you are</b><small>Perps and streams may be unavailable in some countries. The final list is set after legal review.</small></span></div>
+      <Section n="3" title="Voice & data" id="data-h">
+        <Row t="Voice orders" d="Your browser turns speech into text; the API parses it into a ticket. Audio is never stored. Orders from voice always land on the ticket for you to confirm." />
+        <Row t="Delete my data" d="Self-serve deletion of chat messages tied to your wallet is not built yet. Voice transcripts expire after 7 days regardless."><button className="btn btn-sm" disabled>Not available yet</button></Row>
+        <Row t="Desk admin" d="Withdrawal review for the company wallet. Locked for every other wallet."><a className="btn btn-sm" href="/admin">Open</a></Row>
+        <Row t="Where you are" d="Perps and streams may be unavailable in some countries. The final list is set after legal review." />
       </Section>
-    </>
+    </div>
   );
 }

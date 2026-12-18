@@ -39,15 +39,17 @@ export function useCalls(gangId?: string) {
   });
 }
 
-export function CallsFeed({ gangId, emptyText }: { gangId?: string; emptyText?: string }) {
-  const { data, isLoading, isError } = useCalls(gangId);
-  if (isLoading) return <div className="cues"><div className="cue cue-ghost"><Skel w="40%" h={12} /><Skel w="70%" h={28} /><Skel w="100%" h={8} /></div></div>;
-  if (isError) return <div className="cues"><Offline what="Call wire offline">Calls come from the Squawk API, which is unreachable. Nothing is shown rather than something made up.</Offline></div>;
+/** Open windows first, newest first; closed calls drop off a minute after their window. */
+export function liveCalls(calls: Call[] | undefined) {
   const now = Date.now();
-  // Open windows first, newest first; closed calls drop off a minute after their window.
-  const calls = (data?.calls ?? [])
-    .filter((c) => toMs(c.windowEnds) > now - 60_000)
-    .sort((a, b) => toMs(b.postedAt) - toMs(a.postedAt));
-  if (!calls.length) return <div className="cues"><GhostCard text={emptyText} /></div>;
+  return (calls ?? []).filter((c) => toMs(c.windowEnds) > now - 60_000).sort((a, b) => toMs(b.postedAt) - toMs(a.postedAt));
+}
+
+export function CallsFeed({ gangId, emptyText, skipFirst = false }: { gangId?: string; emptyText?: string; skipFirst?: boolean }) {
+  const { data, isLoading, isError } = useCalls(gangId);
+  if (isLoading) return <div className="cues"><Skel w="100%" h={120} /></div>;
+  if (isError) return <div className="cues"><Offline what="Calls offline">Calls come from the Squawk API, which is unreachable. Nothing is shown rather than something made up.</Offline></div>;
+  const calls = liveCalls(data?.calls).slice(skipFirst ? 1 : 0);
+  if (!calls.length) return skipFirst ? <p className="cues-none">No other call is open.</p> : <div className="cues"><GhostCard text={emptyText} /></div>;
   return <div className="cues">{calls.map((c) => <TradeCard key={c.id} call={c} />)}</div>;
 }

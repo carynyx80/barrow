@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-/** "On this page": built from the article's own headings, numbered as sub-channels, with the current one lit. */
+/** "On this page": built from the article's own headings, numbered as sub-sections, with the current one marked. */
 export function DocToc({ ch, next }: { ch: string; next?: { slug: string; title: string; n: string } }) {
   const [items, setItems] = useState<{ id: string; text: string }[]>([]);
   const [cur, setCur] = useState<string | null>(null);
@@ -35,9 +35,8 @@ export function DocToc({ ch, next }: { ch: string; next?: { slug: string; title:
       )}
       {next && (
         <a className="doc-next" href={`/docs/${next.slug}`}>
-          <span className="lbl">Next · {next.n}</span>
-          <b>{next.title}</b>
-          <span className="mono" aria-hidden="true">→</span>
+          <span className="lbl">Next · chapter {next.n}</span>
+          <b>{next.title} →</b>
         </a>
       )}
     </aside>

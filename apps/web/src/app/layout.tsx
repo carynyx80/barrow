@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Archivo, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Newsreader, Schibsted_Grotesk } from "next/font/google";
 import { brand } from "@squawk/config";
 import { Providers } from "@/components/Providers";
 import { Shell } from "@/components/Shell";
-import { ModeSync } from "@/components/ModeSync";
 import { serverRuntimeConfig } from "@/lib/runtime";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
 
-// Archivo carries the width axis: condensed (62–75) for numerals and headlines, expanded (112–125) for labels.
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
-const inter = Inter_Tight({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+// Newsreader sets headlines and the big numerals (optical size axis); Schibsted Grotesk runs the interface;
+// Plex Mono carries tabular data.
+const serif = Newsreader({ subsets: ["latin"], axes: ["opsz"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: `${brand.name} · ${brand.tagline}`, template: `%s · ${brand.name}` },
@@ -21,24 +21,19 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/mark.svg" },
   openGraph: { title: brand.name, description: brand.tagline, type: "website" },
 };
-export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const rt = serverRuntimeConfig();
   const boot = `window.__SQUAWK__=${JSON.stringify(rt).replace(/</g, "\\u003c")};
-try{var d=document.documentElement;d.dataset.rail=localStorage.getItem("sq_rail")==="1"?"1":"0";
-if(sessionStorage.getItem("sq_intro")==="1")d.classList.add("intro-seen");
-var m=localStorage.getItem("sq_mode");var p=location.pathname;
-d.dataset.mode=(p.indexOf("/proof")===0||p.indexOf("/docs")===0)?"terminal":(m==='"terminal"'?"terminal":"floor");
-var mo=localStorage.getItem("sq_motion");if(mo==='"reduced"'||(mo!=='"full"'&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.motion="reduced";}catch(e){}`;
+try{var mo=localStorage.getItem("sq_motion");if(mo==='"reduced"'||(mo!=='"full"'&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.dataset.motion="reduced";}catch(e){}`;
   return (
-    <html lang="en" data-mode="floor" className={`${archivo.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body>
         <Providers>
-          <ModeSync />
           <Shell>{children}</Shell>
         </Providers>
       </body>

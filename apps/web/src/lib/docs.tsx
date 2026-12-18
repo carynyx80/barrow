@@ -39,14 +39,14 @@ export const docs: Doc[] = [
     slug: "trust", title: "Trust model", blurb: "Who holds what, what can go wrong, and what Squawk does about it.",
     body: <>
       <p>Squawk is custodial. When you deposit, your USDG sits in Squawk&apos;s company wallet and your balance is an entry on Squawk&apos;s books. You are trusting Squawk to keep that wallet safe, keep the ledger right and pay withdrawals. This page says exactly where that trust sits.</p>
-      <div className="tbl-wrap" tabIndex={0} style={{ marginTop: 20 }}>
+      <div className="tbl-wrap tbl-gap" tabIndex={0}>
         <table className="tbl">
           <thead><tr><th>Thing</th><th>Who controls it</th><th>What can go wrong</th><th>What Squawk does</th></tr></thead>
-          <tbody>{trustRows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} style={i === 0 ? { color: "var(--text)" } : undefined}>{c}</td>)}</tr>)}</tbody>
+          <tbody>{trustRows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} className={i === 0 ? "td-k" : undefined}>{c}</td>)}</tr>)}</tbody>
         </table>
       </div>
       <h2>Company wallet</h2>
-      <p className="mono" style={{ overflowWrap: "anywhere" }}>{wallet}</p>
+      <p className="mono wrapany">{wallet}</p>
       <p>This is the only address Squawk takes deposits on and pays withdrawals from. Anyone can read its USDG balance on the explorer.</p>
     </>,
   },

@@ -6,17 +6,19 @@ import { PageHead } from "@/components/ui";
 export const metadata: Metadata = { title: "Docs" };
 export default function DocsIndex() {
   return (
-    <>
-      <PageHead ch="10" kicker="Manual" title="Docs" sub="How Squawk works, what it trusts, and what can go wrong. Plain language, no promises." />
-      <div className="doc-index">
+    <div className="wrap">
+      <PageHead ch="10" kicker="The manual" title="Docs" sub="How Squawk works, what it trusts, and what can go wrong. Plain language, no promises." />
+      <ol className="contents">
         {docs.map((d, i) => (
-          <Link key={d.slug} href={`/docs/${d.slug}`} className="doc-row">
-            <span className="mono">{String(i + 1).padStart(2, "0")}</span>
-            <span><b>{d.title}</b><small>{d.blurb}</small></span>
-            <span className="arr" aria-hidden="true">→</span>
-          </Link>
+          <li key={d.slug}>
+            <Link href={`/docs/${d.slug}`}>
+              <span className="contents-n" aria-hidden="true">{i + 1}</span>
+              <span className="contents-t">{d.title}</span>
+              <span className="contents-b">{d.blurb}</span>
+            </Link>
+          </li>
         ))}
-      </div>
-    </>
+      </ol>
+    </div>
   );
 }

@@ -4,32 +4,14 @@ import { useState } from "react";
 import { markets as cfgMarkets, type MarketEntry } from "@squawk/config";
 import { useMarkets } from "@/lib/data";
 import { feeBpsFor } from "@/lib/perps";
-import { fmtAge, fmtPct, fmtPrice } from "@/lib/format";
+import { fmtAge, fmtPrice } from "@/lib/format";
 import { usdg, useAccountData } from "@/lib/account";
-import { FeedAge, Lbl, Spec, SpecSheet, StateTag } from "./hw";
+import { Change, FeedAge, Spec, SpecSheet, StateTag, Tick } from "./hw";
 import { OpenPositions } from "./Positions";
 import { Submit } from "./TradeView";
 import { Offline, PageHead, Section, Unaudited } from "./ui";
 
 const spotList = cfgMarkets.filter((m) => !!m.feedId);
-
-/** Signal path: your balance → Squawk's book at the index → back to your balance. Lit end to end when the market is open. */
-function SignalPath({ m, index, open, amt }: { m: MarketEntry; index: string | null; open: boolean; amt: string }) {
-  const qty = index && Number(amt) > 0 ? Number(amt) / Number(index) : null;
-  return (
-    <figure className="sigpath sigpath-3" aria-label={`Route: your USDG balance, Squawk book at the ${m.base} index price, back to your balance as a synthetic ${m.base} holding`}>
-      <div className="sp-node on"><i className="sp-jack" /><b>Your balance</b><small className="mono">{Number(amt) > 0 ? `${usdg(amt)} USDG out` : "USDG out"}</small></div>
-      <span className={`sp-cable ${open ? "on" : ""}`} aria-hidden="true" />
-      <div className={`sp-node ${open ? "on sp-book" : "sp-dead"}`}>
-        <i className="sp-jack" /><b>Squawk book</b>
-        <small className="mono">{index ? `${m.base} index ${fmtPrice(index, { max: 4 })}` : "no index read"}</small>
-      </div>
-      <span className={`sp-cable ${open ? "on" : ""}`} aria-hidden="true" />
-      <div className={`sp-node ${open ? "on" : ""}`}><i className="sp-jack" /><b>Your balance</b><small className="mono">{qty ? `≈ ${qty.toPrecision(5)} ${m.base} exposure` : `${m.base} exposure in`}</small></div>
-      <figcaption className="mono">Synthetic: Squawk records the holding on its books at the Chainlink index. It settles in USDG; you don&apos;t own the token.</figcaption>
-    </figure>
-  );
-}
 
 export function SpotView() {
   const mk = useMarkets();
@@ -37,96 +19,76 @@ export function SpotView() {
   const [sel, setSel] = useState<MarketEntry>(spotList[0]);
   const [amt, setAmt] = useState("100");
   const live = mk.data?.markets.find((m) => m.id === sel.id);
-  const open = live?.state === "OPEN";
   const fee = feeBpsFor(sel.kind);
   const n = Number(amt);
   const qty = live?.index && n > 0 ? n / Number(live.index) : null;
 
   return (
-    <>
-      <PageHead ch="02" kicker="Spot · synthetic" title="Spot" sub="Buy exposure to a market at its live Chainlink index, 1× with no liquidation. It settles in USDG on Squawk's books. You don't own the token." right={<><span className="eqtag eqtag-pink">SYNTHETIC · SETTLES IN USDG</span><Unaudited /></>} />
-      <div className="pg-g g-48">
-        <section className="swap" aria-label="Spot ticket">
-          <div className="ticket-h"><Lbl>Spot ticket</Lbl><span className="mono">1× · NO LIQUIDATION</span></div>
-          <div className="swap-leg">
-            <div className="mfield-h"><label htmlFor="spend"><Lbl>Spend</Lbl></label><span className="mono">{acct.signedIn ? `free ${acct.data ? usdg(acct.data.balance) : "…"} USDG` : "from your Squawk balance"}</span></div>
-            <div className="swap-row">
-              <span className="mfield-cur" aria-hidden="true">$</span>
-              <input id="spend" className="mfield-in" placeholder="0" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} autoComplete="off" />
-              <span className="tokkey tokkey-static">USDG</span>
+    <div className="wrap">
+      <PageHead ch="03" kicker="Spot · synthetic" title="Spot" sub="Buy exposure to a market at its live Chainlink index, 1× with no liquidation. It settles in USDG on Squawk's books. You don't own the token."
+        right={<><span className="tag tag-brand">Synthetic · settles in USDG</span><Unaudited /></>} />
+      <div className="cols cols-5-7 spot-g">
+        <section className="ticket" id="spot-ticket" aria-labelledby="spot-h">
+          <div className="ticket-h"><h2 id="spot-h">Spot ticket</h2><span className="mono">1× · no liquidation</span></div>
+          <div className="tf">
+            <div className="tf-head"><label htmlFor="spend" className="tf-n"><span>1</span>Spend</label><span className="tf-aux">{acct.signedIn ? <>free <span className="mono">{acct.data ? usdg(acct.data.balance) : "…"}</span> USDG</> : "from your Squawk balance"}</span></div>
+            <div className="amt">
+              <span className="amt-cur" aria-hidden="true">$</span>
+              <input id="spend" className="amt-in" placeholder="0" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} autoComplete="off" />
+              <span className="amt-u">USDG</span>
             </div>
           </div>
-          <div className="swap-leg">
-            <div className="mfield-h"><Lbl>Get exposure to</Lbl><span className="mono">{sel.label}</span></div>
-            <div className="swap-row">
-              <span className="mfield-in swap-out" aria-live="polite">{qty ? qty.toPrecision(6) : "—"}</span>
-              <span className="tokkey tokkey-static">{sel.base}</span>
-            </div>
-            <p className="swap-sub mono">{live?.index ? `at index ${fmtPrice(live.index, { max: 4 })} · ` : ""}<FeedAgeInline age={live?.ageSec} /></p>
+          <div className="tf">
+            <div className="tf-head"><span className="tf-n"><span>2</span>Get exposure to</span><span className="tf-aux">{sel.label}</span></div>
+            <p className="amt amt-out" aria-live="polite"><span className="amt-in">{qty ? qty.toPrecision(6) : "—"}</span><span className="amt-u">{sel.base}</span></p>
+            <p className="cap">{live?.index ? `At index ${fmtPrice(live.index, { max: 4 })} · ` : ""}{live?.ageSec === null || live?.ageSec === undefined ? "no read" : `feed ${fmtAge(live.ageSec)} old`}</p>
           </div>
-          <p className="spot-synth" role="note"><b>Synthetic</b> — settles in USDG, you don&apos;t own the token.</p>
-          <SpecSheet>
-            <Spec k="Price" v="Chainlink index, never a pool" />
-            <Spec k={`Fee · ${fee} bps`} v={n > 0 ? `${usdg((n * fee) / 10_000, 4)} USDG` : "—"} />
-            <Spec k="Leverage" v="1×, no liquidation" />
-            <Spec k="State" v={<StateTag state={live?.state ?? null} reason={live?.stateReason} />} />
-          </SpecSheet>
-          <Submit spot marketId={sel.id} side="long" margin={amt} leverage={1} state={live?.state ?? null} rejected={null} />
+          <div className="tf">
+            <h3 className="tf-n"><span>3</span>Check the figures</h3>
+            <SpecSheet>
+              <Spec k="Price" v="Chainlink index, never a pool" />
+              <Spec k={`Fee, ${fee} bps`} v={n > 0 ? `${usdg((n * fee) / 10_000, 4)} USDG` : "—"} />
+              <Spec k="Leverage" v="1×, no liquidation" />
+              <Spec k="State" v={<StateTag state={live?.state ?? null} reason={live?.stateReason} />} />
+            </SpecSheet>
+            <p className="capline"><b>Synthetic</b>: Squawk records the holding on its books at the index. It settles in USDG; you don&apos;t own the token.</p>
+          </div>
+          <div className="ticket-submit">
+            <Submit spot marketId={sel.id} side="long" margin={amt} leverage={1} state={live?.state ?? null} rejected={null} />
+          </div>
         </section>
 
-        <div className="patch">
-          <Section n="A" title="Patch bay" aside={<span className="mono">{spotList.length} markets with a verified feed</span>}>
-            {mk.isError && <div style={{ paddingTop: 12 }}><Offline what="API offline">No live index, so the book cannot price a buy.</Offline></div>}
-            <SignalPath m={sel} index={live?.index ?? null} open={open} amt={amt} />
-            <div className="jackrow" role="group" aria-label="Market">
-              <span className="lbl jackrow-l">Into</span>
-              <div className="jacks">
+        <Section n="1" title="Choose a market" id="mk-h" aside={<span>{spotList.length} markets with a verified feed</span>}>
+          {mk.isError && <Offline what="API offline">No live index, so the book cannot price a buy.</Offline>}
+          <div className="tbl-wrap">
+            <table className="tbl pick-t">
+              <caption className="sr-only">Markets available as synthetic spot. Choose one to fill the ticket.</caption>
+              <thead><tr><th scope="col">Market</th><th scope="col" className="r">Index</th><th scope="col" className="r">24 h</th><th scope="col" className="r c-feed">Feed age</th><th scope="col">State</th></tr></thead>
+              <tbody>
                 {spotList.map((m) => {
-                  const st = mk.data?.markets.find((x) => x.id === m.id)?.state;
+                  const l = mk.data?.markets.find((x) => x.id === m.id);
+                  const ch = l?.change24h != null ? Number(l.change24h) : null;
+                  const on = sel.id === m.id;
                   return (
-                    <button key={m.id} className={`jack ${sel.id === m.id ? "on" : ""} ${st && st !== "OPEN" ? "used" : ""}`} aria-pressed={sel.id === m.id} onClick={() => setSel(m)} title={`${m.label}${st ? ` · ${st}` : ""}`}>
-                      <i aria-hidden="true" /><span>{m.base}</span>
-                    </button>
+                    <tr key={m.id} className={on ? "sel" : ""}>
+                      <td><button className="pick" onClick={() => setSel(m)} aria-pressed={on}><b>{m.base}</b><span>{m.label}</span></button></td>
+                      <td className="r mono">{l?.index ? <Tick value={fmtPrice(l.index, { max: 4 })} /> : "—"}</td>
+                      <td className="r"><Change pct={ch} /></td>
+                      <td className="r c-feed"><FeedAge age={l?.ageSec} /></td>
+                      <td><StateTag state={l?.state ?? null} reason={l?.stateReason} /></td>
+                    </tr>
                   );
                 })}
-              </div>
-            </div>
-            <p className="muted-sm patch-note">Dimmed jacks are close-only right now (stock feeds follow market hours). Every price is read from Chainlink; see <Link className="xlink" href="/proof">Proof</Link>.</p>
-          </Section>
-        </div>
+              </tbody>
+            </table>
+          </div>
+          <p className="cap">Stock feeds follow market hours, so those markets go close-only outside them. Every price is read from Chainlink; see <Link className="xlink" href="/proof">Proof</Link>.</p>
+        </Section>
       </div>
 
-      <Section n="B" title="Your spot holdings" aside={<span className="mono">sell any time at the index</span>}>
+      <Section n="2" title="Your spot holdings" id="hold-h" aside={<span>sell any time at the index</span>}>
         <OpenPositions spot />
       </Section>
-
-      <Section n="C" title="Markets on the book" aside={<span className="mono">{mk.isError ? "API offline" : "live index reads"}</span>}>
-        <div className="tbl-wrap" tabIndex={0}>
-          <table className="tbl">
-            <caption className="sr-only">Markets available as synthetic spot</caption>
-            <thead><tr><th scope="col">Market</th><th scope="col" className="r">Index</th><th scope="col" className="r">24h</th><th scope="col">Feed age</th><th scope="col">State</th></tr></thead>
-            <tbody>
-              {spotList.map((m) => {
-                const l = mk.data?.markets.find((x) => x.id === m.id);
-                const ch = l?.change24h != null ? Number(l.change24h) : null;
-                return (
-                  <tr key={m.id} className={sel.id === m.id ? "hit" : ""}>
-                    <td><button className="linkbtn spot-pick" onClick={() => setSel(m)}><b>{m.base}</b></button> <span className="t-muted">{m.label}</span></td>
-                    <td className="r mono">{l?.index ? fmtPrice(l.index, { max: 4 }) : "—"}</td>
-                    <td className={`r mono ${ch === null ? "t-muted" : ch >= 0 ? "t-ok" : "t-bad"}`}>{ch === null ? "—" : fmtPct(ch)}</td>
-                    <td><FeedAge age={l?.ageSec} /></td>
-                    <td><StateTag state={l?.state ?? null} reason={l?.stateReason} /></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-    </>
+    </div>
   );
-}
-
-function FeedAgeInline({ age }: { age: number | null | undefined }) {
-  return <>{age === null || age === undefined ? "no read" : `feed ${fmtAge(age)} old`}</>;
 }

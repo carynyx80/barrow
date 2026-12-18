@@ -53,15 +53,15 @@ function VoiceTicketView({ t, transcript, onDone }: { t: VoiceTicket; transcript
     const qs = new URLSearchParams({ side: t.action, from: "voice" });
     if (t.leverage) qs.set("lev", String(t.leverage));
     if (t.sizeUsd) qs.set("margin", String(t.sizeUsd));
-    next = <Link className="key key-pink key-sm" href={`/trade/${m.id}?${qs}`} onClick={onDone}>Review on the {m.id} ticket</Link>;
+    next = <Link className="btn btn-primary btn-sm" href={`/trade/${m.id}?${qs}`} onClick={onDone}>Review on the {m.id} ticket</Link>;
   } else if (t.action === "buy" || t.action === "sell") {
-    next = <Link className="key key-pink key-sm" href="/spot" onClick={onDone}>Review on the spot ticket</Link>;
+    next = <Link className="btn btn-primary btn-sm" href="/spot" onClick={onDone}>Review on the spot ticket</Link>;
   } else if (t.action === "copy" || t.action === "fade") {
-    next = <Link className="key key-pink key-sm" href="/" onClick={onDone}>Find the call on the floor</Link>;
+    next = <Link className="btn btn-primary btn-sm" href="/" onClick={onDone}>Find the call on the floor</Link>;
   } else if (t.action === "close" || t.action === "reduce") {
-    next = <Link className="key key-pink key-sm" href="/portfolio" onClick={onDone}>Close it from your positions</Link>;
+    next = <Link className="btn btn-primary btn-sm" href="/portfolio" onClick={onDone}>Close it from your positions</Link>;
   } else if (t.action === "cancel") {
-    next = <button className="key key-ghost key-sm" onClick={onDone}>Dismiss</button>;
+    next = <button className="btn btn-sm" onClick={onDone}>Dismiss</button>;
   }
   return (
     <>
@@ -157,7 +157,7 @@ export function VoiceBar({ variant = "bar" }: { variant?: "bar" | "fab" }) {
     <div className="vpop" role="dialog" aria-label="Voice order ticket">
       <div className="vpop-h">
         <span className="lbl">Squawk Mic</span>
-        <button className="tkey" onClick={() => setSt({ k: "idle" })} aria-label="Close"><Icon name="close" size={14} /></button>
+        <button className="iconbtn" onClick={() => setSt({ k: "idle" })} aria-label="Close"><Icon name="close" size={14} /></button>
       </div>
       {st.k === "listening" && <div className="vpop-live" aria-live="polite"><span className="rec-dot" />Listening… <em>{st.interim || "say “long BTC 5x 100 dollars”"}</em></div>}
       {st.k === "parsing" && <div className="vpop-live">Parsing <em>“{st.text}”</em></div>}

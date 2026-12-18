@@ -1,8 +1,7 @@
-// Procedural Web Audio cues (§18.3). No audio files. Nothing plays before the Enter gesture.
+// Procedural Web Audio cues (§18.3). No audio files. Nothing plays before the first user gesture.
 type Cue = "crackle" | "chime" | "copy" | "fade" | "tick" | "clack" | "warn" | "live";
 
 const MUTE_KEY = "sq_muted";
-const ENTER_KEY = "sq_entered";
 
 class Engine {
   ctx: AudioContext | null = null;
@@ -18,19 +17,14 @@ class Engine {
     if (typeof window === "undefined") return;
     const stored = localStorage.getItem(MUTE_KEY);
     this.muted = stored === null ? startMuted : stored === "1";
-    // After a reload inside a session that already entered, the next gesture re-opens audio.
-    if (sessionStorage.getItem(ENTER_KEY) === "1") {
-      const once = () => { this.unlock(); window.removeEventListener("pointerdown", once); window.removeEventListener("keydown", once); };
-      window.addEventListener("pointerdown", once);
-      window.addEventListener("keydown", once);
-    }
+    // Browsers only open audio inside a gesture, so the first click or key press does it.
+    const once = () => { this.unlock(); window.removeEventListener("pointerdown", once); window.removeEventListener("keydown", once); };
+    window.addEventListener("pointerdown", once);
+    window.addEventListener("keydown", once);
   }
-
-  get entered() { return typeof window !== "undefined" && sessionStorage.getItem(ENTER_KEY) === "1"; }
 
   unlock() {
     if (typeof window === "undefined") return;
-    sessionStorage.setItem(ENTER_KEY, "1");
     if (this.ctx) { if (this.ctx.state === "suspended") void this.ctx.resume(); return; }
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;

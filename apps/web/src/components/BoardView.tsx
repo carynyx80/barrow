@@ -24,26 +24,26 @@ export function LeaderboardView() {
   const empty = !q.isLoading && !q.isError && rows.length === 0;
   const maxVol = Math.max(1, ...rows.map((r) => Number(r.copiedVolume) || 0));
   return (
-    <>
-      <PageHead ch="06" kicker={`Callers · ${win}`} title="Board" sub="Ranked only from fills and closes on Squawk's ledger, priced at the Chainlink index. No self-reported PnL, no screenshots. Flagged sybil activity is excluded."
+    <div className="wrap">
+      <PageHead ch="06" kicker={`Callers · ${win}`} title="Leaderboard" sub="Ranked only from fills and closes on Squawk's ledger, priced at the Chainlink index. No self-reported PnL, no screenshots. Flagged sybil activity is excluded."
         right={<NotAdvice />} />
-      <div className="pg-g g-84">
-        <Section n="A" title="Standings" aside={
+      <div className="cols cols-8-4">
+        <Section n="1" title="Standings" id="stand-h" aside={
           <div className="seg" role="group" aria-label="Window">{(["7d", "30d"] as const).map((w) => <button key={w} className={win === w ? "on" : ""} aria-pressed={win === w} onClick={() => setWin(w)}>{w}</button>)}</div>
         }>
-          {q.isError ? <div style={{ paddingTop: 14 }}><Offline what="API offline">The board is computed by the API from the ledger.</Offline></div> : (
+          {q.isError ? <Offline what="API offline">The leaderboard is computed by the API from the ledger.</Offline> : (
             <div className="tbl-wrap" tabIndex={0}>
               <table className="tbl board">
                 <caption className="sr-only">Caller standings, {win}</caption>
-                <thead><tr><th scope="col">#</th><th scope="col">Caller</th><th scope="col" className="r">Calls</th><th scope="col">Copied volume</th><th scope="col" className="r">Copier median</th><th scope="col" className="r">Hit 1h</th><th scope="col" className="r">Earned</th></tr></thead>
+                <thead><tr><th scope="col">Rank</th><th scope="col">Caller</th><th scope="col" className="r">Calls</th><th scope="col">Copied volume</th><th scope="col" className="r">Copier median</th><th scope="col" className="r">Hit 1 h</th><th scope="col" className="r">Earned</th></tr></thead>
                 <tbody>
                   {q.isLoading ? <tr><td colSpan={7}><Skel w="100%" h={14} /></td></tr> : empty ? (
-                    <tr><td colSpan={7} className="etbl-none"><span className="mono">EMPTY BOARD</span>No ranked callers in this window yet. The board fills from real calls only. No row is ever back-filled.</td></tr>
+                    <tr><td colSpan={7} className="tnone tnone-big"><span className="empty-t">No ranked callers in this window yet.</span> The leaderboard fills from real calls only. No row is ever back-filled.</td></tr>
                   ) : rows.map((r) => {
                     const med = r.copierMedianPnlPct === null ? null : Number(r.copierMedianPnlPct);
                     return (
                       <tr key={r.address} className={r.rank <= 3 ? "board-top" : ""}>
-                        <td className="mono board-rk">{String(r.rank).padStart(2, "0")}</td>
+                        <td className="board-rk">{r.rank}</td>
                         <td><a className="addr" href={explorerAddr(r.address)} target="_blank" rel="noopener noreferrer">{r.handle ? `@${r.handle}` : short(r.address)}</a></td>
                         <td className="r mono">{r.calls}</td>
                         <td><span className="depth"><i style={{ width: `${Math.max(2, (Number(r.copiedVolume) / maxVol) * 100).toFixed(1)}%` }} /><span className="mono">${usdg(r.copiedVolume, 0)}</span></span></td>
@@ -57,25 +57,21 @@ export function LeaderboardView() {
               </table>
             </div>
           )}
-          {empty && <ol className="ranks" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <li key={i}><span className="mono">{String(i + 1).padStart(2, "0")}</span><i /></li>)}</ol>}
-          {rows.length > 0 && <p className="muted-sm" style={{ marginTop: 12 }}>Earnings are the caller&apos;s 45% share of copy fees, released after a 24 h escrow.</p>}
+          {rows.length > 0 && <p className="cap">Earnings are the caller&apos;s 45% share of copy fees, released after a 24 h escrow.</p>}
         </Section>
-        <Section n="B" title="Formula" aside={<span className="mono">served by the API</span>}>
-          <div className="formula-card">
-            <div className="fc-h mono"><span>SPEC · RANKING</span><span>REV {q.data ? "API" : "—"}</span></div>
-            <SpecSheet>
-              <Spec k="Source" v="ledger fills & closes" />
-              <Spec k="Price" v="Chainlink index" />
-              <Spec k="Volume" v={`copied, ${win}`} />
-              <Spec k="Copier outcome" v="median PnL at close" />
-              <Spec k="Hit rate" v="index moved the called way at +1 h" />
-              <Spec k="Excluded" v="sybil-flagged copiers" />
-            </SpecSheet>
-            {q.data?.formula ? <p className="fc-q">{q.data.formula}</p> : <p className="fc-q t-muted">{q.isLoading ? "Reading…" : "Formula text unavailable while the API is offline."}</p>}
-          </div>
-          <p className="muted-sm" style={{ marginTop: 14 }}>Full method: <Link className="xlink" href="/docs/leaderboard">how the board is computed</Link>.</p>
+        <Section n="2" title="Method" id="method-h" aside={<span>served by the API</span>}>
+          <SpecSheet>
+            <Spec k="Source" v="ledger fills & closes" />
+            <Spec k="Price" v="Chainlink index" />
+            <Spec k="Volume" v={`copied, ${win}`} />
+            <Spec k="Copier outcome" v="median PnL at close" />
+            <Spec k="Hit rate" v="index moved the called way at +1 h" />
+            <Spec k="Excluded" v="sybil-flagged copiers" />
+          </SpecSheet>
+          {q.data?.formula ? <blockquote className="pull">{q.data.formula}</blockquote> : <p className="body-s t-muted">{q.isLoading ? "Reading…" : "Formula text unavailable while the API is offline."}</p>}
+          <p className="body-s">Full method: <Link className="xlink" href="/docs/leaderboard">how the leaderboard is computed</Link>.</p>
         </Section>
       </div>
-    </>
+    </div>
   );
 }
