@@ -22,7 +22,7 @@ function Row({ p, index }: { p: Position; index: string | null }) {
   return (
     <>
       <tr className={`pos-r ${p.side === "long" ? "pos-l" : "pos-s"}`}>
-        <td data-label="Market"><Link href={p.spot ? "/spot" : `/trade/${p.marketId}`} className="pos-m"><b>{p.marketId}</b></Link><span className="pos-k">{kindTag(p)}</span></td>
+        <td data-label="Market"><Link href={p.spot ? "/spot" : `/trade/${p.marketId}`} className="pos-m"><b>{pair(p.marketId)}</b></Link><span className="pos-k">{kindTag(p)}</span></td>
         <td data-label="Side"><span className={`mono ${p.side === "long" ? "t-ok" : "t-bad"}`}>{p.spot ? "Hold" : p.side === "long" ? "▲ Long" : "▼ Short"}</span>{!p.spot && <span className="mono t-muted"> {p.leverage}×</span>}</td>
         <td data-label="Notional" className="r mono">{usdg(p.notional)}</td>
         <td data-label="Entry" className="r mono">{fmtPrice(p.entry, { max: 4 })}</td>
