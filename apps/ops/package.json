@@ -1,0 +1,21 @@
+{
+  "name": "@squawk/ops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "backup": "tsx src/backup.ts",
+    "health": "tsx src/health.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "echo ops: runs from source with tsx",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.700.0",
+    "@squawk/config": "workspace:*",
+    "pg": "^8.13.1",
+    "tsx": "^4.19.2",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": { "@types/node": "^22.10.0", "@types/pg": "^8.11.10", "typescript": "^5.6.3", "vitest": "^2.1.8" }
+}
